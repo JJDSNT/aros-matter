@@ -223,6 +223,10 @@ Estados: **aberto** · **em correção** (alguém trabalhando) · **corrigido (l
   dnssd, Nearby, Share e Handshake. Pendências herdadas do midihub (MD17): Share, tecla de atalho e Exchange nunca testados; um
   rótulo sobrepõe um gadget com a fonte padrão (layout pela fonte). Não é prioridade (pilha antes).
 
+- **Limites do #2307 (para resolver depois do merge, pedido do usuário 2026-11-21):** B83 (eco próprio > 1 s → falso
+  conflito, limite do B60), B84 (goodbye de família perdida só pela família que resta, limite do B75) e B77 (intervalos
+  de 1 s curtos no m68k emulado, anterior). Entradas próprias em `bugs.md`; não fecham com o #2307.
+
 ## Último commit do upstream visto
 
 `64d00bf2da` (2026-11-12, Kal: núcleo + módulos `inet.prot`/`inet6.prot`/`transport.prot`, `resolver.atcp`/`admin.atcp`/`packet.atcp`/`netconfig.atcp`; serviços do núcleo em `net/netcore.def`). Trouxe B27, B31–B34. **As medições de tamanho/memória (`research/2026-11-11-stack-cost-m68k.md`) são da estrutura anterior: refazer a linha de base sobre ela** (núcleo + módulos carregados).

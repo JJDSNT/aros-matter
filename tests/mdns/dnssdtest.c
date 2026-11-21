@@ -7,7 +7,9 @@
  * CPU), the parameter checks, an asynchronous lookup of NAME (addresses
  * with their interface, END OK), a lookup of MISSING (END TIMEOUT), a
  * lookup cancelled at once (nothing after the cancel), the synchronous
- * lookup of both, and that mdnsd keeps no session or operation afterwards.
+ * lookup of both, and that mdnsd keeps no session or operation afterwards;
+ * with dnssd.library 2, DNSSD_FindA: FOUND, CHANGED, REMOVED, a cancel with
+ * events waiting, a session closed with a find going.
  * Prints "PASS ..."/"FAIL ..." lines and a summary.
  */
 #include <exec/types.h>
@@ -18,6 +20,7 @@
 #include <proto/dnssd.h>
 #include <stddef.h>
 #include <stdio.h>
+#include <stdlib.h>
 #include <string.h>
 
 #ifndef DNSSD_SESSION_OPERATIONS
@@ -586,12 +589,161 @@ registration(const char *type, const char *hostType, int hold)
     DeleteMsgPort(mp);
 }
 
+#ifdef DNSSD_EVENT_FOUND           /* dnssd.library 2: DNSSD_FindA */
+/* The next FOUND of a find with exactly these flags (or the deadline). */
+static struct DNSSDEvent *
+wait_found(DNSSDSessionRef s, struct MsgPort *port, ULONG flags, int seconds,
+           UBYTE *buf, ULONG max)
+{
+    struct DNSSDEvent *e;
+
+    while ((e = wait_kind(s, port, DNSSD_EVENT_FOUND, seconds, buf, max)) != NULL) {
+        printf("  found flags=%lu\n", (unsigned long)e->de_Flags);
+        if (e->de_Flags == flags) {
+            return e;
+        }
+    }
+    return NULL;
+}
+
+/* DNSSD_FindA (dnssd.library 2): an instance told FOUND, CHANGED, REMOVED;
+ * a find cancelled with events waiting leaves none; a session closed with
+ * a find going leaves nothing in mdnsd. */
+static void
+finds(const char *hostType)
+{
+    static UBYTE buf[4096];
+    static const UBYTE txt1[] = { 5, 'v', '=', '1', 'x', 'x' };
+    static const UBYTE txt2[] = { 5, 'v', '=', '2', 'x', 'x' };
+    struct MsgPort *mpA = CreateMsgPort(), *mpB = CreateMsgPort();
+    DNSSDSessionRef a = NULL, b = NULL;
+    DNSSDOperationRef reg = NULL, find = NULL;
+    struct DNSSDEvent *e;
+    ULONG sessions0 = 0, sessions1 = 0, ops = 0, inc = 0;
+    ULONG size;
+    int events;
+
+    if (DNSSDBase->lib_Version < 2) {
+        CHECK(0, "find: dnssd.library %u has no DNSSD_FindA", DNSSDBase->lib_Version);
+        return;
+    }
+    if (DNSSD_OpenSessionA(&a, mpA, NULL) != DNSSD_OK ||
+        DNSSD_OpenSessionA(&b, mpB, NULL) != DNSSD_OK) {
+        CHECK(0, "find: open");
+        return;
+    }
+    CHECK(DNSSD_Find(a, "_findtest._tcp", &find, DNSSD_FindFollow, 0, TAG_DONE) ==
+          DNSSD_ERR_BADPARAM, "find: follow 0 refused");
+    CHECK(DNSSD_Find(a, "_findtest._tcp", &find, DNSSD_FindFollow, 20,
+              DNSSD_FindResolve, 4, TAG_DONE) == DNSSD_ERR_BADPARAM,
+          "find: more operations than a session has refused");
+    CHECK(DNSSD_Find(a, "_findtest._tcp", &find, TAG_DONE) == DNSSD_OK &&
+          DNSSD_OperationID(find) != 0, "find _findtest._tcp");
+    CHECK(DNSSD_Register(b, "Find.Test", "_findtest._tcp", 7790, &reg,
+              DNSSD_TXT, (IPTR)txt1, DNSSD_TXTLength, sizeof(txt1), TAG_DONE) == DNSSD_OK,
+          "find: register Find.Test");
+    e = wait_found(a, mpA, 0, 10, buf, sizeof(buf));
+    CHECK(e != NULL && e->de_Port == 7790 && txt_has(e, "v=1xx") &&
+          e->de_AddressCount != 0 && e->de_Operation == DNSSD_OperationID(find),
+          "find: FOUND Find.Test, port, TXT and addresses, the find's id");
+    CHECK(DNSSD_Update(reg, DNSSD_TXT, (IPTR)txt2, DNSSD_TXTLength, sizeof(txt2),
+              TAG_DONE) == DNSSD_OK, "find: update its TXT");
+    e = wait_found(a, mpA, DNSSD_EVENTF_CHANGED, 10, buf, sizeof(buf));
+    CHECK(e != NULL && txt_has(e, "v=2xx"), "find: CHANGED with the new TXT");
+    DNSSD_Cancel(reg);
+    e = wait_found(a, mpA, DNSSD_EVENTF_REMOVED, 10, buf, sizeof(buf));
+    CHECK(e != NULL && e->de_Instance.dr_Size == 9 &&
+          memcmp(PART(e, de_Instance), "Find.Test", 9) == 0 && txt_has(e, "v=2xx"),
+          "find: REMOVED, saying what it was");
+    DNSSD_Cancel(find);
+
+    /* a find whose events wait, cancelled before they are read */
+    if (hostType != NULL) {
+        CHECK(DNSSD_Find(a, hostType, &find, TAG_DONE) == DNSSD_OK, "find %s", hostType);
+        Delay(100);                     /* its browse and resolves answer meanwhile */
+        DNSSD_Cancel(find);
+        Delay(50);
+        for (events = 0;;) {
+            struct DNSSDEvent *ev = (struct DNSSDEvent *)(APTR)buf;
+
+            size = sizeof(buf);
+            if (DNSSD_ReadEvent(a, ev, &size) != DNSSD_OK) {
+                break;
+            }
+            printf("  after the cancel: event %u op %lu\n", ev->de_Kind,
+                (unsigned long)ev->de_Operation);
+            events++;
+        }
+        CHECK(events == 0, "find cancelled with events waiting: none read (%d)", events);
+    }
+
+    /* a session closed with a find going */
+    status(&inc, &sessions0, &ops);
+    CHECK(DNSSD_Find(a, hostType != NULL ? hostType : "_findtest._tcp", &find,
+              TAG_DONE) == DNSSD_OK, "find again, then close the session");
+    Delay(100);
+    DNSSD_CloseSession(a);
+    DNSSD_CloseSession(b);
+    status(&inc, &sessions1, &ops);
+    CHECK(sessions1 + 2 == sessions0, "find: both sessions gone (%lu -> %lu)",
+        (unsigned long)sessions0, (unsigned long)sessions1);
+    DeleteMsgPort(mpA);
+    DeleteMsgPort(mpB);
+}
+
+#endif
+
+/* dnssdtest -browse TYPE SECONDS: a plain browse; how many ADDs and LOSTs
+ * it reads (B81: what mdnsd has in its cache comes as the browse begins). */
+static int
+browse_count(const char *type, int seconds)
+{
+    static UBYTE buf[4096];
+    struct MsgPort *mp = CreateMsgPort();
+    DNSSDSessionRef s;
+    DNSSDOperationRef op;
+    int adds = 0, lost = 0, ticks = seconds * 10;
+
+    if (DNSSD_OpenSessionA(&s, mp, NULL) != DNSSD_OK ||
+        DNSSD_Browse(s, type, &op, TAG_DONE) != DNSSD_OK) {
+        printf("browse %s: cannot\n", type);
+        return 20;
+    }
+    while (ticks-- > 0) {
+        for (;;) {
+            ULONG size = sizeof(buf);
+            struct DNSSDEvent *e = (struct DNSSDEvent *)buf;
+
+            if (DNSSD_ReadEvent(s, e, &size) != DNSSD_OK) {
+                break;
+            }
+            if (e->de_Kind == DNSSD_EVENT_ADD) {
+                adds++;
+            } else if (e->de_Kind == DNSSD_EVENT_LOST) {
+                lost++;
+            }
+        }
+        if (GetMsg(mp) == NULL) {
+            Delay(5);
+        }
+    }
+    printf("browse %s: %d adds, %d lost\n", type, adds, lost);
+    DNSSD_CloseSession(s);
+    DeleteMsgPort(mp);
+    return 0;
+}
+
 int
 main(int argc, char **argv)
 {
     const char *name = argc > 1 ? argv[1] : "arosbox.local";
     const char *missing = argc > 2 ? argv[2] : "nobody-here.local";
     const char *type = argc > 3 ? argv[3] : NULL;
+
+    if (argc == 4 && strcmp(argv[1], "-browse") == 0) {
+        DNSSDBase = OpenLibrary("dnssd.library", 1);
+        return DNSSDBase != NULL ? browse_count(argv[2], atoi(argv[3])) : 20;
+    }
     struct MsgPort *port;
     DNSSDSessionRef s = NULL;
     DNSSDOperationRef op = NULL;
@@ -601,6 +753,7 @@ main(int argc, char **argv)
     int n;
 
     layout();
+    /* 1: what every test here needs; finds() checks for 2 */
     DNSSDBase = OpenLibrary("dnssd.library", 1);
     if (DNSSDBase == NULL) {
         printf("FAIL no dnssd.library\n");
@@ -723,6 +876,9 @@ main(int argc, char **argv)
         services(name, type, "HostTest", 9999, "vers=1");
         services(name, type, "Dot.Test", 9998, "path=/a b");
         registration("_arostest._tcp", type, 20);
+#ifdef DNSSD_EVENT_FOUND
+        finds(type);
+#endif
     }
 out:
     if (s != NULL) {

@@ -19,6 +19,8 @@
 # RESOLVTEST, B67WAIT: the test binaries (built for the target).
 set -u
 out=$1; mkdir -p "$out"
+# the binaries first: a run that stops later leaves its captures running
+: "${RESOLVTEST:?built by tests/mdns/build-tests.sh}" "${B67WAIT:?tests/stack/b67wait.c, built for the target}"
 root=$(cd "$(dirname "$0")/../.." && pwd)
 "$root/tools/tap-up.sh" 0 >/dev/null; "$root/tools/tap-up.sh" 1 >/dev/null
 change=${CHANGE:-alias}
