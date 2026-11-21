@@ -17,6 +17,6 @@ aros-matter `tests/mdns/b81.sh`, hosted, against the host: 100 instances of a ty
 | first browse | 35 ADD, 1 LOST | 100 ADD, 0 LOST |
 | second browse | 35 ADD, 1 LOST | 100 ADD, 0 LOST |
 
-Regression: (to fill after the run on this branch alone)
+Regression (hosted, this mdnsd in #2307's image): dnssdtest 69/69, tools, resolver, timing, follow, samesegment (0 and 20 services): 0 failed; dnssd_gone 17/17; interop on two links: each side sees the other's service.
 
 m68k (-Os): mdnsd text +528 bytes.

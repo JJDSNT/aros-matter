@@ -57,3 +57,25 @@ No caminho da atualização, com o inlining, ficam duas `dnssd_reg` na pilha ao 
 - Medir o uso real no m68k: encher a pilha da task do mdnsd com um padrão no início, rodar a carga (registro,
   atualização, browse, conflito) e ler a marca d'água; antes e depois.
 - Conferir as cadeias que passam por chamadas por ponteiro (`ptr` > 0: `dnssdServerMessage` 14, `main` 5).
+
+## 5. Implementação (2026-11-21, `~/AROS-b79`, `review/mdnsd-stack` sobre o #2307 `fcccdbef9f`, só local)
+
+- `mdnsRegAddCanonical(reg)` → `mdnsRegAdd(parts)`: `dnssd_reg_init()` direto no `rs->rs_Reg` alocado; nenhuma
+  `dnssd_reg` na pilha do `start_register()` (independe do inlining). Nome inválido: `MDNSD_ERR_BADNAME` (-6) →
+  `DNSSD_ERR_BADNAME`, como antes.
+- `dnssd_reg_addresses_ok()`: a checagem de endereços tirada do `dnssd_reg_init()`; `mdnsRegUpdateRef()` a usa
+  sem a cópia `check`. Casos novos em `dnssd_reg_test.c`.
+- Medição: `tools/mdnsd-stack-m68k.sh` + `tools/stack-chain.py` (mesmo gcc 6.5, `-Os -m68000 -fstack-usage`,
+  sysroot do `~/aros-build-find-m68k`), saídas em `tests/mdns/out/b79-stack-{base,fix}`:
+
+| | base | B79 |
+|---|---|---|
+| `dnssdServerMessage` | 1964 | 608 |
+| `mdnsRegUpdateRef` | 1516 | 108 |
+| cadeia mais funda de `main` | 5516 | 2752 |
+| registro (`mdnsRegAdd` → `dnssd_reg_init` …) | — | 800 abaixo do `dnssdServerMessage` |
+| texto m68k (todos os .o) | 51973 | 51931 (−42) |
+
+A base do #2307 rebaseado já tem 5516 (não 4764): `mdnsReflectPacket` → `handle_packet` (commit `fcccdbef9f`).
+Falta: build hosted, `dnssdregtest`, regressão (tools, samesegment, probetie, interop) e a marca d'água real
+no A3000.

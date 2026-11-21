@@ -373,6 +373,9 @@ proxy(const char *type, const char *hostName, DNSSDSessionRef s, struct MsgPort 
     CHECK(DNSSD_Register(s, "Bad.Proxy", type, 7781, &op, DNSSD_Host, (IPTR)"badproxy",
         DNSSD_HostAddress, (IPTR)&bad[0], TAG_DONE) == DNSSD_ERR_BADPARAM,
         "proxy: link-local with no zone refused");
+    /* a type mdnsd refuses (not _tcp nor _udp): its BADNAME, not BADPARAM */
+    CHECK(DNSSD_Register(s, "Bad.Type", "_bad._sctp", 7781, &op, TAG_DONE) == DNSSD_ERR_BADNAME,
+        "a type that is not _tcp or _udp: BADNAME");
     {
         struct TagItem t[12];
 
@@ -393,6 +396,10 @@ proxy(const char *type, const char *hostName, DNSSDSessionRef s, struct MsgPort 
         DNSSD_HostAddress, (IPTR)&a[2], TAG_DONE) == DNSSD_OK, "proxy: register, 3 addresses");
     e = wait_kind(s, mp, DNSSD_EVENT_REGISTERED, 10, buf, sizeof(buf));
     CHECK(e != NULL, "proxy: registered");
+    /* the new addresses checked as a registration's: refused, the old kept */
+    v6(&bad[0], 1, 0);
+    CHECK(DNSSD_Update(*held, DNSSD_HostAddress, (IPTR)&bad[0], TAG_DONE) == DNSSD_ERR_BADPARAM,
+        "proxy: update to link-local with no zone refused");
 
     CHECK(DNSSD_Resolve(s, "Proxy.Test", type, &op, TAG_DONE) == DNSSD_OK, "proxy: resolve");
     e = wait_kind(s, mp, DNSSD_EVENT_RESOLVED, 6, buf, sizeof(buf));
