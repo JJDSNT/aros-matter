@@ -1,0 +1,28 @@
+TEST ONLY (#2307 review, point 3; tests/mdns/sock6late.sh): mdnsd's IPv6
+socket cannot be opened for its first 25 s, as with no memory. Apply to the
+AROS tree, build mdnsd, revert.
+
+--- a/workbench/network/mdns/mdns_net.c
++++ b/workbench/network/mdns/mdns_net.c
+@@ -333,9 +333,18 @@ mdnsNetRescan(struct MDNSDaemon *md, struct dnssd_link_changes *changes)
+     if (md->md_Socket4 < 0) {
+         md->md_Socket4 = open_socket4(SocketBase);
+     }
+-    if (md->md_Socket6 < 0) {
+-        md->md_Socket6 = open_socket6(SocketBase);
+-    }
++    /* TEST ONLY (#2307 review, point 3): the IPv6 socket cannot be opened
++     * for the first 25 s of mdnsd, as with no memory */
++    {
++        static ULONG first;
++
++        if (first == 0) {
++            first = mdnsTicks() | 1;
++        }
++        if (md->md_Socket6 < 0 && (LONG)(mdnsTicks() - first) >= 25 * 50) {
++            md->md_Socket6 = open_socket6(SocketBase);
++        }
++    }
+     md->md_IfCount = 0;
+     for (i = 0; i < md->md_LinkInventory.link_count &&
+             md->md_IfCount < MDNS_IFS_MAX; ++i) {

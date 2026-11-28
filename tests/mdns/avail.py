@@ -26,16 +26,16 @@ def answered(msg, ident):
     return socket.inet_aton(want) in msg
 
 
-t0 = time.time()
+t0 = time.monotonic()
 ident = 1
 results = []
-while time.time() - t0 < secs:
-    start = time.time()
+while time.monotonic() - t0 < secs:
+    start = time.monotonic()
     ident = (ident % 65535) + 1
     s.sendto(struct.pack(">HHHHHH", ident, 0, 1, 0, 0, 0) + qname + struct.pack(">HH", qtype, 1),
              ("224.0.0.251", 5353))
     ok = False
-    while time.time() - start < 0.08:
+    while time.monotonic() - start < 0.08:
         try:
             msg, _ = s.recvfrom(9000)
         except socket.timeout:
@@ -45,7 +45,7 @@ while time.time() - t0 < secs:
             break
     results.append((start, ok))
     print("%.6f %s" % (start, "ok" if ok else "none"), flush=True)
-    time.sleep(max(0.0, 0.1 - (time.time() - start)))
+    time.sleep(max(0.0, 0.1 - (time.monotonic() - start)))
 # the stretches without an answer
 gap = None
 for t, ok in results:

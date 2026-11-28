@@ -31,13 +31,13 @@ Wait 14
 C:resolvtest -T 192.168.166.1 mark4.example >NIL:
 Wait 1
 EOS
-sudo -n tcpdump -i aros0 -n -w "$out/aros0.pcap" 'udp port 5353 or arp or udp port 9' >/dev/null 2>&1 & cap0=$!
-sudo -n tcpdump -i aros1 -n -w "$out/aros1.pcap" 'udp port 5353' >/dev/null 2>&1 & cap1=$!
+sudo -n python3 -I "$root/tools/monocap.py" aros0 "$out/aros0.pcap" 'udp port 5353 or arp or udp port 9' 2>"$out/monocap0.log" & cap0=$!
+sudo -n python3 -I "$root/tools/monocap.py" aros1 "$out/aros1.pcap" 'udp port 5353' 2>"$out/monocap1.log" & cap1=$!
 sleep 1
 AROS_TAP_IP=192.168.166.2 AROS_RUN_TIMEOUT=200 \
   "$root/tools/hosted-run.sh" "$out/aros" "$out/s.script" "$RESOLVTEST" "$B67WAIT" > "$out/run.txt" 2>&1
 sleep 1
-sudo -n kill $cap0 $cap1 2>/dev/null
+sudo -n kill $cap0 $cap1 2>/dev/null; wait $cap0 $cap1 2>/dev/null
 sleep 1
 for i in 0 1; do
   tcpdump -tt -n -r "$out/aros$i.pcap" 2>/dev/null > "$out/pcap$i.txt"

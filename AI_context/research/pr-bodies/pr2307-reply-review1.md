@@ -1,0 +1,18 @@
+All three done, folded into the commits they belong to (force-push). One more defect turned up while reproducing point 2; it is below as point 4.
+
+1. **Echo ring limit** (`mdns_net.c`, commit 5): `MDNS_SENT_CAP` is gone. When the ring is full it grows by half only if the old ring and the new one together take no more than 1/64 of `AvailMem(MEMF_ANY)` at that moment (`sent_limit()`, never below `MDNS_SENT_MIN`); otherwise the oldest signature goes, as it did when an allocation failed. Hosted, two interfaces on separate segments (so no echo), the Linux host flooding SRV queries (aros-matter `tests/mdns/echoflood.sh`, mdnsd built with `MDNS_ECHO_DEBUG`): with 16 MB and about 750 KB free the ring stopped at 243 and dropped the oldest (243 + 364 signatures would be more than 750 KB / 64); before, it grew to 819. With 32 MB (16.7 MB free) both behave the same: 819 at most, then empty. What I could not reproduce is the case you describe: on hosted the socket still goes idle under the flood, so signatures leave after about a second and never stay the whole 30 s. The bound is validated; the 30 s saturation on a 68000 is not.
+
+2. **Scoped services contested from other links** (`mdns_reg.c`, commit 4): both loops of `mdnsRegHandleRecord()` skip a service whose scope does not include the link the record came by (`service_heard()`, your condition). `tests/mdns/scopeconflict.sh`: two separate segments, "Scoped" registered on eth0 alone (`tests/mdns/scopereg.c`):
+
+   | another device announces | before | after |
+   |---|---|---|
+   | its own SRV/TXT of the instance, on eth1's segment | renamed "Scoped (2)" | keeps "Scoped" |
+   | the same on eth0's segment | renamed | renamed |
+   | the proxied host's name with another address, on eth1's segment | ended, `DNSSD_ERR_CONFLICT` | keeps its registration |
+   | the same on eth0's segment | ended | ended |
+
+3. **A family that came while its socket was not open** (`mdns_host.c` commit 2, `mdns_reg.c` commit 4): at the end of `mdnsHostLinksChanged()` and `mdnsRegLinksChanged()` the made-up-for pass runs (`host_complete()`, `service_complete()`), and sets the short flag when it fails for lack of memory. Reproduced with a test-only patch (aros-matter `tests/mdns/sock6late.patch`: the IPv6 socket is not opened for mdnsd's first 25 s) and `tests/mdns/sock6late.sh`. Once an IPv4 alias triggers the rescan that opens the socket: before, neither the host's name nor a service is ever sent by IPv6; after, 3 probes and the announcements of both.
+
+4. **Found while reproducing point 2: `DNSSD_Interface` dropped on registration (B86)** (`dnssd_server.c`, commit 4). As first pushed here, `start_register()` never passed the request's `interface_index` on to the registration, so the per-interface publishing this PR adds never took effect. A service registered on eth0 alone was probed and announced on eth1 as well (11 packets in the capture). It never reached master, which has no per-interface registrations. One line fixes it, and `DNSSD_Interface` is now listed in `DNSSD_RegisterA()`'s autodoc. With the fix, nothing of the service goes out on eth1 in any of the four cases above. Without it, point 2's case could not happen: the service was on eth1 too, so the conflict there was a real one.
+
+Regression (hosted), mdnsd at the head of the branch: unit link/reg/model 0 failed; probetie LOSE/WIN/WIN4, samesegment with 0 and 20 services, foreignaddr, resolver, hostname, tools: 0 failed; interop on two links: each side sees the other; ipv4only, addrreplace, availability (alias and family): as before. Each of the five commits builds alone from a clean object directory, hosted and m68k, with no warning. 68000: mdnsd +240 bytes of text over the PR as it was, bss unchanged.

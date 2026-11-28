@@ -48,8 +48,8 @@ if [ -n "${MDNSD:-}" ]; then
   { echo "Copy C:mdnsd.new SYS:System/Network/Services/mdnsd QUIET"; cat "$out/s.script"; } > "$out/s2.script"
   mv "$out/s2.script" "$out/s.script"
 fi
-sudo -n tcpdump -i aros0 -n -w "$out/aros0.pcap" 'udp port 5353 or arp or udp port 9' >/dev/null 2>&1 & cap0=$!
-sudo -n tcpdump -i aros1 -n -w "$out/aros1.pcap" 'udp port 5353' >/dev/null 2>&1 & cap1=$!
+sudo -n python3 -I "$(dirname "$0")/../../tools/monocap.py" aros0 "$out/aros0.pcap" 'udp port 5353 or arp or udp port 9' 2>"$out/monocap0.log" & cap0=$!
+sudo -n python3 -I "$(dirname "$0")/../../tools/monocap.py" aros1 "$out/aros1.pcap" 'udp port 5353' 2>"$out/monocap1.log" & cap1=$!
 python3 -I "$root/tests/mdns/avail.py" $ask arosbox.local $want 60 > "$out/avail.txt" 2>&1 & av=$!
 python3 -I "$root/tests/mdns/avail.py" $ask Avail._availtest._tcp.local $want 60 33 > "$out/avail-svc.txt" 2>&1 & avs=$!
 sleep 1
@@ -57,7 +57,7 @@ AROS_TAP_IP=192.168.166.2 AROS_TAP2_IP=$tap2 AROS_RUN_TIMEOUT=200 \
   "$root/tools/hosted-run.sh" "$out/aros" "$out/s.script" "$RESOLVTEST" "$B67WAIT" ${MDNSD:+"$out/mdnsd.new"} > "$out/run.txt" 2>&1
 wait $av $avs
 sleep 1
-sudo -n kill $cap0 $cap1 2>/dev/null
+sudo -n kill $cap0 $cap1 2>/dev/null; wait $cap0 $cap1 2>/dev/null
 sleep 1
 for i in 0 1; do tcpdump -tt -n -r "$out/aros$i.pcap" 2>/dev/null > "$out/pcap$i.txt"; done
 "$(dirname "$0")/pcap-clock.sh" "$out"/aros*.pcap || { echo "availability: INVALID (the host's clock went back)"; exit 2; }
