@@ -1,0 +1,59 @@
+diff --git a/rom/intuition/misc.c b/rom/intuition/misc.c
+index 820cecf4cb..fbdf7d85ca 100644
+--- a/rom/intuition/misc.c
++++ b/rom/intuition/misc.c
+@@ -464,6 +464,7 @@ struct SharedPointer *CreateSharedPointer(struct ExtSprite *sprite, int x, int y
+         pointer->yoffset = y;
+         pointer->ref_count = 1;
+     }
++    bug("B90 NEW p=%p spr=%p c=%p\n", pointer, sprite, __builtin_return_address(0));
+ 
+     return pointer;
+ }
+@@ -473,6 +474,7 @@ void ObtainSharedPointer(struct SharedPointer *pointer,
+ {
+     ULONG lock = LockIBase(0);
+     ++pointer->ref_count;
++    bug("B90 GET p=%p r=%ld c=%p\n", pointer, (long)pointer->ref_count, __builtin_return_address(0));
+     UnlockIBase(lock);
+ }
+ 
+@@ -482,8 +484,10 @@ void ReleaseSharedPointer(struct SharedPointer *pointer,
+     struct IntIntuitionBase *_intuitionBase = GetPrivIBase(IntuitionBase);
+     struct GfxBase *GfxBase = _intuitionBase->GfxBase;
+     ULONG lock = LockIBase(0);
++    bug("B90 REL p=%p r=%ld c=%p\n", pointer, (long)pointer->ref_count - 1, __builtin_return_address(0));
+     if (--pointer->ref_count == 0)
+     {
++        bug("B90 FREE p=%p spr=%p\n", pointer, pointer->sprite);
+         FreeSpriteData(pointer->sprite);
+         FreeMem(pointer, sizeof(*pointer));
+     }
+diff --git a/rom/intuition/monitorclass.c b/rom/intuition/monitorclass.c
+index 15268e7ff5..65c927a722 100644
+--- a/rom/intuition/monitorclass.c
++++ b/rom/intuition/monitorclass.c
+@@ -112,6 +112,7 @@ static void SetPointerPos(struct IMonitorNode *data, struct IntuitionBase *Intui
+       bug("[Monitor] %s(%d, %d)\n", __func__, x, y);
+       bug("[Monitor] %s: pointer @ 0x%p\n", __func__, data->pointer);
+      )
++    bug("B90 POS m=%p p=%p\n", data, data->pointer);
+     if (data->pointer)
+     {
+         /* Update sprite position, just for backwards compatibility */
+@@ -1966,6 +1967,7 @@ IPTR MonitorClass__MM_SetPointerShape(Class *cl, Object *obj, struct msSetPointe
+       bug("[Monitor] %s(0x%p)\n", __func__, msg->pointer);
+       bug("[Monitor] %s: old pointer 0x%p\n", __func__, data->pointer);
+      )
++    bug("B90 SHAPE m=%p old=%p new=%p c=%p\n", data, data->pointer, msg->pointer, __builtin_return_address(0));
+     /* Don't do anything if already set */
+     if (data->pointer == msg->pointer)
+         return TRUE;
+@@ -1991,6 +1993,7 @@ IPTR MonitorClass__MM_SetPointerShape(Class *cl, Object *obj, struct msSetPointe
+ 
+     res = SetDisplayPointerShape(data->handle->display, msg->pointer, bm, IntuitionBase);
+     DEBUG_POINTER(bug("[Monitor] %s: SetCursorShape() returned %d\n", __func__, res));
++    bug("B90 SHAPE m=%p res=%d\n", data, (int)res);
+     if (res) {
+         data->pointer = msg->pointer;
+         /* Fix up sprite position incase the hotspot changed */
