@@ -45,7 +45,7 @@ amiga-m68k, emulated A3000. A test program does three things, moving the mouse t
 | | Original | With the change |
 |---|---|---|
 | ECS (16 px accepted, 32 px refused) | 23 writes into a freed pointer (closing the screen) | none |
-| AGA (16 and 32 px accepted, 128 px refused) | none: no refusal at a release | none |
+| AGA (16 and 32 px accepted, 128 px refused) | none in these steps (no refusal at a release) | none |
 | Boot, complete system, master 83004d5cc9 | died or hung at the first boot | 5 of 5 finished |
 | Boot, same disk at eb6ffb328a | hung at the first boot | 10 of 10 finished |
 
