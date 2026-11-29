@@ -23,6 +23,7 @@
 #   AMIGA_MB_RAM_MB   the A3000's motherboard (RAMSEY) Fast RAM in MB, 0 to 16
 #                     (default: Amiberry's, 8 - on top of AMIGA_FAST_MB)
 #   AMIGA_CPU         68000/68020/68030/68040 (default 68030)
+#   AMIGA_CHIPSET     if set, the chipset instead of the A3000's ECS (aga, ocs, ecs_agnus)
 #   AMIGA_TAP_IP      if set, eth0 on the A2065 with this IPv4
 #   AMIGA_AROSTCP     if set, this AROSTCP binary replaces the system's
 #   AMIGA_RUN_TIMEOUT seconds before the emulator is stopped (default 300)
@@ -57,7 +58,7 @@ if [ "$fast" -le 8 ]; then mem="-s fastmem_size=$fast"; else mem="-s z3mem_size=
 [ -n "${AMIGA_MB_RAM_MB:-}" ] && mem="$mem -s a3000mem_size=$AMIGA_MB_RAM_MB"
 set -- --log -G -r "$rom" ${ext:+-K "$ext"} --model A3000 \
     -s cpu_type="$cpu" -s cpu_model="$cpu" -s cpu_speed=max -s cpu_compatible=false \
-    -s chipmem_size=4 $mem \
+    -s chipmem_size=4 $mem ${AMIGA_CHIPSET:+-s chipset=$AMIGA_CHIPSET} \
     -s a2065=aros0 -s sound_output=none \
     -s filesystem2="rw,DH0:System:$sys,10"
 # AMIGA_SERIAL=FILE: the Amiga's serial port (AROS's debug output: alerts,

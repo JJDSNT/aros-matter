@@ -1,0 +1,30 @@
+intuition: a monitor keeps a reference to the pointer it shows
+
+The monitor showed the SharedPointer of its last successful
+MM_SetPointerShape without a reference of its own, relying on its
+owners: the pointer object, the screens. That holds as long as every
+change of shape succeeds. When the display driver refuses the new
+pointer the monitor goes on showing the old one, and the callers drop
+it as if it had been replaced:
+
+- ResetPointer() ignores the failure, and InstallPointer() then
+  disposes of the old default pointer: with no screen open, its object
+  was the only owner;
+- a screen's last window closed: the change to the default pointer
+  fails, the monitor keeps the window's pointer, held only by the
+  screen; CloseScreen() releases it.
+
+At the last release ReleaseSharedPointer() frees it and its sprite, and
+SetPointerPos(), at every mouse movement, writes into the freed sprite.
+
+On amiga-m68k without AGA, amigavideo refuses pointers wider than 16
+pixels, and the default pointer.prefs installs 32x32 images: a complete
+system booted on an A3000 (ECS) died at most boots, whenever IPrefs
+applied pointer.prefs before the Workbench screen opened (input.device
+bus fault in SetPointerPos(), "DoPkt: BAD handler port", Exec_AddTail()
+in ExecuteStartup, a grey screen).
+
+The monitor now obtains the pointer it shows and releases the one it
+showed before, and releases it when it is disposed.
+
+intuition.library 50.28.
