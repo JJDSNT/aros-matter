@@ -40,18 +40,51 @@ Decidir se a biblioteca deve tolerar isso e como. **Fora:** registro de capacida
 
 Caminhos a avaliar (nenhum escolhido): comportamento do AmigaOS 4; verificar o dono antes de postar; remoção por quem consulta; ferramenta de limpeza; só documentação.
 
-## Correção candidata (lida no código, não implementada)
+## Desenho candidato (lido no código, nada implementado)
 
-Guardar o `et_UniqueID` do dono no registro e, sob `ab_Lock`, retirar as entradas cujo `FindTaskByPID()` é NULL nos pontos que já chamam `app_Reap()` e antes de `app_Post()`. O exec só reusa um ID se nenhuma tarefa o tem (`exec_util.c`), o que resolve o reuso de endereço. Precedente: `workbench/network/mdns/dnssd_server.c` fecha assim as sessões de clientes que sumiram.
+Experiência reaproveitada: `workbench/network/mdns/dnssd_server.c`. Ele usa **dois** mecanismos, não um: o hook de fim de tarefa do `task.resource` (`AddTaskNotifyHook()`, `TNA_REMOVED`) e, como recuperação, a varredura por `FindTaskByPID()` sobre o ID da tarefa. O hook roda no contexto de quem remove, fora de `Forbid()`, e não pode esperar outra tarefa; por isso só **marca** sob `Forbid()` e sinaliza o mdnsd, que fecha em sua própria tarefa.
 
-Pontos delicados:
+**Diferença que impede copiar:** o mdnsd tem uma tarefa para fechar; a `application.library` não tem. O hook pode marcar, mas quem limpa? Opções: (a) a próxima chamada à biblioteca (simples; sem chamada, sem aviso de saída); (b) uma tarefa da biblioteca (aviso pontual; custo permanente e mais um ciclo de vida); (c) limpar no hook o que não espera. Recomendação para avaliar: hook que marca + limpeza em (a), e só considerar (b) se algum consumidor precisar do aviso pontual.
 
-- verificar e postar precisam ser atômicos em relação ao fim da tarefa (`Forbid()`; avaliar SMP);
-- a porta do dono morto não pode ser apagada com `DeleteMsgPort()` por outra tarefa (o bit de sinal é do dono): falta decidir como liberar só a memória;
-- mensagens pendentes na porta órfã seguram `ab_Outstanding` e impedem o expunge: precisam ser devolvidas;
-- os efeitos de `UnregisterApplicationA()` têm de ocorrer (avisos, GameMode, blanker, prefs, travas de ícone);
-- uma remoção só acontece na próxima chamada à biblioteca; sem chamada não há aviso;
-- **não cobre** a aplicação que caiu e ficou suspensa: a tarefa ainda existe.
+### Ownership
+
+| Recurso | Hoje | Proposta |
+|---|---|---|
+| Entrada `AppEntry` | da biblioteca | igual; ganha `ae_TaskID` (`et_UniqueID`) e estado GONE |
+| Memória da porta | criada pelo dono (`CreateMsgPort`), órfã se ele some | embutida na `AppEntry`, portanto da biblioteca |
+| Bit de sinal | do dono; só ele pode liberar | igual; com o dono morto o bit deixou de existir, nada a liberar |
+| Mensagens enviadas | da biblioteca, até a resposta | iguais; ver pendentes |
+
+A porta embutida elimina o vazamento de quando outra tarefa desregistra (hoje a porta fica alocada, por decisão comentada no código). `APPATTR_Port` continua devolvendo um ponteiro para ela; falta verificar se alguém a apaga ou guarda depois de desregistrar.
+
+### Concorrência
+
+- `app_Post()` e o hook precisam se excluir: testar GONE e fazer `PutMsg()` no mesmo `Forbid()`. Sem isso, a tarefa some entre o teste e o `Signal()`. Em SMP, `RemTask()` já cancela `Signal()` pendentes (`CancelSignalIPIs`); confirmar que o hook roda antes.
+- O hook **não pode** pegar `ab_Lock` (`ObtainSemaphore` espera). Então a lista `ab_Apps` precisa ser percorrível por ele: `Forbid()` em toda inserção e remoção, além do semáforo.
+- O ID vem de um contador de 32 bits que só evita IDs em uso; um ID morto só volta depois de dar a volta completa. Não é impossível, é remoto.
+- O dono pode morrer **dentro** de uma chamada, com `ab_Lock` tomado. O semáforo fica preso, e nenhum desenho acima resolve; registrar como limite.
+- `UnregisterApplicationA()` solta `ab_Lock` no laço de espera das travas de ícone: o hook pode marcar nesse intervalo.
+
+### Portas órfãs e mensagens pendentes
+
+- Ao marcar GONE: sob `Forbid()`, a porta deixa de aceitar (`ae_Port = NULL` ou sinalizador) e as mensagens não lidas são retiradas e devolvidas a `ab_Reaper`, para `ab_Outstanding` voltar a bater.
+- Mensagem **já retirada** pela aplicação e não respondida: não está em lista alguma. A biblioteca não sabe qual é e `ab_Outstanding` nunca zera. Correção possível: manter a lista das mensagens emitidas, por destinatário; com o dono morto, libertá-las. Só é seguro porque nenhuma outra tarefa deveria tê-las; documentar.
+
+### Expunge
+
+Hoje: expunge só com `ab_Apps` e `ab_Gone` vazias e `ab_Outstanding` zero, em contexto de pouca memória, sob `Forbid()`. Consequências:
+
+- uma entrada órfã impede o expunge para sempre (o que hoje, por acaso, protege);
+- com o hook, `RemTaskNotifyHook()` antes de descarregar; o hook pode estar **executando** em outra tarefa nesse momento. Verificar no `task.resource` se a remoção exclui a execução (não verificado); senão, contador de execução e recusar o expunge;
+- limpar entradas GONE no expunge não pode escrever prefs nem esperar (o código já evita escrever ali).
+
+### Efeitos a preservar
+
+`AppUnregister`, GameMode, blanker, prefs (`REGAPP_SavePrefs`: escrever as prefs de uma aplicação que morreu? decidir), travas de ícone em `ab_Gone`.
+
+### Limites declarados
+
+Não cobre a aplicação que **caiu e ficou suspensa** (a tarefa existe) nem a que travou. Presença não é prova de vida.
 
 # Passos de validação
 
@@ -60,6 +93,9 @@ Pontos delicados:
 - [ ] consequência de enviar mensagem ou de `REGAPP_UniqueApplication` com entrada órfã, em ambiente descartável
 - [ ] reuso do endereço da tarefa (verificação por `et_UniqueID`, não por ponteiro)
 - [ ] comportamento do AmigaOS 4 (documentação)
+- [ ] `task.resource`: ordem do hook em relação à liberação da tarefa e das portas; remoção do hook durante execução; SMP
+- [ ] protótipo com teste CUnit: dono some com mensagens não lidas, com mensagem retirada e não respondida, durante `app_Post()` de outra tarefa, e expunge depois
+- [ ] nenhum registro de aplicação viva removido (estresse com criação e fim de tarefas)
 
 # Critério de sucesso / falha
 
@@ -70,3 +106,4 @@ Pontos delicados:
 
 - 2026-11-30: criada a partir do aros-mcp, a pedido do mantenedor.
 - 2026-11-30: correção candidata descrita.
+- 2026-11-30: desenho candidato detalhado (ownership, concorrência, portas órfãs, pendentes, expunge), a pedido do mantenedor. Corrige a nota anterior: o dnssd_server usa hook + varredura, e não só a varredura.
