@@ -1,7 +1,7 @@
 ---
 id: ISSUE-0013
-title: "AROSTCP: SYN novo na mesma quádrupla não substitui um TIME_WAIT recente; connect() fica sem resposta"
-status: backlog
+title: "AROSTCP: SYN novo em TIME_WAIT (RFC 6191) e relógio do ISN de 500 ms; connect() demora 1 s ou não conecta"
+status: doing
 priority: high
 type: bug
 owner: jaime
@@ -43,18 +43,68 @@ No momento da falha: `connect()` deu EINPROGRESS, `SO_ERROR` 0, `getpeername()` 
 - O RFC 9293 (3.10.7.4) permite aceitar o SYN em TIME_WAIT quando o número é maior que o maior já usado; não exige que esteja além da janela. Conferir o texto e o que FreeBSD e Linux fazem (Linux também usa o timestamp).
 - B33 tratou um caso parente (IPv6: `connect()` escolhia par em TIME_WAIT). Aqui o TIME_WAIT é do **servidor**: o cliente não tem como vê-lo, nem no loopback (PCB distinto).
 
+## Confirmado em 2026-11-30 (hosted linux-x86_64, IPv4)
+
+A causa suposta acima estava **incompleta**. São duas, independentes, que se somam:
+
+1. **SYN na janela de um TIME_WAIT:** challenge ACK, o cliente responde RST (conforme, medido: imediato), o TIME_WAIT acaba e a retransmissão conecta. Custo: 1 s.
+2. **Relógio do ISN parado por 500 ms:** refeita no mesmo tique, a conexão recebe o **mesmo** ISN, abaixo do que a anterior já usou. Em TIME_WAIT o AROS **não responde nada**, e o cliente retransmite o mesmo número: não conecta.
+
+Prova: `tests/tcp/timewait_peer.py` (TCP próprio na TAP, controla sequência e timestamps), `tests/tcp/reconnect.c` (loopback, mesma porta local, intervalos de 0 a 3000 ms, 4 vezes cada), servidor `tests/tcp/twserve.c`. Cada correção medida isolada, contra a mesma árvore recompilada sem elas; uma execução de cada, sem `gap 0` (EADDRINUSE local, legítimo):
+
+| `reconnect`, intervalo | base | só TIME_WAIT | só ISN | as duas |
+|---|---|---|---|---|
+| 100 a 400 ms | 1 s ou não conecta | 0 a 1 s | 1 s | 0 ms |
+| 600 a 1000 ms | 1 s | 0 ms | 0 ms | 0 ms |
+| 1500 ms ou mais | 0 ms | 0 ms | 0 ms | 0 ms |
+
+**Achado à parte, na base:** ao aceitar um SYN em TIME_WAIT depois de enviar 300 KB, o servidor escolhe um ISN **abaixo** do último que usou, o que a condição (1) de MAY-2 proíbe. O relógio de 128000/s perde para quem envia mais rápido. Com a correção, ISN acima nos 12 casos, com 200 e com 300000 bytes.
+
+## RFCs
+
+| Regra | Base | Com a correção |
+|---|---|---|
+| RFC 9293 3.4.1 MUST-8: relógio de ISN, no mínimo a cada ~4 µs | 500 ms | 4 µs (resolução real: a de `GetUpTime()`) |
+| RFC 9293 3.6.1 MAY-2 (1): ISN maior que o maior já usado | não garante | garante (piso); só entra quando há entrada no SYN cache |
+| MAY-2 (2): voltar a TIME_WAIT se o SYN era duplicado antigo | não | **não**; FreeBSD e Linux também não (lido no código) |
+| SHLD-4 / RFC 6191: usar o timestamp | não | sim (depende de outra correção, mantida à parte) |
+| RFC 9293 3.10.7.4, RFC 5961 4.2: challenge ACK para os outros SYN | silêncio abaixo de RCV.NXT | challenge ACK, com o limite de taxa existente |
+| RFC 1337, RFC 5961 3 (RST) | iguais | iguais (`rst_probe`: 7 de 7, antes e depois) |
+
+A RFC 6191 manda descartar em silêncio e a RFC 9293, mais nova, um challenge ACK: segue-se a 9293, o que também permite ao cliente legítimo recuperar-se.
+
+## Segurança
+
+- Um SYN forjado que acerte a quádrupla e fique além do último número (metade do espaço) acaba com um TIME_WAIT. Já era assim além da janela; a correção amplia o alcance. O que se perde é o TIME_WAIT, não uma conexão.
+- O piso do ISN revela nada a quem não viu a conexão anterior.
+- SYN cookies não permitem o piso: enquanto só há cookies, o TIME_WAIT fica.
+- ISN: `M` deixa de ser previsível em degraus; `F` continua SipHash com chave.
+
+## Relação com a ISSUE-0012 (troca de chave)
+
+- Trocar `tcp_secret_key` muda `F`: a ordem entre o ISN novo e o antigo da mesma quádrupla vira acaso (RFC 6528 seção 3 fala disso). Um cliente que troca a chave pode ficar abaixo do TIME_WAIT **do par**, que ele não vê.
+- O timestamp vira a segunda defesa; mas `tcp_ts_key` também desloca o TSval. **Não trocar as duas ao mesmo tempo**, nem esta sem conservar a antiga por 2 MSL.
+- O piso protege o lado servidor mesmo com troca; não protege o cliente.
+- Os cookies usam a mesma chave (domínio separado): a troca invalida os que estão em trânsito.
+
+## Protótipo
+
+Local, **não enviado**: worktree `/home/jaime/AROS-tw13`, ramo `review/tcp-timewait`, sobre `upstream/master`. Foi medido na árvore `ceb821260f`, cujos arquivos de TCP diferem do master em poucas linhas; o ramo em si ainda não foi compilado.
+
 # O quê
 
-Confirmar a causa, corrigir se for o caso, com teste CUnit. **Fora:** troca de chave.
+Correção com teste CUnit, em PR próprio. **Fora:** troca de chave.
 
 # Passos de validação
 
-- [ ] estado da PCB do servidor e os segmentos (captura na TAP, com o host abrindo portas repetidas) no momento da falha
-- [ ] o mesmo no master atual e no m68k; com IPv6
-- [ ] RFC 9293, FreeBSD e Linux: trecho e versão
-- [ ] protótipo: testar o SYN contra `rcv_nxt` antes do corte pela janela; `connprobe` PORTS 40 sem falhas
-- [ ] não regride: RFC 1337 (RST em TIME_WAIT), SYN antigo duplicado, PAWS, challenge ACK em ESTABLISHED
-- [ ] relógio do ISN de 500 ms: a RFC 6528 fala em 4 microssegundos; avaliar se a granularidade piora o caso
+- [x] causa isolada por capturas e por correções separadas
+- [x] RFC 9293, 6191, 5961, 6528; FreeBSD `tcp_timewait.c` e Linux `tcp_minisocks.c` (ramos principais em 2026-11-30)
+- [x] protótipo: repetição da quádrupla conecta de 100 a 3000 ms; SYN velho recebe challenge ACK
+- [x] não regride: `rst_probe` 7/7, `listen_probe` 4/4; `tsval_probe` igual (já tinha `stall_ok: false` na base)
+- [ ] `connprobe` PORTS 40 com a correção
+- [ ] ramo compilado do master; IPv6; m68k (custo: chamada ao relógio por conexão)
+- [ ] teste CUnit que falha antes
+- [ ] SYN cookies ativos durante um TIME_WAIT; inundação de SYN em TIME_WAIT
 
 # Critério de sucesso / falha
 
@@ -64,3 +114,4 @@ Confirmar a causa, corrigir se for o caso, com teste CUnit. **Fora:** troca de c
 # Log
 
 - 2026-11-30: criada a partir do aros-mcp.
+- 2026-11-30: confirmada, com duas causas; a hipótese inicial (só a janela) não bastava. Protótipo local medido.
