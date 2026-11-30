@@ -71,16 +71,104 @@ A documentação dos consumidores promete mais que isso: `getentropy()` fala em 
   Cinco boots **não estimam** entropia mínima e o emulador acrescenta variação do hospedeiro que um Amiga real não tem. O que mostram: vários campos não variam e os que variam ficam em faixas curtas e correlacionadas.
 - `ReadEClock()` e o `battclock`, que o coletor não lê, variaram em todos. Mesma ressalva.
 
-# Alternativas de contrato (nenhuma escolhida)
+# Contrato proposto: C4 com C2
 
-| | Contrato | A favor | Contra |
+Alternativas examinadas: C1, como hoje e documentado; C2, informação de estado; C3, `GetEntropy()` falha até semear; C4, chamada estrita à parte. **Direção escolhida pelo mantenedor (2026-11-30): C4 com C2 como complemento, preservando a API existente.** A decisão final é dos mantenedores do recurso. Nada implementado.
+
+| Peça | Contrato | Para quem |
+|---|---|---|
+| `GetEntropy()` | igual: nunca bloqueia, sempre entrega; passa a ser documentado como **melhor esforço** | AROSTCP (por ora), mdnsd, timesyncd |
+| chamada estrita (nome a definir) | entrega tudo **ou** nada, com resultado distinto para "ainda não semeado" e para erro; não bloqueia | mbedTLS, security.library, `getentropy()` |
+| estado em `GetEntropyInfo()` | flag "semeado" (e talvez "fonte falhou") | diagnóstico, avisos, esperar com sentido |
+
+- **Por que não C3:** quem roda cedo quebra; o `arc4random` trata falha com o fallback fraco, e o AROSTCP ficaria pior; esperar pode travar o boot para sempre.
+- **Por que a chamada, e não só a flag:** não depende de lembrar de consultar, nem há corrida entre consultar e usar.
+- Os textos que prometem demais precisam ser corrigidos junto (`getentropy()`, `AddEntropy()` sobre `GetEntropyInfo()`, e `GetEntropyInfo()`, que diz que as flags nunca mudam).
+
+## Preservação da ABI
+
+- As três entradas atuais mantêm vetor, registradores e semântica. A nova vem **depois** da última.
+- `OpenResource()` não recebe versão e devolve o que achar. Chamar um vetor que o recurso antigo não tem é salto para fora da tabela. Portanto **é obrigatório testar `lib_Version`** (a base é `struct Library`) antes da chamada estrita; `.version` no `.conf` marca a entrada, mas não protege quem chama. Uma função auxiliar no linklib ou no CRT que teste e devolva "não disponível" evita repetir o teste em cada consumidor.
+- A flag nova falha para o lado seguro: num recurso antigo o bit é 0, lido como "não semeado".
+- O resultado estrito precisa distinguir: entregue, não semeado, sem suporte (recurso antigo ou ausente), erro de parâmetro. Quem usa precisa decidir o que fazer com cada um.
+- `getentropy()` não tem um erro POSIX para "ainda não": hoje usa EIO; avaliar `EAGAIN`. Programas que tratam falha como impossível precisam ser procurados.
+- Recurso novo com consumidor antigo e o contrário entram no teste.
+
+## Incorporar dados e dar crédito são coisas separadas
+
+| | Incorporar | Creditar |
+|---|---|---|
+| Quem pode | qualquer um: `AddEntropy()` | só fontes do sistema, por caminho interno |
+| Efeito | mistura, sempre inofensiva se a mistura for boa | conta para "semeado" |
+| Parâmetro `bits` de hoje | ignorado para o estado; mantido por compatibilidade | não vem do chamador |
+
+- Hoje `AddEntropy()` soma em `eb_Bits` o que o chamador disser, e um único byte de hardware leva `eb_Bits` ao máximo (na partida e em `GetEntropy()`). Nenhum dos dois pode decidir "semeado".
+- O crédito vem de uma estimativa **por fonte**, conservadora, medida e com teste de saúde; fonte reprovada deixa de creditar, sem deixar de incorporar.
+- Num sistema sem proteção de memória o crédito não resiste a um programa hostil (ele pode escrever no próprio recurso). A separação protege de **erro e otimismo**, não de ataque local; dizer isso na documentação.
+- Como uma fonte do sistema se identifica sem API pública de crédito é parte do desenho.
+
+## Semear e resemear
+
+- **Semeadura inicial:** acumular à parte, sem tocar na saída, até o limiar (a avaliar; 256 bits creditados é o candidato), e então semear **de uma vez**. Doses pequenas misturadas enquanto a saída é observada podem ser adivinhadas uma a uma; é o que acontece hoje, pois cada `GetEntropy()` resemeia.
+- **Antes do limiar:** o melhor esforço sai do estado atual; a chamada estrita recusa.
+- **"Semeado" volta atrás?** Uma vez semeado por fonte boa, o estado expande com segurança; a falha posterior da fonte deve ser visível, mas não necessariamente retirar o estado. Decidir e justificar.
+- **Resemeadura:** por crédito acumulado e por tempo, também em lote; com recuperação de um estado que tenha vazado como objetivo declarado ou não.
+- **Saída anterior à semeadura:** o que foi gerado antes continua fraco; ver consumidores.
+- **Mistura:** trocar o XOR dobrado por função de mistura (um hash) ou demonstrar que o cancelamento não ocorre.
+- **Suspensão, snapshot de máquina virtual, imagem copiada:** o mesmo estado duas vezes; precisa de resposta, sobretudo em hosted e VM.
+- **Semente em disco:** gravar a próxima **antes** de usar a atual, e não creditar na primeira partida de uma imagem distribuída.
+
+## Estratégia por arquitetura
+
+| Arquitetura | Hoje | Caminho a investigar |
+|---|---|---|
+| PC i386/x86_64 | RDSEED/RDRAND, se a CPU tiver | crédito por fonte; CPU antiga cai na estratégia de eventos (TSC em instantes de evento) |
+| Raspberry Pi (arm, aarch64) | RNG, se o device tree o descrever | teste de saúde do periférico; sem ele, eventos |
+| hosted (unix) | **só software** (testado: flags = 1) | a fonte do hospedeiro (`getrandom()`), pelo mecanismo de acesso ao host; cuidar de snapshot e fork do processo |
+| riscv64-sbi | só software (pelo código) | extensão Zkr, se houver e o firmware permitir; senão eventos |
+| m68k-amiga | recurso ausente | eventos com EClock e posição do feixe; semente em disco; hardware real obrigatório na medição |
+| outras (ppc, mingw32...) | sem back-end próprio na árvore | levantar |
+
+Com o contrato novo, **hosted, riscv64 e m68k responderiam "não semeado"** até terem fonte: sshd e TLS, que hoje funcionam no hosted com o coletor fraco, recusariam. É a resposta honesta, mas define a ordem abaixo.
+
+## AROSTCP: melhor esforço não pode ser o fim
+
+Uso, lido no upstream (`83004d5cc9`):
+
+| Uso | Onde | Exigência | Quando é sorteado |
 |---|---|---|---|
-| C1 | como hoje, e documentar o que não garante | nenhuma mudança de ABI | consumidor não distingue |
-| C2 | consulta de estado: `GetEntropyInfo()` com flag "semeado", usando `eb_Bits` | quem gera chaves pode recusar; compatível | `eb_Bits` só vale o que valem as estimativas; exige mudar consumidores |
-| C3 | `GetEntropy()` falha até estar semeado | seguro por padrão | quebra quem roda cedo (AROSTCP, security.library); boot travado se nunca semear |
-| C4 | duas chamadas: a atual e uma estrita para chaves | separa usos | nova entrada na ABI; consumidores precisam escolher |
+| `tcp_secret_key`: ISN, SYN cookies, hash do syncache | `tcp_subr.c:498` | chave secreta (RFC 6528) | **uma vez**, na partida do TCP |
+| `tcp_ts_key` | `:499` | chave (RFC 7323 5.4) | uma vez |
+| `tcp_iss` | `:500` | ponto de partida | uma vez |
+| IIDs temporários | `in6.c:1068` | não previsível (RFC 8981) | por endereço |
+| portas efêmeras | `in_pcb.c:561` | não previsível (RFC 6056) | por uso |
+| IDs IPv4 e IPv6 | `ip_input.c`, `ip_output.c`, `ip6_output.c:506`, `in_family_raw.c` | não previsível (RFC 7739) | partida ou por uso |
+| atrasos de ACD/ARP | `sana2arp.c` | só espalhar | por uso |
 
-Ponto de partida para discutir: C2 ou C4, com mbedTLS, `getentropy()` e security.library usando a forma estrita e o AROSTCP a atual. `EIF_HARDWARE` sozinho não basta como critério, pois deixaria o m68k para sempre fora mesmo bem semeado por eventos.
+As chaves saem **antes** de qualquer evento poder semear, e não são trocadas. Melhorar a entropia depois não melhora nada que dependa delas. E `kern_random()` guarda 256 bytes: sobra do estado anterior à semeadura.
+
+Estratégia a investigar:
+
+1. Classificar os usos como acima: **chave**, **imprevisível por uso**, **só espalhar**. Os dois primeiros não podem ter melhor esforço como destino.
+2. **Nova chave quando semeado:** o AROSTCP precisa saber (consulta periódica ou aviso do recurso; um aviso evita espera ativa). Descartar a reserva do `kern_random()` no mesmo momento.
+3. A troca não pode quebrar o que está em curso: ISN para a mesma quádrupla precisa continuar avançando (TIME_WAIT, RFC 9293/6528); SYN cookies em voo foram feitos com a chave antiga (manter duas por um tempo); entradas do syncache mudam de balde (re-hash ou chave própria, que nem precisa ser a do ISN); o deslocamento de timestamp é por conexão (conferir PAWS).
+4. **Chaves separadas por uso**, para poder trocar cada uma sem as outras.
+5. **Depois de semeado:** resemear chaves periodicamente ou não, com motivo.
+6. **Máquina que nunca semeia:** declarar o estado (Readme, `netstat`/estatística), em vez de parecer seguro. Não derrubar a rede.
+7. **Prazo:** a etapa em que o melhor esforço deixa de ser aceitável para as chaves precisa estar escrita, com as arquiteturas que a cumprem.
+
+Os fallbacks próprios (`arc4random`, timesyncd, `HashKey` da security.library) entram na mesma revisão: falha silenciosa só onde o uso for "espalhar".
+
+## Ordem proposta
+
+1. Contagem: separar incorporação e crédito; acumular e semear em lote; mistura.
+2. Fontes por arquitetura, começando por hosted; m68k por eventos, com medição em hardware.
+3. Extensão da ABI: chamada estrita e estado, com versão.
+4. Migrar quem gera chaves: mbedTLS, security.library, `getentropy()`.
+5. AROSTCP: classificar, trocar chaves ao semear.
+6. Só então o recurso na ROM m68k (U4a). Antes, apenas se ficar demonstrado que security.library e mbedTLS já usam a forma estrita.
+
+Cada etapa é independente e revisável; nenhuma começou.
 
 # Fontes a avaliar (sem depender só da rede)
 
@@ -100,7 +188,11 @@ Regras a seguir: crédito conservador; fonte observável não conta; teste de sa
 
 # Passos de validação
 
-- [ ] contrato escolhido com os mantenedores do recurso e dos consumidores
+- [ ] contrato aceito pelos mantenedores do recurso e dos consumidores
+- [ ] matriz de compatibilidade: recurso antigo/novo com consumidor antigo/novo
+- [ ] critério de semeadura e de resemeadura justificado, com a fonte da recomendação citada
+- [ ] estimativa de crédito por fonte e por arquitetura, com teste de saúde
+- [ ] AROSTCP: troca de chave sem quebrar conexões, cookies e TIME_WAIT, no papel e depois em teste
 - [ ] coleta crua de cada fonte em hardware real (não só emulador), muitos boots, estimativa de min-entropia por método publicado
 - [ ] valores na partida do recurso (prioridade 45), não no User-Startup
 - [ ] custo em m68k de amostrar em interrupção
@@ -117,6 +209,9 @@ Regras a seguir: crédito conservador; fonte observável não conta; teste de sa
 
 - 2026-11-30 (mantenedor): entender o contrato antes de propor a inclusão na ROM m68k; fontes não podem depender só do tráfego de rede.
 
+- 2026-11-30 (mantenedor): C4 com C2; preservar a API existente; investigar sem implementar; melhor esforço não é o destino dos usos criptográficos do AROSTCP.
+
 # Log
 
 - 2026-11-30: criada, com a leitura do código, consumidores e 5 boots emulados.
+- 2026-11-30: contrato C4+C2, ABI, crédito, semeadura, arquiteturas e AROSTCP detalhados. Novo: as chaves do TCP são sorteadas uma vez, na partida, e nunca trocadas.
