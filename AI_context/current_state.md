@@ -37,6 +37,7 @@ Fase de pesquisa (M0). Toolchain validada (ISSUE-0002 concluída). Testes IPv6 n
 | [0010](issues/ISSUE-0010.md) | application.library: registro sobrevive ao dono | backlog | medium | none |
 | [0011](issues/ISSUE-0011.md) | entropy.resource: contrato de segurança, consumidores e m68k | doing | high | none |
 | [0012](issues/ISSUE-0012.md) | AROSTCP: transição e rotação das chaves do TCP | backlog | medium | none |
+| [0013](issues/ISSUE-0013.md) | AROSTCP: SYN novo não substitui TIME_WAIT recente | backlog | high | none |
 | [0001](issues/ISSUE-0001.md) | Matriz de capacidades M0 com evidência | doing | high | M0 |
 | [0002](issues/ISSUE-0002.md) | Toolchain C++17 e primeiro alvo AROS | done | critical | M0/M1 |
 | [0003](issues/ISSUE-0003.md) | Backend crypto: SDK × mbedTLS 3.6.7 do AROS | ready | high | M0/M1 |

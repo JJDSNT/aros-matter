@@ -75,7 +75,7 @@ A porta embutida elimina o vazamento de quando outra tarefa desregistra (hoje a 
 Hoje: expunge só com `ab_Apps` e `ab_Gone` vazias e `ab_Outstanding` zero, em contexto de pouca memória, sob `Forbid()`. Consequências:
 
 - uma entrada órfã impede o expunge para sempre (o que hoje, por acaso, protege);
-- com o hook, `RemTaskNotifyHook()` antes de descarregar; o hook pode estar **executando** em outra tarefa nesse momento. Verificar no `task.resource` se a remoção exclui a execução (não verificado); senão, contador de execução e recusar o expunge;
+- com o hook, `RemTaskNotifyHook()` antes de descarregar; o hook pode estar **executando** em outra tarefa nesse momento. Respondido pela leitura do `task.resource`: a notificação roda com `trb_NotifySem` compartilhado e `RemTaskNotifyHook()` o pega exclusivo, portanto **a remoção espera o hook em execução**. Mas espera: o expunge roda sob `Forbid()` no contexto de pouca memória, onde esperar quebra o `Forbid()`; avaliar `AttemptSemaphore` ou remover o hook antes;
 - limpar entradas GONE no expunge não pode escrever prefs nem esperar (o código já evita escrever ali).
 
 ### Efeitos a preservar
@@ -107,3 +107,7 @@ Não cobre a aplicação que **caiu e ficou suspensa** (a tarefa existe) nem a q
 - 2026-11-30: criada a partir do aros-mcp, a pedido do mantenedor.
 - 2026-11-30: correção candidata descrita.
 - 2026-11-30: desenho candidato detalhado (ownership, concorrência, portas órfãs, pendentes, expunge), a pedido do mantenedor. Corrige a nota anterior: o dnssd_server usa hook + varredura, e não só a varredura.
+- 2026-11-30: `task.resource` lido (`83004d5cc9`): o hook é chamado no início do `RemTask()`, antes de a tarefa sair das
+  listas, e nunca sob `Forbid()`. Experimento no aros-mcp (`provtest`, hosted, 3 execuções cada): fim de processo percebido em
+  0, 0 e 7,7 ms com o hook e em 100 a 104 ms com busca a cada 100 ms. Como a tarefa ainda existe quando o hook roda, quem
+  é avisado precisa confirmar depois por `FindTaskByPID()`.

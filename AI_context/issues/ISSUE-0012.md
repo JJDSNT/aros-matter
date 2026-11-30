@@ -76,3 +76,7 @@ A reserva de `kern_random()` (256 bytes) pode guardar sobra de antes da semeadur
 # Log
 
 - 2026-11-30: criada, a pedido do mantenedor, separada da ISSUE-0011.
+- 2026-11-30: [ISSUE-0013](ISSUE-0013.md) mostra o TIME_WAIT e o ISN interagindo já hoje, sem troca de chave: um
+  SYN novo, com número maior mas dentro da janela, não substitui o TIME_WAIT. Com chave nova o número
+  salta para qualquer lado: metade das vezes "menor" que o anterior, caso em que nem a correção da
+  0013 ajuda. Resolver a 0013 primeiro; e a troca de chave precisa de resposta própria para quádruplas em TIME_WAIT.
