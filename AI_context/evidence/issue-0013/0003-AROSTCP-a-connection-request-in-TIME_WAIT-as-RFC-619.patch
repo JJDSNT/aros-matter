@@ -1,0 +1,126 @@
+From 9d7945b5402b4ee6863e088354baf1296f3a674d Mon Sep 17 00:00:00 2001
+From: Jaime Dias <jaimejosediasnt@gmail.com>
+Date: Mon, 30 Nov 2026 07:11:37 -0300
+Subject: [PATCH 3/3] AROSTCP: a connection request in TIME_WAIT as RFC 6191
+ and RFC 9293 say
+
+---
+ .../AROSTCP/bsdsocket/netinet/tcp_input.c     | 31 ++++++++++++++++++-
+ .../AROSTCP/bsdsocket/netinet/tcp_syncache.c  | 13 ++++++--
+ .../AROSTCP/bsdsocket/netinet/tcp_syncache.h  |  3 +-
+ 3 files changed, 43 insertions(+), 4 deletions(-)
+
+diff --git a/workbench/network/stacks/AROSTCP/bsdsocket/netinet/tcp_input.c b/workbench/network/stacks/AROSTCP/bsdsocket/netinet/tcp_input.c
+index 1d86753142..434d9b55d9 100644
+--- a/workbench/network/stacks/AROSTCP/bsdsocket/netinet/tcp_input.c
++++ b/workbench/network/stacks/AROSTCP/bsdsocket/netinet/tcp_input.c
+@@ -951,6 +951,8 @@ tcp_input(struct mbuf *m, int nhlen, const struct inetfamily *inf)
+     int sackrecover = 0;    /* a partial ACK in SACK recovery: send after it */
+     int iptos = 0;		/* TOS/traffic class it came with, for ECN */
+     int hlim;
++    int reuse = 0;          /* a request that replaced a TIME_WAIT, */
++    tcp_seq reuse_seq = 0;  /* and what that had sent up to */
+ 
+     bzero((char *)&to, sizeof(to));
+ 
+@@ -1138,7 +1140,8 @@ findpcb:
+                 /* A SYN|ACK to a listening socket is invalid. */
+                 if(tiflags & TH_ACK)
+                     goto dropwithreset;
+-                syncache_add(so, inf, &src, &dst, th, optp, optlen, m);
++                syncache_add(so, inf, &src, &dst, th, optp, optlen, m,
++                             reuse ? &reuse_seq : NULL);
+                 goto drop;
+             }
+             if(tiflags & TH_ACK) {
+@@ -1641,6 +1644,32 @@ close:
+         goto drop;
+     }
+ 
++    /*
++     * A connection request in TIME_WAIT (RFC 9293 section 3.10.7.4, RFC
++     * 6191): taken if its timestamp, or its sequence number, is beyond the
++     * last one of the old connection. The listener must then choose an ISN
++     * above what the old connection sent (MAY-2), which a SYN cookie
++     * cannot: none is taken while only cookies are made. Any other request
++     * gets a challenge ACK (RFC 5961 section 4.2).
++     */
++    if(tp->t_state == TCPS_TIME_WAIT && (tiflags & (TH_SYN | TH_ACK | TH_RST | TH_FIN)) == TH_SYN) {
++        int nts = tcp_do_rfc1323 && (to.to_flag & TOF_TS) != 0;
++        int ots = (tp->t_flags & (TF_REQ_TSTMP | TF_RCVD_TSTMP)) == (TF_REQ_TSTMP | TF_RCVD_TSTMP);
++        int ok = SEQ_GEQ(th->th_seq, tp->rcv_nxt);      /* beyond the FIN */
++
++        if(nts && ots) {
++            if(to.to_tsval != tp->ts_recent)
++                ok = TSTMP_LT(tp->ts_recent, to.to_tsval);
++        } else if(nts)
++            ok = 1;
++        if(!ok || reuse || !syncache_stateful())
++            goto challengeack;
++        reuse_seq = tp->snd_max;
++        reuse = 1;
++        tp = tcp_close(tp);
++        goto findpcb;
++    }
++
+     /*
+      * States other than LISTEN or SYN_SENT.
+      * First check timestamp, if present.
+diff --git a/workbench/network/stacks/AROSTCP/bsdsocket/netinet/tcp_syncache.c b/workbench/network/stacks/AROSTCP/bsdsocket/netinet/tcp_syncache.c
+index fb1cc12440..55bfad0601 100644
+--- a/workbench/network/stacks/AROSTCP/bsdsocket/netinet/tcp_syncache.c
++++ b/workbench/network/stacks/AROSTCP/bsdsocket/netinet/tcp_syncache.c
+@@ -453,10 +453,17 @@ syncache_fill(struct syncache *sc, struct socket *lso, struct sc_key *k,
+     sc->sc_wnd = (u_int16_t)win;
+ }
+ 
++/* 1: a request gets an entry, and not a SYN cookie */
++int
++syncache_stateful(void)
++{
++    return !syncache_cookiesonly();
++}
++
+ void
+ syncache_add(struct socket *lso, const struct inetfamily *inf,
+     const union inp_addr *src, const union inp_addr *dst, tcp_ahdr_t *th,
+-    u_char *optp, int optlen, struct mbuf *m)
++    u_char *optp, int optlen, struct mbuf *m, const tcp_seq *above)
+ {
+     struct syncache_bucket *sch;
+     struct syncache *sc;
+@@ -534,7 +541,7 @@ syncache_add(struct socket *lso, const struct inetfamily *inf,
+     sc = (struct syncache *)bsd_malloc(sizeof(*sc), M_PCB, M_NOWAIT);
+     if (sc == NULL) {
+         tcpstat.tcps_sc_zonefail++;
+-        if (tcp_syncookies) {
++        if (tcp_syncookies && above == NULL) {
+             struct syncache scs;
+             bzero((caddr_t)&scs, sizeof(scs));
+             syncache_fill(&scs, lso, &key, th, peer_mss, 0, 0, 0);
+@@ -551,6 +558,8 @@ syncache_add(struct socket *lso, const struct inetfamily *inf,
+     syncache_fill(sc, lso, &key, th, peer_mss, scflags, s_scale, ts);
+     sc->sc_iss = tcp_isn_clock() + tcp_conn_hash(tcp_secret_key, TCPH_ISN,
+         SCK_HASHADDRS(&key), key.lport, key.fport, 0);
++    if (above != NULL && SEQ_LEQ(sc->sc_iss, *above))
++        sc->sc_iss = *above + 65537;        /* beyond its window too */
+     sc->sc_rxttick = tcp_now + 1 + SYNCACHE_RXTBASE;   /* a tick more: never early */
+ 
+     LIST_INSERT_HEAD(&sch->sch_bucket, sc, sc_hash);
+diff --git a/workbench/network/stacks/AROSTCP/bsdsocket/netinet/tcp_syncache.h b/workbench/network/stacks/AROSTCP/bsdsocket/netinet/tcp_syncache.h
+index 45990fa2fe..d65daed0a4 100644
+--- a/workbench/network/stacks/AROSTCP/bsdsocket/netinet/tcp_syncache.h
++++ b/workbench/network/stacks/AROSTCP/bsdsocket/netinet/tcp_syncache.h
+@@ -51,7 +51,8 @@ void syncache_init(void);
+ int  syncache_listen(void);
+ void syncache_add(struct socket *lso, const struct inetfamily *inf,
+         const union inp_addr *src, const union inp_addr *dst, struct tcphdr *th,
+-        u_char *optp, int optlen, struct mbuf *m);
++        u_char *optp, int optlen, struct mbuf *m, const tcp_seq *above);
++int  syncache_stateful(void);
+ int  syncache_expand(struct socket *lso, const struct inetfamily *inf,
+         const union inp_addr *src, const union inp_addr *dst, struct tcphdr *th,
+         u_char *optp, int optlen, struct mbuf *m, struct socket **sop);
+-- 
+2.43.0
+

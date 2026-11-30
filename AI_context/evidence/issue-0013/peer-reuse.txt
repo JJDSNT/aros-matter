@@ -1,0 +1,12 @@
+# twserve 200, then 300000 bytes; cases without timestamps
+no timestamps, seq above window (+500000): SYN-ACK (its ISN above its last)
+no timestamps, seq just above (+1000): SYN-ACK (its ISN above its last)
+no timestamps, seq right after the FIN: SYN-ACK (its ISN above its last)
+no timestamps, seq of the FIN (-1): ACK; after our RST, the SYN again: SYN-ACK
+no timestamps, seq below (-1000): ACK; after our RST, the SYN again: SYN-ACK
+big
+no timestamps, seq above window (+500000): SYN-ACK (its ISN above its last)
+no timestamps, seq just above (+1000): SYN-ACK (its ISN above its last)
+no timestamps, seq right after the FIN: SYN-ACK (its ISN above its last)
+no timestamps, seq of the FIN (-1): ACK; after our RST, the SYN again: SYN-ACK
+no timestamps, seq below (-1000): ACK; after our RST, the SYN again: SYN-ACK

@@ -1,7 +1,7 @@
 ---
 id: ISSUE-0013
 title: "AROSTCP: SYN novo em TIME_WAIT (RFC 6191) e relógio do ISN de 500 ms; connect() demora 1 s ou não conecta"
-status: doing
+status: paused
 priority: high
 type: bug
 owner: jaime
@@ -50,13 +50,34 @@ A causa suposta acima estava **incompleta**. São duas, independentes, que se so
 1. **SYN na janela de um TIME_WAIT:** challenge ACK, o cliente responde RST (conforme, medido: imediato), o TIME_WAIT acaba e a retransmissão conecta. Custo: 1 s.
 2. **Relógio do ISN parado por 500 ms:** refeita no mesmo tique, a conexão recebe o **mesmo** ISN, abaixo do que a anterior já usou. Em TIME_WAIT o AROS **não responde nada**, e o cliente retransmite o mesmo número: não conecta.
 
-Prova: `tests/tcp/timewait_peer.py` (TCP próprio na TAP, controla sequência e timestamps), `tests/tcp/reconnect.c` (loopback, mesma porta local, intervalos de 0 a 3000 ms, 4 vezes cada), servidor `tests/tcp/twserve.c`. Cada correção medida isolada, contra a mesma árvore recompilada sem elas; uma execução de cada, sem `gap 0` (EADDRINUSE local, legítimo):
+### Matriz das quatro variantes
 
-| `reconnect`, intervalo | base | só TIME_WAIT | só ISN | as duas |
+`tests/tcp/reconnect.c` (loopback, mesma porta local), servidor `tests/tcp/twserve.c`, 2 execuções, 4 tentativas por intervalo em cada. Mesma árvore (`ceb821260f`) recompilada; só `transport.prot` muda. Por intervalo: faixa vista nas 8 tentativas. Brutos: `AI_context/evidence/issue-0013/`.
+
+| Intervalo | base | só TIME_WAIT (`reuse`) | só relógio do ISN (`isn`) | as duas (`both`) |
 |---|---|---|---|---|
-| 100 a 400 ms | 1 s ou não conecta | 0 a 1 s | 1 s | 0 ms |
+| 0 ms ¹ | 1 s (2) ou não conecta (6) | 1 s | 1 s | **0 ms** |
+| 100 ms | 1 s (1) ou não conecta (7) | 0 (1) ou 1 s (7) | 1 s | **0 ms** |
+| 200 ms | 1 s (3) ou não conecta (5) | 0 (6) ou 1 s (2) | 1 s | **0 ms** |
+| 300 ms | 1 s (3) ou não conecta (5) | 0 ms | 1 s | **0 ms** |
+| 400 ms | 1 s (6) ou não conecta (2) | 0 (7) ou 1 s (1) | 1 s | **0 ms** |
 | 600 a 1000 ms | 1 s | 0 ms | 0 ms | 0 ms |
+| 1200 ms | 0 (2) ou 1 s (6) | 0 ms | 0 ms | 0 ms |
 | 1500 ms ou mais | 0 ms | 0 ms | 0 ms | 0 ms |
+
+¹ **Resíduo em 0 ms, presente nas quatro:** a *primeira* tentativa falha no próprio `connect()` com `EADDRINUSE` (48), e a segunda, um tique depois, passa (20 a 40 ms, que é a resolução do teste). Na `both` conecta em 0 ms a partir daí. Uma versão anterior do teste chamava qualquer erro de "STUCK" e fez parecer um bloqueio da rede. O que se sabe: o erro é local e curto. O que **não** se sabe: qual estado tem a PCB antiga (a hipótese é LAST_ACK até o último ACK), e se o AROSTCP deveria recusar ou esperar; FreeBSD e Linux também recusam a quádrupla em uso, mas isso não foi conferido para este estado.
+
+### A divergência sobre o challenge ACK
+
+A primeira leitura dizia que o SYN na janela recebia um challenge ACK e o cliente "não saía disso até o 2 MSL". O observado foi 1 s. As duas coisas são **regimes diferentes**, escolhidos pelo número do SYN em relação a `rcv_nxt` (o seguinte ao FIN):
+
+| SYN | Na base | Efeito no cliente | Evidência |
+|---|---|---|---|
+| além da janela | aceito | 0 ms | par na TAP |
+| dentro da janela (`rcv_nxt` ou mais) | challenge ACK | em SYN-SENT responde **RST** na hora (RFC 9293 3.10.7.3), o TIME_WAIT acaba, a retransmissão em 1 s conecta | par na TAP; `synsent_peer.py`: o AROS responde RST em 0,00 s e repete o SYN em 1,00 s |
+| abaixo de `rcv_nxt` | o corte tira o SYN e o resto é descartado **sem resposta** | retransmite o mesmo número até desistir | par na TAP ("nothing"); some com `reuse`, que responde challenge ACK, e com `isn`, que evita o número repetido |
+
+O erro da leitura foi supor que o challenge ACK deixava o cliente preso: ele é o que o **solta**. Quem prende é o silêncio do terceiro caso. Ele acontece no loopback por o ISN não avançar em 500 ms: isso é inferência pelas duas intervenções; o ISN repetido não foi capturado num pacote.
 
 **Achado à parte, na base:** ao aceitar um SYN em TIME_WAIT depois de enviar 300 KB, o servidor escolhe um ISN **abaixo** do último que usou, o que a condição (1) de MAY-2 proíbe. O relógio de 128000/s perde para quem envia mais rápido. Com a correção, ISN acima nos 12 casos, com 200 e com 300000 bytes.
 
@@ -91,6 +112,17 @@ A RFC 6191 manda descartar em silêncio e a RFC 9293, mais nova, um challenge AC
 
 Local, **não enviado**: worktree `/home/jaime/AROS-tw13`, ramo `review/tcp-timewait`, sobre `upstream/master`. Foi medido na árvore `ceb821260f`, cujos arquivos de TCP diferem do master em poucas linhas; o ramo em si ainda não foi compilado.
 
+## Preservado
+
+- Patches do relógio do ISN e do TIME_WAIT: `AI_context/evidence/issue-0013/`. O segundo **não serve sozinho**: a parte dos timestamps depende da correção mantida à parte, que está num bundle local junto com o ramo inteiro.
+- Os casos com timestamps da matriz do par não estão aqui pelo mesmo motivo.
+
+## Pendente
+
+- Normativo: conferir o resíduo em 0 ms; MAY-2 (2), voltar a TIME_WAIT se o SYN era duplicado antigo; challenge ACK para SYN abaixo de `rcv_nxt` também nos **outros** estados sincronizados (RFC 5961 4.2 diz "irrespective of the sequence number"; só TIME_WAIT foi tratado); tratamento do SYN antes do teste de sequência.
+- Segurança: a correção mantida à parte; inundação de SYN contra quádruplas em TIME_WAIT; SYN cookies durante a reabertura.
+- **Esta issue não está resolvida.** A etapa de investigação está consolidada; retoma pela [ISSUE-0014](ISSUE-0014.md).
+
 # O quê
 
 Correção com teste CUnit, em PR próprio. **Fora:** troca de chave.
@@ -115,3 +147,4 @@ Correção com teste CUnit, em PR próprio. **Fora:** troca de chave.
 
 - 2026-11-30: criada a partir do aros-mcp.
 - 2026-11-30: confirmada, com duas causas; a hipótese inicial (só a janela) não bastava. Protótipo local medido.
+- 2026-11-30: etapa consolidada a pedido do mantenedor: matriz com 2 execuções, divergência do challenge ACK explicada, resíduo em 0 ms identificado como EADDRINUSE local. Pausada, não resolvida.

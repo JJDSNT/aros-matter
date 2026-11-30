@@ -65,6 +65,12 @@ int main(int argc, char **argv)
             long f = one(atoi(argv[1]), port, 4000), t;
             if (gaps[i]) Delay(gaps[i] / 20);
             t = one(atoi(argv[1]), port, 4000);
+            if (t == -3 && err == EADDRINUSE) {         /* the old local end is still closing: how long? */
+                long t0 = ms();
+                int n = 0;
+                while (t == -3 && err == EADDRINUSE && ms() - t0 < 4000) { Delay(1); n++; t = one(atoi(argv[1]), port, 4000); }
+                printf(" [in use, %ld ms, %d tries]", ms() - t0 - (t > 0 ? t : 0), n);
+            }
             if (f < 0) printf(" first %ld", f);
             else if (t == -1) printf("  STUCK");
             else if (t == -2) printf("  bind %d", (int)Errno());

@@ -1,0 +1,74 @@
+From 79ffe6e2b171c09ca2f09acb7158967247ca6065 Mon Sep 17 00:00:00 2001
+From: Jaime Dias <jaimejosediasnt@gmail.com>
+Date: Mon, 30 Nov 2026 07:11:37 -0300
+Subject: [PATCH 2/3] AROSTCP: the ISN clock ticks every 4 microseconds (RFC
+ 9293 section 3.4.1)
+
+---
+ .../AROSTCP/bsdsocket/netinet/tcp_compat.h       |  1 +
+ .../stacks/AROSTCP/bsdsocket/netinet/tcp_subr.c  | 16 +++++++++++++++-
+ .../AROSTCP/bsdsocket/netinet/tcp_syncache.c     |  2 +-
+ 3 files changed, 17 insertions(+), 2 deletions(-)
+
+diff --git a/workbench/network/stacks/AROSTCP/bsdsocket/netinet/tcp_compat.h b/workbench/network/stacks/AROSTCP/bsdsocket/netinet/tcp_compat.h
+index f1cca1a409..c650005278 100644
+--- a/workbench/network/stacks/AROSTCP/bsdsocket/netinet/tcp_compat.h
++++ b/workbench/network/stacks/AROSTCP/bsdsocket/netinet/tcp_compat.h
+@@ -21,6 +21,7 @@ extern int	tcp_ccgen;		/* global connection count */
+  */
+ struct inpcb;
+ tcp_seq	tcp_new_isn(struct inpcb *inp);
++tcp_seq	tcp_isn_clock(void);
+ 
+ /*
+  * RFC 7323 section 5.4: a per-connection timestamp offset, from a key of
+diff --git a/workbench/network/stacks/AROSTCP/bsdsocket/netinet/tcp_subr.c b/workbench/network/stacks/AROSTCP/bsdsocket/netinet/tcp_subr.c
+index 63a09815f5..4ff91202fd 100644
+--- a/workbench/network/stacks/AROSTCP/bsdsocket/netinet/tcp_subr.c
++++ b/workbench/network/stacks/AROSTCP/bsdsocket/netinet/tcp_subr.c
+@@ -165,6 +165,20 @@ tcp_conn_hash(const u_int32_t *key, int use, int addrlen, const void *laddr,
+ #define INP_HASHADDRS(inp) (inp)->inp_family->inf_addrlen, \
+         (const void *)&(inp)->inp_la, (const void *)&(inp)->inp_fa
+ 
++/*
++ * The clock of the ISNs: 4 microseconds on the monotonic clock (RFC 9293
++ * section 3.4.1). tcp_iss, which the SYN cookies count by, stands still for
++ * 500 ms at a time: a connection reopened within that got the ISN it had.
++ */
++tcp_seq
++tcp_isn_clock(void)
++{
++	struct timeval tv;
++
++	GetUpTime(&tv);
++	return (tcp_seq)tv.tv_sec * 250000 + (tcp_seq)tv.tv_usec / 4;
++}
++
+ /*
+  * Generate a per-connection ISN per RFC 6528:
+  *   ISN = M + F(localip, localport, remoteip, remoteport, secret_key)
+@@ -173,7 +187,7 @@ tcp_conn_hash(const u_int32_t *key, int use, int addrlen, const void *laddr,
+ tcp_seq
+ tcp_new_isn(struct inpcb *inp)
+ {
+-	return ((tcp_seq)tcp_iss + tcp_conn_hash(tcp_secret_key, TCPH_ISN,
++	return (tcp_isn_clock() + tcp_conn_hash(tcp_secret_key, TCPH_ISN,
+ 	    INP_HASHADDRS(inp), inp->inp_lport, inp->inp_fport, 0));
+ }
+ 
+diff --git a/workbench/network/stacks/AROSTCP/bsdsocket/netinet/tcp_syncache.c b/workbench/network/stacks/AROSTCP/bsdsocket/netinet/tcp_syncache.c
+index 61cb239de8..fb1cc12440 100644
+--- a/workbench/network/stacks/AROSTCP/bsdsocket/netinet/tcp_syncache.c
++++ b/workbench/network/stacks/AROSTCP/bsdsocket/netinet/tcp_syncache.c
+@@ -549,7 +549,7 @@ syncache_add(struct socket *lso, const struct inetfamily *inf,
+ 
+     bzero((caddr_t)sc, sizeof(*sc));
+     syncache_fill(sc, lso, &key, th, peer_mss, scflags, s_scale, ts);
+-    sc->sc_iss = (tcp_seq)tcp_iss + tcp_conn_hash(tcp_secret_key, TCPH_ISN,
++    sc->sc_iss = tcp_isn_clock() + tcp_conn_hash(tcp_secret_key, TCPH_ISN,
+         SCK_HASHADDRS(&key), key.lport, key.fport, 0);
+     sc->sc_rxttick = tcp_now + 1 + SYNCACHE_RXTBASE;   /* a tick more: never early */
+ 
+-- 
+2.43.0
+
