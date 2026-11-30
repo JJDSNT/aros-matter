@@ -152,7 +152,7 @@ Estratégia a investigar:
 1. Classificar os usos como acima: **chave**, **imprevisível por uso**, **só espalhar**. Os dois primeiros não podem ter melhor esforço como destino.
 2. **Nova chave quando semeado:** o AROSTCP precisa saber (consulta periódica ou aviso do recurso; um aviso evita espera ativa). Descartar a reserva do `kern_random()` no mesmo momento.
 3. A troca não pode quebrar o que está em curso: ISN para a mesma quádrupla precisa continuar avançando (TIME_WAIT, RFC 9293/6528); SYN cookies em voo foram feitos com a chave antiga (manter duas por um tempo); entradas do syncache mudam de balde (re-hash ou chave própria, que nem precisa ser a do ISN); o deslocamento de timestamp é por conexão (conferir PAWS).
-4. **Chaves separadas por uso**, para poder trocar cada uma sem as outras.
+4. **Chaves separadas por uso**, para poder trocar cada uma sem as outras (a separação criptográfica já existe: SipHash com domínio por uso, e os timestamps têm chave própria). Detalhe e questões na [ISSUE-0012](ISSUE-0012.md).
 5. **Depois de semeado:** resemear chaves periodicamente ou não, com motivo.
 6. **Máquina que nunca semeia:** declarar o estado (Readme, `netstat`/estatística), em vez de parecer seguro. Não derrubar a rede.
 7. **Prazo:** a etapa em que o melhor esforço deixa de ser aceitável para as chaves precisa estar escrita, com as arquiteturas que a cumprem.
@@ -215,3 +215,4 @@ Regras a seguir: crédito conservador; fonte observável não conta; teste de sa
 
 - 2026-11-30: criada, com a leitura do código, consumidores e 5 boots emulados.
 - 2026-11-30: contrato C4+C2, ABI, crédito, semeadura, arquiteturas e AROSTCP detalhados. Novo: as chaves do TCP são sorteadas uma vez, na partida, e nunca trocadas.
+- 2026-11-30: C4+C2 reafirmada pelo mantenedor como direção de investigação; a transição das chaves do TCP passou à ISSUE-0012.
