@@ -1,7 +1,7 @@
 ---
 id: ISSUE-0013
 title: "AROSTCP: SYN novo em TIME_WAIT (RFC 6191) e relógio do ISN de 500 ms; connect() demora 1 s ou não conecta"
-status: paused
+status: doing
 priority: high
 type: bug
 owner: jaime
@@ -133,10 +133,11 @@ Correção com teste CUnit, em PR próprio. **Fora:** troca de chave.
 - [x] RFC 9293, 6191, 5961, 6528; FreeBSD `tcp_timewait.c` e Linux `tcp_minisocks.c` (ramos principais em 2026-11-30)
 - [x] protótipo: repetição da quádrupla conecta de 100 a 3000 ms; SYN velho recebe challenge ACK
 - [x] não regride: `rst_probe` 7/7, `listen_probe` 4/4; `tsval_probe` igual (já tinha `stall_ok: false` na base)
-- [ ] `connprobe` PORTS 40 com a correção
-- [ ] ramo compilado do master; IPv6; m68k (custo: chamada ao relógio por conexão)
-- [ ] teste CUnit que falha antes
-- [ ] SYN cookies ativos durante um TIME_WAIT; inundação de SYN em TIME_WAIT
+- [x] `connprobe` PORTS 40: 400 de 400, mas a base também (não reproduz com `twserve`); a prova é o `reconnect`
+- [x] ramo compilado do master; IPv6; m68k (custo: chamada ao relógio por conexão) (custo do relógio não medido à parte)
+- [x] teste CUnit que falha antes
+- [x] só cookies durante o TIME_WAIT: 12 de 12 challenge ACK
+- [ ] inundação real de SYN em TIME_WAIT; a causa do `EADDRINUSE` de 20 ms em 0 ms
 
 # Critério de sucesso / falha
 
@@ -148,3 +149,5 @@ Correção com teste CUnit, em PR próprio. **Fora:** troca de chave.
 - 2026-11-30: criada a partir do aros-mcp.
 - 2026-11-30: confirmada, com duas causas; a hipótese inicial (só a janela) não bastava. Protótipo local medido.
 - 2026-11-30: etapa consolidada a pedido do mantenedor: matriz com 2 execuções, divergência do challenge ACK explicada, resíduo em 0 ms identificado como EADDRINUSE local. Pausada, não resolvida.
+- 2026-11-30: retomada. PR [#2448](https://github.com/aros-development-team/AROS/pull/2448) (opções do SYN, TS.Recent, challenge ACK da RFC 5961 4.2 nos estados sincronizados) e [#2449](https://github.com/aros-development-team/AROS/pull/2449), draft sobre ele (relógio do ISN, TIME_WAIT). Evidência nos corpos (`research/pr-bodies/pr-arostcp-*-body.md`). Uma partida do A3000 não terminou em 240 s com o #2448; não voltou em 4.
+- 2026-11-30: `tsval_probe` dá `stall_ok: false` antes e depois; `cunit-net-tcp` falhou uma vez na base (rodada automatizada): não investigados.

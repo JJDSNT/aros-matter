@@ -4,6 +4,10 @@ Atualizado: 2026-11-09
 
 **Mapa dos grupos (onde estamos e o que falta): [research/2026-11-09-roadmap.md](research/2026-11-09-roadmap.md). Bugs: [bugs.md](bugs.md). Acompanhamento de correções/regressão (a cada atualização do upstream): [followup.md](followup.md).**
 
+## Agora (2026-11-30)
+
+AROSTCP: [#2448](https://github.com/aros-development-team/AROS/pull/2448) pronto, [#2449](https://github.com/aros-development-team/AROS/pull/2449) draft sobre ele (ao mesclar o #2448: rebase, suíte, marcar pronto). mDNS: #2364, #2444, #2445 prontos; #2447 draft sobre o #2364 (rebase, m68k, NetServices à mão). Próximos: correção do B29 (PR próprio), B32 (teste), B3, 0011 → 0012. B83, B84, B77 registrados. CAMD fora. MCP suspenso.
+
 ## Foco atual (desde 2026-10-28)
 
 **IPv6 no AROSTCP**, pré-requisito do mDNS IPv6 e do Matter. Desenho em revisão: [research/arostcp-ipv6-design.md](research/arostcp-ipv6-design.md) ([ISSUE-0008](issues/ISSUE-0008.md)). Trabalho na branch `arostcp-ipv6` (worktree `~/AROS-ipv6`, base `upstream/master` `4c2c268a53`). Diretriz: implementações corretas por área, com base em pesquisa, não correções pontuais.

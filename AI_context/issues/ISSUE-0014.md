@@ -52,3 +52,4 @@ Cada issue com o seu; esta fecha quando as três tiverem decisão registrada (co
 # Log
 
 - 2026-11-30: criada a pedido do mantenedor.
+- 2026-11-30: passos 1 e 3 em PR (#2448 e #2449 draft). Seguem 0011 e depois 0012; B3 continua pendente.
