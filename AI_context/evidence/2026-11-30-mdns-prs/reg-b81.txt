@@ -1,0 +1,15 @@
+b81 dnssd rc 0 pass 71 fail 0 | dnssdtest: 71 passed, 0 failed
+b81 tools rc 0 pass 38 fail 0 | tools: 0 failed
+b81 resolver rc 0 pass 25 fail 0 | resolver: 0 failed
+b81 timing rc 0 pass 13 fail 0 | timing: 0 failed
+b81 follow rc 0 pass 9 fail 0 | follow: 0 failed
+b81 samesegment services 0 rc 0 pass 5 fail 0 | samesegment: 0 failed
+b81 samesegment services 20 rc 0 pass 6 fail 0 | samesegment: 0 failed
+b81 dnssd_gone rc 0 pass 17 fail 0 | PASS each went with its goodbye
+b81 interop rc 0 pass 0 fail 0 | palerma-2.local  192.168.166.1
+b81 scopeconflict rc 0 pass 3 fail 0 | scopeconflict srv aros1: 0 failed
+b81 hostname rc 0 pass 13 fail 0 | hostname: 0 failed
+b81 foreignaddr rc 0 pass 2 fail 0 | foreignaddr: 0 failed
+b81 probetieLOSE rc 0 pass 2 fail 0 | probetie LOSE: 0 failed
+b81 probetieWIN rc 0 pass 3 fail 0 | probetie WIN: 0 failed
+end

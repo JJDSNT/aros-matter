@@ -1,0 +1,2 @@
+mut scopeconflict rc 0 pass 1 fail 2 | scopeconflict srv aros1: 2 failed
+end

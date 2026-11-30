@@ -1,0 +1,7 @@
+b58 tools rc 0 pass 38 fail 0 | tools: 0 failed
+b58 follow rc 0 pass 9 fail 0 | follow: 0 failed
+b58 netmidid rc 0 pass 13 fail 0 | netmidid: 0 failed
+b58 netmidid_peers rc 0 pass 9 fail 0 | netmidid_peers: 0 failed
+b58 interop rc 0 pass 0 fail 0 | palerma-2.local  192.168.166.1
+b58 dnssd rc 0 pass 83 fail 0 | dnssdtest: 83 passed, 0 failed
+end

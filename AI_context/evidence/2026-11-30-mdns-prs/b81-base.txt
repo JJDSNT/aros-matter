@@ -1,0 +1,3 @@
+FAIL b81: browse _b81test._udp: 35 adds, 1 lost
+FAIL b81-again: browse _b81test._udp: 35 adds, 1 lost
+b81: 2 failed

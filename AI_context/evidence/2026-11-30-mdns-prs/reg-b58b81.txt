@@ -1,0 +1,8 @@
+b58b81 dnssd rc 0 pass 71 fail 0 | dnssdtest: 71 passed, 0 failed
+b58b81 tools rc 0 pass 38 fail 0 | tools: 0 failed
+b58b81 follow rc 0 pass 9 fail 0 | follow: 0 failed
+b58b81 netmidid rc 0 pass 13 fail 0 | netmidid: 0 failed
+b58b81 netmidid_peers rc 0 pass 9 fail 0 | netmidid_peers: 0 failed
+b58b81 dnssd_gone rc 0 pass 17 fail 0 | PASS each went with its goodbye
+b58b81 interop rc 0 pass 0 fail 0 | palerma-2.local  192.168.166.1
+end

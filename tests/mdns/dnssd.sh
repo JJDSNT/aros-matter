@@ -23,8 +23,8 @@ extra=""; fill=""; read=""
 [ -n "${MDNSD:-}" ] && { pre="$pre
 Copy C:mdnsd SYS:System/Network/Services/mdnsd QUIET"; extra=$MDNSD; }
 [ -n "${STACKMARK:-}" ] && { extra="$extra $STACKMARK"
-  fill="C:stackmark fill mdnsd >SYS:out/stack.log"
-  read="C:stackmark read mdnsd >>SYS:out/stack.log"; }
+  fill="C:stackmark fill ${STACKTASK:-mdns} >SYS:out/stack.log"
+  read="C:stackmark read ${STACKTASK:-mdns} >>SYS:out/stack.log"; }
 cat > "$out/s.script" <<EOS
 $pre
 Execute SYS:System/Network/AROSTCP/S/startnet
@@ -42,7 +42,7 @@ avahi-publish-service Dot.Test _hosttest._tcp 9998 "path=/a b" >/dev/null 2>&1 &
   avahi-resolve -4 -n proxyhost.local > "$out/host-proxy4.txt" 2>&1
   avahi-resolve -6 -n proxyhost.local > "$out/host-proxy6.txt" 2>&1 ) & look=$!
 if [ "$mode" = amiga ]; then
-  AMIGA_TAP_IP=192.168.166.2 AMIGA_RUN_TIMEOUT=240 \
+  AMIGA_TAP_IP=192.168.166.2 AMIGA_RUN_TIMEOUT=${AMIGA_RUN_TIMEOUT:-240} \
     "$root/tools/amiga-run.sh" "$out/aros" "$out/s.script" "$DNSSDTEST" $extra > "$out/run.txt" 2>&1
 else
   AROS_TAP_IP=192.168.166.2 AROS_RUN_TIMEOUT=90 \

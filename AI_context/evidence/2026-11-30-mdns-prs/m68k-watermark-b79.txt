@@ -1,0 +1,2 @@
+mdns: filled 6974 of 8192 bytes (in use 962)
+mdns: used 2784 of 8192 bytes (free 5408)

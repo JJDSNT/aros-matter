@@ -1,0 +1,26 @@
+main: 2752 bytes
+     288  main
+     608  dnssdServerMessage
+     108  mdnsRegUpdateRef
+     584  mdnsReflectPacket
+     616  handle_packet
+     520  mdnsHostHandleProbe
+      24  mdnsTicks
+       4  __inline_Dos_PutStr
+dnssdServerMessage: 2464 bytes
+     608  dnssdServerMessage
+     108  mdnsRegUpdateRef
+     584  mdnsReflectPacket
+     616  handle_packet
+     520  mdnsHostHandleProbe
+      24  mdnsTicks
+       4  __inline_Dos_PutStr
+biggest frames:
+624 service_append
+616 handle_packet
+608 dnssdServerMessage
+596 mdnsHostHandleQuery
+584 mdnsReflectPacket
+572 mdnsRegHandleRecord
+556 host_forget.part.0
+520 mdnsHostHandleProbe

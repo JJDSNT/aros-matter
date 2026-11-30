@@ -466,3 +466,11 @@ O binutils só mudou em 31/07 (`c0bb54d821`, RISC-V); se B/C não explicarem, o 
 **2026-11-29 — B35 FECHADO como não reproduzível.** ROM original do master + disco sem pointer.prefs (B90 impossível), rede, todos os serviços, 10 aliases: 5/5 (`tests/stack/out/b35m/all8-orig-noptr`). B35=B90 segue hipótese.
 
 **2026-11-30 — #2307 (`a2898984da`) e #2330 (`746c36819d`) mesclados; #2364 rebaseado e "ready"** (pedido do usuário). `review/mdns-commodity` `4173fca3e9` (2 commits, `range-diff` `=`; backup `backup/mdns-commodity-852fd73a46`), push forçado com lease, MERGEABLE, texto atualizado pela API REST. Compilado hosted sobre o master (`~/aros-build-b61-hosted`, reconfigurado): catálogo, ferramentas, commodity e mdnsd, 0 avisos. Testes de execução: os de antes do rebase, não repetidos. **Desbloqueados:** B79 e B81 (pelo #2307); B83, B84 e B77 (esperavam o #2307). O B58 (`dnssd.library` 2 + netmidid) espera só o merge do #2364; está **sem commit** no `~/AROS-b58`. Nada disso foi rebaseado nem aberto.
+
+**2026-11-30 (tarde) — B81, B79 e B58 em PR** (pedido do usuário): #2444 (B81) e #2445 (B79) prontos para revisão, independentes e sem conflito entre si; #2447 (B58) em rascunho, sobre o #2364, sem nenhum código do B81 (o que havia era idêntico ao commit do B81). B83, B84 e B77 seguem como trabalhos independentes, sem implementação. Evidência: [2026-11-30-mdns-prs](evidence/2026-11-30-mdns-prs/).
+
+- **Ambiente:** `~/aros-build-b61-hosted` (`~/AROS-b61` `4173fca3e9` = master `746c36819d` + #2364) atualizado por completo. `21200a1a87` ("SMP back on the original task model") mudou a `struct Task`: binários de antes e de depois **não convivem** (queda em `RemHead`, `pr_MsgPort`). O build incremental não basta: os `.o` antigos do AROS e o AHI tiveram de ser apagados. Os PRs foram compilados em overlays sobre essa build (`nsb.sh`), sem recompilar a árvore.
+- m68k: `~/aros-build-b35c-m68k` (master `83004d5cc9`), mdnsd ligado com o SDK dela; `tests/mdns/dnssd.sh` agora marca a tarefa `mdns`, o nome real do serviço.
+- #2447, pendências: merge do #2364 e rebase; m68k de novo; NetServices à mão.
+- Não olhado: uma falha em uma execução do `netmidid.sh` no master ("host sees AROS MIDI (2), AppleMIDI").
+- Correção de segurança do AROSTCP: PR próprio, depois das validações (compilar no master, CUnit, IPv6, m68k); ainda não iniciada.
