@@ -1,0 +1,5 @@
+369906 datagrams in 25 s
+[MARK] go
+[MARK] entgo: flags 7
+[MARK] gone
+[AGE] tick 49: dropped 212 of fill 5664; 494505 checks, 0 bad

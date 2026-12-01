@@ -1,0 +1,23 @@
+369696 datagrams in 25 s
+[CHK] BAD at drop: left 210
+[CHK] BAD at drop: left 252
+[CHK] BAD at drop: left 252
+[CHK] BAD at drop: left 252
+[CHK] BAD at drop: left 254
+[CHK] BAD at drop: left 252
+[CHK] BAD at drop: left 220
+[CHK] BAD at drop: left 162
+[CHK] BAD at drop: left 36
+[CHK] BAD at drop: left 158
+[CHK] BAD at drop: left 124
+[CHK] BAD at drop: left 50
+[CHK] BAD at drop: left 22
+[CHK] BAD at drop: left 198
+[CHK] BAD at drop: left 42
+[CHK] BAD at drop: left 112
+[CHK] BAD at drop: left 222
+[CHK] BAD at drop: left 238
+[CHK] BAD at drop: left 250
+[CHK] BAD at drop: left 18
+[AGE] tick 31: dropped 18 of fill 2560; 223347 checks, 20 bad
+[AGE] tick 64: dropped 176 of fill 8192; 716005 checks, 53 bad
