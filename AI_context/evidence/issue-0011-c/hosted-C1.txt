@@ -1,0 +1,35 @@
+
+
+     CUnit - A unit testing framework for C - Version 3.5.5-cunity
+     http://cunit.sourceforge.net/
+
+
+Suite: Entropy_Suite
+  Test: OpenResource() ...passed
+  Test: GetEntropyInfo() ...passed
+  Test: GetEntropy() API ...passed
+  Test: GetSeededEntropy() ...passed
+  Test: AddEntropy() does not seed ...passed
+  Test: GetEntropy() bounds ...passed
+  Test: successive blocks differ ...passed
+  Test: output not constant ...passed
+  Test: statistical stress ...passed
+  Test: AddEntropy() ...passed
+  Test: concurrent stress ...passed
+
+Run Summary       -      Run    Failed  Inactive   Skipped
+     Suites       :        1         0         0         0
+     Asserts      :     4190         0       n/a       n/a
+     Tests        :       11         0         0         0
+
+Elapsed Time: 0.100(s)
+
+
+
+Run Summary       -      Run    Failed  Inactive   Skipped
+     Suites       :        1         0         0         0
+     Asserts      :     4190         0       n/a       n/a
+     Tests        :       11         0         0         0
+
+Elapsed Time: 0.080(s)
+

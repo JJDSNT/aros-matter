@@ -1,0 +1,420 @@
+From 26a393d3e7ed58a0c94dc98092f7c0093e969369 Mon Sep 17 00:00:00 2001
+From: Jaime Dias <jaimejosediasnt@gmail.com>
+Date: Mon, 30 Nov 2026 21:43:34 -0300
+Subject: [PATCH] entropy.resource 2: GetSeededEntropy(), and whether it is
+ seeded
+
+GetEntropy() always delivers, also what may be guessed, and its callers cannot
+tell. GetSeededEntropy() gives all the bytes, or none and says so; EIF_SEEDED
+tells. The calls there were are as they were, and come first in the table. Who
+calls the new one looks at lib_Version: OpenResource() takes no version.
+---
+ compiler/include/resources/entropy.h         | 15 +++-
+ developer/debug/test/entropy/cunit-entropy.c | 58 +++++++++++-
+ rom/entropy/entropy.conf                     |  4 +-
+ rom/entropy/entropy_init.c                   | 16 ++++
+ rom/entropy/entropy_intern.h                 |  4 +
+ rom/entropy/getentropy.c                     | 22 ++---
+ rom/entropy/getentropyinfo.c                 | 13 ++-
+ rom/entropy/getseededentropy.c               | 92 ++++++++++++++++++++
+ rom/entropy/mmakefile.src                    |  2 +-
+ 9 files changed, 203 insertions(+), 23 deletions(-)
+ create mode 100644 rom/entropy/getseededentropy.c
+
+diff --git a/compiler/include/resources/entropy.h b/compiler/include/resources/entropy.h
+index 9aaa2b7db9..5aab94bd26 100644
+--- a/compiler/include/resources/entropy.h
++++ b/compiler/include/resources/entropy.h
+@@ -12,7 +12,7 @@
+ #define ENTROPYNAME     "entropy.resource"
+ 
+ /* entropy.resource version */
+-#define ENTROPY_VERSION 1
++#define ENTROPY_VERSION 2
+ #define ENTROPY_REVISION 0
+ 
+ /*
+@@ -26,8 +26,21 @@
+  */
+ #define EIB_SOFTWARE    0       /* generic software collector (always set)  */
+ #define EIB_HARDWARE    1       /* some CPU/board hardware source is present */
++#define EIB_SEEDED      2       /* has had a seed of credited entropy (V2)  */
+ 
+ #define EIF_SOFTWARE    (1L << EIB_SOFTWARE)
+ #define EIF_HARDWARE    (1L << EIB_HARDWARE)
++#define EIF_SEEDED      (1L << EIB_SEEDED)
++
++/*
++ * GetSeededEntropy() is there from this version on. OpenResource() takes no
++ * version: look at lib_Version before the call.
++ */
++#define ENTROPY_SEEDED_VERSION  2
++
++/* Results of GetSeededEntropy(). */
++#define ENTROPYERR_OK           0       /* all the bytes were written        */
++#define ENTROPYERR_PARAM        (-1)    /* no buffer                         */
++#define ENTROPYERR_NOTSEEDED    (-2)    /* not seeded yet: none was written  */
+ 
+ #endif /* RESOURCES_ENTROPY_H */
+diff --git a/developer/debug/test/entropy/cunit-entropy.c b/developer/debug/test/entropy/cunit-entropy.c
+index ecd6f2bec4..afd305da8d 100644
+--- a/developer/debug/test/entropy/cunit-entropy.c
++++ b/developer/debug/test/entropy/cunit-entropy.c
+@@ -85,7 +85,7 @@ void testINFO(void)
+        reported only through the neutral EIF_HARDWARE bit (the specific
+        instruction, e.g. x86 RDRAND/RDSEED, is intentionally not exposed). */
+     CU_ASSERT_TRUE(flags & EIF_SOFTWARE);
+-    CU_ASSERT_TRUE((flags & ~(EIF_SOFTWARE | EIF_HARDWARE)) == 0);
++    CU_ASSERT_TRUE((flags & ~(EIF_SOFTWARE | EIF_HARDWARE | EIF_SEEDED)) == 0);
+ }
+ 
+ void testAPI(void)
+@@ -102,6 +102,60 @@ void testAPI(void)
+     CU_ASSERT_EQUAL(GetEntropy(buf, sizeof(buf)), (LONG)sizeof(buf));
+ }
+ 
++/* GetSeededEntropy(): all the bytes or none, as EIF_SEEDED says. */
++void testSEEDED(void)
++{
++    UBYTE buf[64];
++    ULONG i, n = 0, flags;
++    LONG r;
++
++    if (EntropyBase->lib_Version < ENTROPY_SEEDED_VERSION)
++    {
++        /* An older resource: no such call, and the flag is never set. */
++        CU_ASSERT_FALSE(GetEntropyInfo() & EIF_SEEDED);
++        return;
++    }
++
++    CU_ASSERT_EQUAL(GetSeededEntropy(NULL, 32), ENTROPYERR_PARAM);
++
++    memset(buf, 0xA5, sizeof(buf));
++    flags = GetEntropyInfo();
++    r = GetSeededEntropy(buf, 32);
++    for (i = 0; i < 32; i++)
++        n += buf[i] != 0xA5;
++
++    if (flags & EIF_SEEDED)
++        CU_ASSERT_EQUAL(r, ENTROPYERR_OK);
++    if (r == ENTROPYERR_OK)
++    {
++        CU_ASSERT_TRUE(n > 16);
++        CU_ASSERT_TRUE(GetEntropyInfo() & EIF_SEEDED);      /* and it stays */
++        CU_ASSERT_EQUAL(GetSeededEntropy(buf, 0), ENTROPYERR_OK);
++    }
++    else
++    {
++        CU_ASSERT_EQUAL(r, ENTROPYERR_NOTSEEDED);
++        CU_ASSERT_EQUAL(n, 0);
++    }
++    for (i = 32; i < sizeof(buf); i++)
++        CU_ASSERT_EQUAL(buf[i], 0xA5);
++
++    /* Best effort delivers either way. */
++    CU_ASSERT_EQUAL(GetEntropy(buf, 32), 32);
++}
++
++/* Nobody's AddEntropy() seeds the resource, whatever it claims. */
++void testNOSEEDBYADD(void)
++{
++    UBYTE sample[64];
++    ULONG before = GetEntropyInfo() & EIF_SEEDED, i;
++
++    memset(sample, 0x5a, sizeof(sample));
++    for (i = 0; i < 16; i++)
++        AddEntropy(sample, sizeof(sample), sizeof(sample) * 8);
++    CU_ASSERT_EQUAL(GetEntropyInfo() & EIF_SEEDED, before);
++}
++
+ /* GetEntropy() must fill exactly length bytes and not one byte more. */
+ void testBOUNDS(void)
+ {
+@@ -311,6 +365,8 @@ int main(void)
+     if ((NULL == CU_add_test(pSuite, "OpenResource()", testOPEN)) ||
+         (NULL == CU_add_test(pSuite, "GetEntropyInfo()", testINFO)) ||
+         (NULL == CU_add_test(pSuite, "GetEntropy() API", testAPI)) ||
++        (NULL == CU_add_test(pSuite, "GetSeededEntropy()", testSEEDED)) ||
++        (NULL == CU_add_test(pSuite, "AddEntropy() does not seed", testNOSEEDBYADD)) ||
+         (NULL == CU_add_test(pSuite, "GetEntropy() bounds", testBOUNDS)) ||
+         (NULL == CU_add_test(pSuite, "successive blocks differ", testDISTINCT)) ||
+         (NULL == CU_add_test(pSuite, "output not constant", testNOTCONSTANT)) ||
+diff --git a/rom/entropy/entropy.conf b/rom/entropy/entropy.conf
+index cc2ee80771..998d254142 100644
+--- a/rom/entropy/entropy.conf
++++ b/rom/entropy/entropy.conf
+@@ -1,5 +1,5 @@
+ ##begin config
+-version 1.0
++version 2.0
+ residentpri 45
+ libbase EntropyBase
+ libbasetype struct EntropyBase
+@@ -16,4 +16,6 @@ options resautoinit
+ LONG GetEntropy(APTR buffer, ULONG length) (A0, D0)
+ void AddEntropy(CONST_APTR data, ULONG length, ULONG bits) (A0, D0, D1)
+ ULONG GetEntropyInfo() ()
++.version 2
++LONG GetSeededEntropy(APTR buffer, ULONG length) (A0, D0)
+ ##end functionlist
+diff --git a/rom/entropy/entropy_init.c b/rom/entropy/entropy_init.c
+index 8b895268bc..785d645c49 100644
+--- a/rom/entropy/entropy_init.c
++++ b/rom/entropy/entropy_init.c
+@@ -29,6 +29,22 @@ BOOL Entropy_CreditHardware(struct EntropyBase *EntropyBase)
+     return n != 0;
+ }
+ 
++void Entropy_Deliver(struct EntropyBase *EntropyBase, UBYTE *out, ULONG len)
++{
++    UBYTE seed[128];
++    ULONG n;
++
++    /* Freshen the key from the always-available software collector... */
++    n = Entropy_GatherSoftware(EntropyBase, seed, sizeof(seed));
++    Entropy_CRNG_Reseed(EntropyBase, seed, n);
++    Entropy_Wipe(seed, sizeof(seed));
++
++    /* ...and from the hardware source, when one is installed. */
++    Entropy_CreditHardware(EntropyBase);
++
++    Entropy_CRNG_Generate(EntropyBase, out, len);
++}
++
+ static int Entropy_Init(struct EntropyBase *EntropyBase)
+ {
+     UBYTE seed[128];
+diff --git a/rom/entropy/entropy_intern.h b/rom/entropy/entropy_intern.h
+index d5776ebed9..fb7bdd2e2f 100644
+--- a/rom/entropy/entropy_intern.h
++++ b/rom/entropy/entropy_intern.h
+@@ -78,6 +78,10 @@ void Entropy_Credit(struct EntropyBase *EntropyBase,
+    FALSE if it brought nothing. */
+ BOOL Entropy_CreditHardware(struct EntropyBase *EntropyBase);
+ 
++/* Freshen the key from all sources, then produce len bytes. The caller holds
++   eb_Lock. */
++void Entropy_Deliver(struct EntropyBase *EntropyBase, UBYTE *out, ULONG len);
++
+ /* Produce len bytes of CSPRNG output into out, advancing (and erasing) the
+    key as it goes so past output cannot be recomputed from the new state. */
+ void Entropy_CRNG_Generate(struct EntropyBase *EntropyBase,
+diff --git a/rom/entropy/getentropy.c b/rom/entropy/getentropy.c
+index ea4543609a..ae3a150602 100644
+--- a/rom/entropy/getentropy.c
++++ b/rom/entropy/getentropy.c
+@@ -25,7 +25,7 @@
+         struct EntropyBase *, EntropyBase, 1, Entropy)
+ 
+ /*  FUNCTION
+-        Fill a buffer with cryptographically-suitable random bytes.
++        Fill a buffer with random bytes, as good as the system can give now.
+ 
+         The bytes are produced by the resource's ChaCha20 CSPRNG, which is
+         reseeded on every call from the generic software collector and, on
+@@ -43,6 +43,10 @@
+         success), or -1 if buffer is NULL.
+ 
+     NOTES
++        Best effort: it always delivers, also when the resource has not been
++        seeded yet and the bytes may be guessed. For keys and the like use
++        GetSeededEntropy().
++
+         This function is safe to call from multiple tasks; access to the pool
+         is serialised internally.  It must not be called from interrupts (it
+         obtains a semaphore).
+@@ -56,7 +60,7 @@
+     BUGS
+ 
+     SEE ALSO
+-        AddEntropy(), GetEntropyInfo()
++        GetSeededEntropy(), AddEntropy(), GetEntropyInfo()
+ 
+     INTERNALS
+ 
+@@ -64,9 +68,6 @@
+ {
+     AROS_LIBFUNC_INIT
+ 
+-    UBYTE seed[128];
+-    ULONG n;
+-
+     if (buffer == NULL)
+         return -1;
+     if (length == 0)
+@@ -74,16 +75,7 @@
+ 
+     ObtainSemaphore(&EntropyBase->eb_Lock);
+ 
+-    /* Freshen the pool from the always-available software collector... */
+-    n = Entropy_GatherSoftware(EntropyBase, seed, sizeof(seed));
+-    Entropy_CRNG_Reseed(EntropyBase, seed, n);
+-
+-    /* ...and from the hardware source, when one is installed. */
+-    Entropy_CreditHardware(EntropyBase);
+-
+-    Entropy_CRNG_Generate(EntropyBase, (UBYTE *)buffer, length);
+-
+-    Entropy_Wipe(seed, sizeof(seed));
++    Entropy_Deliver(EntropyBase, (UBYTE *)buffer, length);
+ 
+     ReleaseSemaphore(&EntropyBase->eb_Lock);
+ 
+diff --git a/rom/entropy/getentropyinfo.c b/rom/entropy/getentropyinfo.c
+index e48854a45b..777dae195a 100644
+--- a/rom/entropy/getentropyinfo.c
++++ b/rom/entropy/getentropyinfo.c
+@@ -33,14 +33,19 @@
+ 
+         EIF_SOFTWARE - the generic software collector is active (always set).
+         EIF_HARDWARE - a dedicated CPU/board hardware entropy source is in use.
++        EIF_SEEDED   - the resource has had a seed of credited entropy, and
++                       GetSeededEntropy() delivers. Never set by a resource
++                       older than version 2.
+ 
+         The identity of any hardware source (for example which x86 instruction
+         is used) is an architecture-specific implementation detail and is
+         deliberately not reported here.
+ 
+     NOTES
+-        The flags are established once at resource initialisation and do not
+-        change, so no locking is required to read them.
++        EIF_SEEDED may come up later than initialisation, and does not go
++        again; the other flags do not change.  No locking is required to read
++        them.  To decide whether to make a key, call GetSeededEntropy() and
++        look at its result.
+ 
+     EXAMPLE
+         if (GetEntropyInfo() & EIF_HARDWARE)
+@@ -49,7 +54,7 @@
+     BUGS
+ 
+     SEE ALSO
+-        GetEntropy(), AddEntropy()
++        GetEntropy(), GetSeededEntropy(), AddEntropy()
+ 
+     INTERNALS
+ 
+@@ -57,7 +62,7 @@
+ {
+     AROS_LIBFUNC_INIT
+ 
+-    return EntropyBase->eb_Flags;
++    return EntropyBase->eb_Flags | (EntropyBase->eb_Seeded ? EIF_SEEDED : 0);
+ 
+     AROS_LIBFUNC_EXIT
+ } /* GetEntropyInfo */
+diff --git a/rom/entropy/getseededentropy.c b/rom/entropy/getseededentropy.c
+new file mode 100644
+index 0000000000..12a56bab27
+--- /dev/null
++++ b/rom/entropy/getseededentropy.c
+@@ -0,0 +1,92 @@
++/*
++    Copyright (C) 2026, The AROS Development Team. All rights reserved.
++
++    Desc: GetSeededEntropy() function.
++*/
++
++#include <exec/types.h>
++#include <exec/semaphores.h>
++#include <proto/exec.h>
++
++#include "entropy_intern.h"
++
++/*****************************************************************************
++
++    NAME */
++#include <proto/entropy.h>
++
++        AROS_LH2(LONG, GetSeededEntropy,
++
++/*  SYNOPSIS */
++        AROS_LHA(APTR,  buffer, A0),
++        AROS_LHA(ULONG, length, D0),
++
++/*  LOCATION */
++        struct EntropyBase *, EntropyBase, 4, Entropy)
++
++/*  FUNCTION
++        Fill a buffer with random bytes that cannot be guessed, or refuse.
++
++        The bytes are GetEntropy()'s, given only once the resource has been
++        seeded: once its own sources have brought as many bits of entropy,
++        estimated low, as its key has.
++
++    INPUTS
++        buffer - where to store the random data.
++        length - the number of bytes wanted.
++
++    RESULT
++        ENTROPYERR_OK        - all the bytes were written.
++        ENTROPYERR_PARAM     - buffer is NULL.
++        ENTROPYERR_NOTSEEDED - not seeded (yet). Nothing was written. It may
++                               come later, or on this machine never.
++
++    NOTES
++        Version 2 of the resource has it. OpenResource() takes no version:
++        check lib_Version against ENTROPY_SEEDED_VERSION first.
++
++        It does not wait.  Safe to call from multiple tasks; it must not be
++        called from interrupts (it obtains a semaphore).
++
++    EXAMPLE
++        UBYTE key[32];
++        struct Library *EntropyBase = OpenResource("entropy.resource");
++        if (EntropyBase &&
++            EntropyBase->lib_Version >= ENTROPY_SEEDED_VERSION &&
++            GetSeededEntropy(key, sizeof(key)) == ENTROPYERR_OK)
++            ; // key[] is a key
++
++    BUGS
++
++    SEE ALSO
++        GetEntropy(), GetEntropyInfo()
++
++    INTERNALS
++
++******************************************************************************/
++{
++    AROS_LIBFUNC_INIT
++
++    LONG result = ENTROPYERR_NOTSEEDED;
++
++    if (buffer == NULL)
++        return ENTROPYERR_PARAM;
++
++    ObtainSemaphore(&EntropyBase->eb_Lock);
++
++    /* A source that was late may bring what is missing. */
++    if (!EntropyBase->eb_Seeded)
++        Entropy_CreditHardware(EntropyBase);
++
++    if (EntropyBase->eb_Seeded)
++    {
++        Entropy_Deliver(EntropyBase, (UBYTE *)buffer, length);
++        result = ENTROPYERR_OK;
++    }
++
++    ReleaseSemaphore(&EntropyBase->eb_Lock);
++
++    return result;
++
++    AROS_LIBFUNC_EXIT
++} /* GetSeededEntropy */
+diff --git a/rom/entropy/mmakefile.src b/rom/entropy/mmakefile.src
+index 849ae33c02..1067241ec9 100644
+--- a/rom/entropy/mmakefile.src
++++ b/rom/entropy/mmakefile.src
+@@ -12,7 +12,7 @@ endif
+ USER_INCLUDES += -I$(SRCDIR)/rom/entropy
+ USER_LDFLAGS := -static
+ 
+-FUNCTIONS := getentropy addentropy getentropyinfo
++FUNCTIONS := getentropy addentropy getentropyinfo getseededentropy
+ FILES     := entropy_init entropy_chacha entropy_software entropy_hw
+ 
+ #MM- kernel-entropy : includes linklibs kernel-openfirmware-includes kernel-entropy-$(ARCH)-$(CPU)
+-- 
+2.43.0
+

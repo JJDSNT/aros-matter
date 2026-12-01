@@ -1,0 +1,4 @@
+flags 3 seeded 0 bits 0 credit 8 gather 0000000040f9ccc0
+gather 0 nonzero 1
+arc4random_buf differ 1
+getentropy 0 errno 0 (EIO 5)

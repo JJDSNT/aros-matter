@@ -83,3 +83,4 @@ A reserva de `kern_random()` (256 bytes) pode guardar sobra de antes da semeadur
 - 2026-11-30: a [ISSUE-0013](ISSUE-0013.md) mostrou o que a troca precisa preservar: ordem do ISN e do timestamp da mesma quádrupla durante o TIME_WAIT do par (que quem troca não vê). Não trocar `tcp_secret_key` e `tcp_ts_key` ao mesmo tempo, nem sem conservar a antiga por 2 MSL.
 - 2026-11-30: o mantenedor concorda conceitualmente com uma troca única, depois da ISSUE-0011 e de avaliar benefícios, custos e conexões existentes.
 - 2026-11-30: o aviso de que há entropia chega ao AROSTCP pela CRT, não pelo recurso (ver o log da ISSUE-0011).
+- 2026-11-30: onde há fonte na partida (hosted com B1, PC com RDRAND) as chaves já são sorteadas com o recurso semeado: a troca não traz ganho ali. Restam as máquinas que semeiam tarde. [Pesquisa](../research/2026-11-30-entropy-crt-path.md).
