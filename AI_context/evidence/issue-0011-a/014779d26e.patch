@@ -1,0 +1,150 @@
+From 014779d26ea70308156bc4b19e6f42ac78c9b30a Mon Sep 17 00:00:00 2001
+From: Jaime Dias <jaimejosediasnt@gmail.com>
+Date: Mon, 30 Nov 2026 21:31:23 -0300
+Subject: [PATCH] entropy.resource: hosted on UNIX, the host's getentropy()
+
+It had the software collector alone there, which is no source of entropy: it is
+asked on every GetEntropy(), so that a copy of a running machine does not go on
+with the original's state. A host without it: as before.
+---
+ arch/all-unix/entropy/entropy_hw.c   | 90 ++++++++++++++++++++++++++++
+ arch/all-unix/entropy/mmakefile.src  | 12 ++++
+ compiler/include/resources/entropy.h |  6 +-
+ 3 files changed, 105 insertions(+), 3 deletions(-)
+ create mode 100644 arch/all-unix/entropy/entropy_hw.c
+ create mode 100644 arch/all-unix/entropy/mmakefile.src
+
+diff --git a/arch/all-unix/entropy/entropy_hw.c b/arch/all-unix/entropy/entropy_hw.c
+new file mode 100644
+index 0000000000..83367bc2e8
+--- /dev/null
++++ b/arch/all-unix/entropy/entropy_hw.c
+@@ -0,0 +1,90 @@
++/*
++    Copyright (C) 2026, The AROS Development Team. All rights reserved.
++
++    Desc: Entropy back-end for AROS hosted on UNIX: the host's getentropy().
++
++    It is asked on every GetEntropy(), not only to seed with, so that a copy
++    of a running machine (a virtual machine's snapshot) does not go on with
++    the state of the original.
++*/
++
++#define DEBUG 0
++#include <aros/debug.h>
++
++#include <exec/types.h>
++#include <proto/exec.h>
++#include <proto/hostlib.h>
++
++#include "entropy_intern.h"
++
++#ifdef HOST_OS_linux
++#ifndef HOST_OS_android
++#define LIBC_NAME "libc.so.6"
++#endif
++#endif
++
++#ifdef HOST_OS_darwin
++#define LIBC_NAME "libSystem.dylib"
++#endif
++
++#ifndef LIBC_NAME
++#define LIBC_NAME "libc.so"
++#endif
++
++/* The most getentropy() gives at once. */
++#define HOST_MAX 256
++
++typedef int (*host_getentropy)(void *buffer, __SIZE_TYPE__ length);
++
++APTR HostLibBase;
++
++static ULONG unix_gather(struct EntropyBase *EntropyBase,
++                         UBYTE *buffer, ULONG length)
++{
++    host_getentropy get = (host_getentropy)EntropyBase->eb_HWData;
++    int r;
++
++    if (length > HOST_MAX)
++        length = HOST_MAX;
++
++    HostLib_Lock();
++    r = get(buffer, length);
++    AROS_HOST_BARRIER
++    HostLib_Unlock();
++
++    return (r == 0) ? length : 0;
++}
++
++void Entropy_HW_Init(struct EntropyBase *EntropyBase)
++{
++    APTR libc;
++    UBYTE probe[4];
++
++    EntropyBase->eb_HWGather = NULL;
++    EntropyBase->eb_HWData   = NULL;
++    EntropyBase->eb_Flags   |= EIF_SOFTWARE;
++
++    HostLibBase = OpenResource("hostlib.resource");
++    if (HostLibBase == NULL)
++        return;
++
++    libc = HostLib_Open(LIBC_NAME, NULL);
++    if (libc == NULL)
++        return;
++
++    /* An old host has none: software only, as without this back-end. */
++    EntropyBase->eb_HWData = HostLib_GetPointer(libc, "getentropy", NULL);
++    if (EntropyBase->eb_HWData == NULL ||
++        unix_gather(EntropyBase, probe, sizeof(probe)) == 0)
++    {
++        D(bug("[entropy] the host has no getentropy()\n"));
++        EntropyBase->eb_HWData = NULL;
++        HostLib_Close(libc, NULL);
++        return;
++    }
++    Entropy_Wipe(probe, sizeof(probe));
++
++    EntropyBase->eb_HWGather = unix_gather;
++    EntropyBase->eb_HWBits   = 8;       /* the host's generator, seeded */
++    EntropyBase->eb_Flags   |= EIF_HARDWARE;
++}
+diff --git a/arch/all-unix/entropy/mmakefile.src b/arch/all-unix/entropy/mmakefile.src
+new file mode 100644
+index 0000000000..27d9ddb256
+--- /dev/null
++++ b/arch/all-unix/entropy/mmakefile.src
+@@ -0,0 +1,12 @@
++include $(SRCDIR)/config/aros.cfg
++
++# entropy_hw.c needs entropy.resource's private headers.
++USER_INCLUDES := -I$(SRCDIR)/rom/entropy
++USER_CPPFLAGS := -DHOST_OS_$(ARCH) -DHOST_OS_$(AROS_TARGET_VARIANT)
++
++%build_archspecific \
++  mainmmake=kernel-entropy modname=entropy maindir=rom/entropy \
++  arch=unix \
++  files="entropy_hw"
++
++%common
+diff --git a/compiler/include/resources/entropy.h b/compiler/include/resources/entropy.h
+index 8af39b81c8..9aaa2b7db9 100644
+--- a/compiler/include/resources/entropy.h
++++ b/compiler/include/resources/entropy.h
+@@ -20,9 +20,9 @@
+  * architecture-neutral terms, which classes of entropy source the running
+  * resource is able to draw on.  The software collector (EIF_SOFTWARE) is
+  * always available; EIF_HARDWARE is set when an architecture back-end has
+- * found a dedicated CPU/board entropy source (the identity of that source -
+- * e.g. a particular x86 instruction - is an implementation detail and is not
+- * exposed here).
++ * found a dedicated CPU/board entropy source, or the host's when hosted (the
++ * identity of that source - e.g. a particular x86 instruction - is an
++ * implementation detail and is not exposed here).
+  */
+ #define EIB_SOFTWARE    0       /* generic software collector (always set)  */
+ #define EIB_HARDWARE    1       /* some CPU/board hardware source is present */
+-- 
+2.43.0
+

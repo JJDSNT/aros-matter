@@ -6,7 +6,7 @@ Atualizado: 2026-11-09
 
 ## Agora (2026-11-30)
 
-AROSTCP: [#2448](https://github.com/aros-development-team/AROS/pull/2448) mesclado; #2449 (reabertura), #2450 (B29) e [#2451](https://github.com/aros-development-team/AROS/pull/2451) (teste do B32) prontos, desenvolvimento concluído salvo regressões ou apontamentos. **B3: [ISSUE-0015](issues/ISSUE-0015.md)**, em separado, não bloqueia. mDNS: #2364, #2444, #2445 prontos; #2447 draft sobre o #2364 (rebase, m68k, NetServices à mão). Em curso: **0011** (aprovada pelo mantenedor em 2026-11-30, incremental, com recusa de chaves sem entropia); depois 0012, após avaliação de benefícios e custos. B83, B84, B77 registrados. CAMD fora. MCP suspenso.
+AROSTCP: [#2448](https://github.com/aros-development-team/AROS/pull/2448) mesclado; #2449 (reabertura), #2450 (B29) e [#2451](https://github.com/aros-development-team/AROS/pull/2451) (teste do B32) prontos, desenvolvimento concluído salvo regressões ou apontamentos. **B3: [ISSUE-0015](issues/ISSUE-0015.md)**, em separado, não bloqueia. mDNS: #2364, #2444, #2445 prontos; #2447 draft sobre o #2364 (rebase, m68k, NetServices à mão). Em curso: **0011** (A e B1 em [#2452](https://github.com/aros-development-team/AROS/pull/2452), rascunho; C aguarda os mantenedores; aprovada pelo mantenedor em 2026-11-30, incremental, com recusa de chaves sem entropia); depois 0012, após avaliação de benefícios e custos. B83, B84, B77 registrados. CAMD fora. MCP suspenso.
 
 ## Foco atual (desde 2026-10-28)
 
