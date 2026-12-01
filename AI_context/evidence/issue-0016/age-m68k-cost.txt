@@ -1,0 +1,2 @@
+semaphore and compare: 58400 ns each
+refill of 256: 300 us each

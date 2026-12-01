@@ -1,0 +1,38 @@
+
+
+     CUnit - A unit testing framework for C - Version 3.5.5-cunity
+     http://cunit.sourceforge.net/
+
+
+Suite: TCPSYNOPT_Suite
+  Test: IPv4: a SYN without options ...passed
+  Test: IPv6: a SYN without options ...passed
+  Test: IPv4: a SYN gets a challenge ACK, before the window and beyond it ...passed
+  Test: IPv6: a SYN gets a challenge ACK, before the window and beyond it ...passed
+  Test: IPv4: one with an ACK too ...passed
+  Test: IPv6: one with an ACK too ...passed
+  Test: IPv4: in CLOSE_WAIT and FIN_WAIT_2 too ...passed
+  Test: IPv6: in CLOSE_WAIT and FIN_WAIT_2 too ...passed
+  Test: IPv4: a SYN's timestamps are not taken over ...passed
+  Test: IPv6: a SYN's timestamps are not taken over ...passed
+  Test: IPv4: nor those of a segment outside the window ...passed
+  Test: IPv6: nor those of a segment outside the window ...passed
+  Test: IPv4: a SYN's MSS is not taken over ...passed
+  Test: IPv6: a SYN's MSS is not taken over ...passed
+
+Run Summary       -      Run    Failed  Inactive   Skipped
+     Suites       :        1         0         0         0
+     Asserts      :       46         0       n/a       n/a
+     Tests        :       14         0         0         0
+
+Elapsed Time: 13.800(s)
+
+
+
+Run Summary       -      Run    Failed  Inactive   Skipped
+     Suites       :        1         0         0         0
+     Asserts      :       46         0       n/a       n/a
+     Tests        :       14         0         0         0
+
+Elapsed Time: 13.780(s)
+

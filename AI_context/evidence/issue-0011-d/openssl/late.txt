@@ -1,0 +1,6 @@
+start
+init
+RAND_status 0
+RAND_bytes 0 written 0
+X25519 key refused
+first error: entropy source strength too weak

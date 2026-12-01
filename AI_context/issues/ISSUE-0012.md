@@ -87,3 +87,4 @@ A reserva de `kern_random()` (256 bytes) pode guardar sobra de antes da semeadur
 - 2026-11-30: comparação entre sortear no primeiro uso e trocar depois: [pesquisa](../research/2026-11-30-entropy-d-and-0012.md). Recomendado começar pelo primeiro, sem API; falta medir a janela.
 - 2026-11-30: experimento com fonte atrasada, três cenários; a reserva de `kern_random()` é deficiência independente. [Pesquisa](../research/2026-11-30-entropy-d-and-0012.md), [evidência](../evidence/issue-0012-late).
 - 2026-12-01: protótipo local do primeiro uso, comparado com `GetSeededEntropy()`: [pesquisa](../research/2026-12-01-tcp-keys-first-use.md). A reserva passou à [ISSUE-0016](ISSUE-0016.md). Mantenedor: a ausência de renovação em Linux e FreeBSD não basta para dispensá-la aqui.
+- 2026-12-01: [desenho da renovação](../research/2026-12-01-tcp-keys-renewal-design.md), por uso e por estratégia; `tcpsynopt` e uso concorrente do protótipo feitos.

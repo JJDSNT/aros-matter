@@ -61,6 +61,37 @@ O tamanho engana: um valor de 8 bytes que vira endereço, ou de 4 que vira porta
 - O estado não volta atrás: ler sem trava basta.
 - Quem já recebeu bytes fica com eles: portas abertas, endereços temporários. Invalidar não os refaz.
 
+# Protótipo do descarte por prazo (2026-12-01, experimental)
+
+Ramo local `proto/random-age`: a reserva é zerada 60 s depois de carregada, pelo timer lento da pilha (nenhum relógio por sorteio).
+
+- Hosted, fonte atrasada: 12 sorteios depois de semeado ainda vieram da carga antiga; aos 60 s foram descartados 164 bytes; os 12 seguintes vieram de uma carga com semente. **Reduz a janela, não a elimina.**
+- m68k emulado: +96 bytes de texto, +4 de bss no núcleo; duas vezes por segundo um semáforo e uma comparação (58 us cada, 0,012% do tempo); uma recarga de 0,30 ms por minuto, só se houver sorteios. Conexão, `timers` e `ports` iguais à base.
+- A janela é o prazo inteiro; um prazo menor custa mais recargas; nenhum prazo garante.
+
+## Sincronização, revista
+
+A frase "ler sem trava basta" valia só para o **estado** (monótono). A **reserva** (bytes, `left`, idade, geração) precisa de exclusão:
+- Hoje: `splnet()`, um semáforo. A recarga acontece com ele na mão; o descarte também deve acontecer.
+- O atalho do protótipo da 0012 (16 bytes ou mais, direto na CRT) sai de `splnet()`: não toca a reserva, mas duas tarefas podem chamar a CRT ao mesmo tempo. O recurso serializa; o **fallback** da CRT incrementa um contador sem trava: numa coincidência, o valor depende ainda do endereço da pilha e da tarefa.
+- Marcar a carga com a geração vista **antes** de pedir, e comparar sob o mesmo spl.
+- Bytes já copiados para fora não voltam.
+
+## Interface interna da CRT (sem API pública)
+
+| | Como | Contra |
+|---|---|---|
+| geração na base da stdc, por função só do linklib | `stdc.static` lê um campo | layout interno vira contrato |
+| a CRT guarda o "semeado" visto na última entrega | idem | idem; e é por base, não por sistema |
+| `arc4random_buf()` mais lento, sem reserva na pilha | nada novo | custo por pacote |
+| a reserva passa à CRT | a CRT, que fala com o recurso, invalida a sua | muda quem paga; **desacopla de verdade**: ninguém acima precisa saber |
+
+A última é a mais coerente com o #2004: a reserva existe porque cada chamada à CRT é cara; se a CRT a tivesse, o AROSTCP não precisaria da sua, e a invalidação ficaria onde o estado é conhecido. A decidir com os mantenedores; toca a stdc.
+
+## O fallback da CRT no m68k
+
+Medido com a pilha (m68k emulado, sem recurso): em cargas seguidas de 256 bytes as **primeiras palavras quase se repetem** (o contador só muda alguns bits e não há aquecimento). Portas sorteadas no mesmo ponto de cargas diferentes saíram iguais: 234 distintas em 256, em todas as execuções; o esperado é cerca de 254. Deficiência da CRT, à parte: aquecer o gerador ou manter o estado entre chamadas não muda API nem dá garantia, mas evita a repetição. Não corrigido.
+
 # Passos de validação
 
 - [ ] quanto do estado sem semente é adivinhável, por arquitetura
@@ -76,3 +107,4 @@ O tamanho engana: um valor de 8 bytes que vira endereço, ou de 4 que vira porta
 # Log
 
 - 2026-12-01: criada, separada da 0012.
+- 2026-12-01: protótipo do descarte por prazo, sincronização revista, interface interna da CRT, e a repetição no fallback.

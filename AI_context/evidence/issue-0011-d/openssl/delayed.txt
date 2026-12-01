@@ -1,0 +1,5 @@
+start
+init
+RAND_status 1
+RAND_bytes 1 written 1
+X25519 key made
