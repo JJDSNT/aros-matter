@@ -88,14 +88,14 @@ Recomendação: `getentropy()` na D; o núcleo comum só se a D o pedir; nada p�
 
 O protótipo local tem os dois. Recomendação provisória: levar **só a flag** aos mantenedores como mínimo, com a chamada como opção. Muda a direção C4 com C2 escolhida em 2026-11-30: decisão do mantenedor.
 
-## B2 implementada localmente (`review/entropy-sources`, sobre o #2452, sem push)
+## B2 implementada localmente (`review/entropy-sources`, sobre o #2452, no fork, sem PR)
 
-`6eb0b20ec1` o back-end diz o crédito (RDRAND 512:1); `ec466ed9fd` zero do RDSEED é recusa; `c83da9ac85` aquecimento da Broadcom. [Evidência](../evidence/issue-0011-b2).
+`bdffdd2ea1` o back-end diz o crédito (RDRAND 512:1); `f07ed28272` zero do RDSEED é recusa; `e6494562e9` aquecimento da Broadcom. [Evidência](../evidence/issue-0011-b2).
 
 Política:
-- **RDRAND:** 1/64 bit por byte; sozinho semeia com 16 KB (até 512 coletas na partida). O 512:1 da Intel vale para o gerador da **Intel**; para AMD não há documento lido: pendente. RDSEED segue em 1 bit por byte. Quando RDRAND completa RDSEED, cada byte vale o da sua instrução.
+- **RDRAND:** 1/64 bit por byte; sozinho semeia com 16 KB (até 512 coletas na partida). O 512:1 é da **Intel**. O documento da AMD ([2017](https://www.amd.com/content/dam/amd/en/documents/processor-tech-docs/white-papers/amd-random-number-generator.pdf)): no máximo 2048 valores de 32 bits (8 KB) por semente de 384 bits, e o gerador para até ter nova. O mesmo limite, mas **sem** a razão 512:1 nem receita de semente; vale para o projeto que descreve, não para CPUs anteriores nem de outros fabricantes. As só com RDRAND da AMD são justamente as anteriores: ali o crédito é estimativa. RDSEED segue em 1 bit por byte. Quando RDRAND completa RDSEED, cada byte vale o da sua instrução.
 - **Consequência:** numa CPU só com RDRAND, depois de semear, o que ele traz só entra na chave a cada 256 chamadas (antes do #2452, em todas). Vale para recuperar de vazamento do estado, não para a semente.
-- **RDSEED:** 0 é recusa em qualquer CPU e tamanho, sem lista de modelos. A AMD dá essa saída; o Linux desliga o RDSEED nos modelos afetados. Perda em palavras boas: 1 em 2^32 ou menos.
+- **RDSEED:** 0 é recusa em qualquer CPU e tamanho, sem lista de modelos. A AMD dá essa saída; o Linux desliga o RDSEED nos modelos afetados. O zero também é resultado legítimo, 1 em 2^32 (32 bits) ou 2^64: não se distingue da falha. Descartá-lo tira cerca de 2^-32 bit de uma palavra de 32 (log2(2^32 - 1) em vez de 32), contra 4 bits creditados; aceitar a falha creditaria 4 bits por uma palavra conhecida. O descarte universal evita lista de modelos e de microcódigos; o custo é uma nova leitura. O enviesamento não chega à saída: só ao que entra na mistura.
 - **Broadcom:** máscara, aquecimento 0x40000, ligar, sem ler antes. A sonda que desistia se a fonte não respondesse logo saiu: durante o aquecimento não há dados. `EIF_HARDWARE` passa a dizer "encontrada pela árvore de dispositivos", não "respondeu".
 
 | | Documentação | Emulado ou injetado | Físico |

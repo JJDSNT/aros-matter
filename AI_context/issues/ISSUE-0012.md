@@ -85,3 +85,4 @@ A reserva de `kern_random()` (256 bytes) pode guardar sobra de antes da semeadur
 - 2026-11-30: o aviso de que há entropia chega ao AROSTCP pela CRT, não pelo recurso (ver o log da ISSUE-0011).
 - 2026-11-30: onde há fonte na partida (hosted com B1, PC com RDRAND) as chaves já são sorteadas com o recurso semeado: a troca não traz ganho ali. Restam as máquinas que semeiam tarde. [Pesquisa](../research/2026-11-30-entropy-crt-path.md).
 - 2026-11-30: comparação entre sortear no primeiro uso e trocar depois: [pesquisa](../research/2026-11-30-entropy-d-and-0012.md). Recomendado começar pelo primeiro, sem API; falta medir a janela.
+- 2026-11-30: experimento com fonte atrasada, três cenários; a reserva de `kern_random()` é deficiência independente. [Pesquisa](../research/2026-11-30-entropy-d-and-0012.md), [evidência](../evidence/issue-0012-late).

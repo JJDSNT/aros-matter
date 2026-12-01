@@ -1,0 +1,7 @@
+C:mark S1-go
+C:entgo
+Execute SYS:System/Network/AROSTCP/S/startnet
+Wait 8
+C:mark S1-tcp
+C:tcpone
+C:mark S1-end

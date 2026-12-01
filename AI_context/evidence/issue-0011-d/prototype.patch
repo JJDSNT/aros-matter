@@ -1,0 +1,146 @@
+From b81c06557ed14a0412e65d4b3e5d065b7236408b Mon Sep 17 00:00:00 2001
+From: Jaime Dias <jaimejosediasnt@gmail.com>
+Date: Mon, 30 Nov 2026 23:41:36 -0300
+Subject: [PATCH] PROTOTYPE: getentropy() refuses; a source that is not there
+ apart from one that is late
+
+---
+ compiler/crt/posixc/getentropy.c             | 34 +++++++++++++++-----
+ compiler/include/resources/entropy.h         |  1 +
+ developer/debug/test/entropy/cunit-entropy.c |  2 +-
+ rom/entropy/getseededentropy.c               | 10 ++++--
+ 4 files changed, 35 insertions(+), 12 deletions(-)
+
+diff --git a/compiler/crt/posixc/getentropy.c b/compiler/crt/posixc/getentropy.c
+index e99eb21b61..320c30e5cf 100644
+--- a/compiler/crt/posixc/getentropy.c
++++ b/compiler/crt/posixc/getentropy.c
+@@ -9,6 +9,7 @@
+ 
+ #include <proto/exec.h>
+ #include <proto/entropy.h>
++#include <resources/entropy.h>
+ 
+ #include "__posixc_intbase.h"
+ #include "__optionallibs.h"
+@@ -34,9 +35,8 @@
+         Fill a buffer with high-quality random bytes suitable for seeding a
+         pseudo-random generator or for cryptographic keys.
+ 
+-        The bytes are obtained from entropy.resource.  The call does not block
+-        and always draws from the best source the running system provides
+-        (software collection plus, where available, CPU hardware entropy).
++        The bytes are obtained from entropy.resource.  The call does not block,
++        and gives none that could be guessed.
+ 
+     INPUTS
+         buffer - where to store the random bytes.
+@@ -47,7 +47,9 @@
+ 
+         EINVAL - length is greater than 256.
+         EFAULT - buffer is NULL.
+-        EIO    - no entropy source is available, or it failed to deliver.
++        EAGAIN - the system has not gathered enough entropy yet.
++        ENOSYS - the system has no source of entropy.
++        EIO    - internal error.
+ 
+     NOTES
+         Unlike rand()/random(), getentropy() is not seeded by the caller and
+@@ -86,15 +88,31 @@
+ 
+     if (!__entropy_available(PosixCIntBase))
+     {
+-        errno = EIO;
++        errno = ENOSYS;
+         return -1;
+     }
+ 
+-    if (GetEntropy(buffer, (ULONG)length) != (LONG)length)
++    /* An older resource cannot say whether its bytes may be guessed. */
++    if (EntropyBase->lib_Version < ENTROPY_SEEDED_VERSION)
+     {
+-        errno = EIO;
++        errno = ENOSYS;
+         return -1;
+     }
+ 
+-    return 0;
++    switch (GetSeededEntropy(buffer, (ULONG)length))
++    {
++    case ENTROPYERR_OK:
++        return 0;
++    case ENTROPYERR_NOTSEEDED:
++        errno = EAGAIN;
++        break;
++    case ENTROPYERR_NOSOURCE:
++        errno = ENOSYS;
++        break;
++    default:
++        errno = EIO;
++        break;
++    }
++
++    return -1;
+ } /* getentropy */
+diff --git a/compiler/include/resources/entropy.h b/compiler/include/resources/entropy.h
+index 5aab94bd26..e645e337d8 100644
+--- a/compiler/include/resources/entropy.h
++++ b/compiler/include/resources/entropy.h
+@@ -42,5 +42,6 @@
+ #define ENTROPYERR_OK           0       /* all the bytes were written        */
+ #define ENTROPYERR_PARAM        (-1)    /* no buffer                         */
+ #define ENTROPYERR_NOTSEEDED    (-2)    /* not seeded yet: none was written  */
++#define ENTROPYERR_NOSOURCE     (-3)    /* not seeded, and nothing that could seed it */
+ 
+ #endif /* RESOURCES_ENTROPY_H */
+diff --git a/developer/debug/test/entropy/cunit-entropy.c b/developer/debug/test/entropy/cunit-entropy.c
+index 522ae64e80..c6d31ee818 100644
+--- a/developer/debug/test/entropy/cunit-entropy.c
++++ b/developer/debug/test/entropy/cunit-entropy.c
+@@ -143,7 +143,7 @@ void testSEEDED(void)
+     }
+     else
+     {
+-        CU_ASSERT_EQUAL(r, ENTROPYERR_NOTSEEDED);
++        CU_ASSERT_TRUE(r == ENTROPYERR_NOTSEEDED || r == ENTROPYERR_NOSOURCE);
+         CU_ASSERT_EQUAL(n, 0);
+     }
+     for (i = 32; i < sizeof(buf); i++)
+diff --git a/rom/entropy/getseededentropy.c b/rom/entropy/getseededentropy.c
+index 12a56bab27..94adb6414c 100644
+--- a/rom/entropy/getseededentropy.c
++++ b/rom/entropy/getseededentropy.c
+@@ -38,8 +38,10 @@
+     RESULT
+         ENTROPYERR_OK        - all the bytes were written.
+         ENTROPYERR_PARAM     - buffer is NULL.
+-        ENTROPYERR_NOTSEEDED - not seeded (yet). Nothing was written. It may
+-                               come later, or on this machine never.
++        ENTROPYERR_NOTSEEDED - not seeded yet. Nothing was written. There is a
++                               source, which may seed it later.
++        ENTROPYERR_NOSOURCE  - not seeded, and the system has no source that
++                               could. Nothing was written.
+ 
+     NOTES
+         Version 2 of the resource has it. OpenResource() takes no version:
+@@ -67,7 +69,7 @@
+ {
+     AROS_LIBFUNC_INIT
+ 
+-    LONG result = ENTROPYERR_NOTSEEDED;
++    LONG result;
+ 
+     if (buffer == NULL)
+         return ENTROPYERR_PARAM;
+@@ -83,6 +85,8 @@
+         Entropy_Deliver(EntropyBase, (UBYTE *)buffer, length);
+         result = ENTROPYERR_OK;
+     }
++    else
++        result = EntropyBase->eb_HWGather ? ENTROPYERR_NOTSEEDED : ENTROPYERR_NOSOURCE;
+ 
+     ReleaseSemaphore(&EntropyBase->eb_Lock);
+ 
+-- 
+2.43.0
+

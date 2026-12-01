@@ -1,4 +1,4 @@
-From 6eb0b20ec155a66a688ac42dfd3a2b77f3888835 Mon Sep 17 00:00:00 2001
+From bdffdd2ea1bfe58af78640fb1df17d1f1c7e4b19 Mon Sep 17 00:00:00 2001
 From: Jaime Dias <jaimejosediasnt@gmail.com>
 Date: Mon, 30 Nov 2026 23:10:31 -0300
 Subject: [PATCH 1/3] entropy.resource: a back-end says what it answers for,
@@ -6,18 +6,19 @@ Subject: [PATCH 1/3] entropy.resource: a back-end says what it answers for,
 
 One estimate a byte could not tell RDSEED's bytes from RDRAND's, which stand in
 for them when RDSEED stalls: 256 bytes of RDRAND made a seed of 256 bits. Intel
-makes 128 bits of 8 KB (DRNG guide 2.2, 5.2.6). The first seed is asked for as
+makes 128 bits of 8 KB (DRNG guide 2.2, 5.2.6). AMD gives the same bound of
+a seed and no ratio (2017): an estimate there. The first seed is asked for as
 often as that takes.
 ---
- arch/all-pc/entropy/entropy_hw.c     | 18 ++++++++++--------
+ arch/all-pc/entropy/entropy_hw.c     | 21 +++++++++++++--------
  arch/all-unix/entropy/entropy_hw.c   | 12 ++++++++----
  arch/arm-native/entropy/entropy_hw.c |  7 ++++---
  rom/entropy/entropy_init.c           |  7 +++----
  rom/entropy/entropy_intern.h         | 13 +++++++------
- 5 files changed, 32 insertions(+), 25 deletions(-)
+ 5 files changed, 35 insertions(+), 25 deletions(-)
 
 diff --git a/arch/all-pc/entropy/entropy_hw.c b/arch/all-pc/entropy/entropy_hw.c
-index 5dfe166614..15ed0ff37b 100644
+index 5dfe166614..9b3c46086d 100644
 --- a/arch/all-pc/entropy/entropy_hw.c
 +++ b/arch/all-pc/entropy/entropy_hw.c
 @@ -113,16 +113,17 @@ static int hw_word(int use_seed, xword *v)
@@ -49,7 +50,7 @@ index 5dfe166614..15ed0ff37b 100644
              }
              else
                  break;
-@@ -140,11 +141,17 @@ static ULONG x86_hw_gather(struct EntropyBase *EntropyBase,
+@@ -140,11 +141,20 @@ static ULONG x86_hw_gather(struct EntropyBase *EntropyBase,
          for (i = 0; i < take; i++)
              buffer[got + i] = (UBYTE)(v >> (i * 8));
          got += take;
@@ -61,13 +62,16 @@ index 5dfe166614..15ed0ff37b 100644
      }
  
 +    /* RDSEED's words may be added up, as Intel says, and are still taken for
-+       one bit in eight. RDRAND's are a generator's: 8 KB of it have, for
-+       certain, words of two seeds, and Intel makes 128 bits of them. */
++       one bit in eight. RDRAND's are a generator's: Intel's reseeds
++       after at most 511 times 128 bits, and Intel makes 128 bits of 8 KB of
++       it. AMD's (white paper of 2017) does after at most 8 KB, but AMD names
++       no such ratio, nor need older CPUs or others' be like it: for them it
++       is this resource's estimate. */
 +    *bits = seed + (got - seed) / 64;
      return got;
  }
  
-@@ -203,11 +210,6 @@ void Entropy_HW_Init(struct EntropyBase *EntropyBase)
+@@ -203,11 +213,6 @@ void Entropy_HW_Init(struct EntropyBase *EntropyBase)
         resource is told only that some hardware source is active. */
      EntropyBase->eb_HWData   = (APTR)caps;
      EntropyBase->eb_HWGather = x86_hw_gather;

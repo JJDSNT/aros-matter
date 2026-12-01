@@ -1,0 +1,10 @@
+getentropy 0 - written 1
+getentropy 0 - written 1
+arc4random_buf written 1
+  Test: memccpy() ...passed
+  Test: timespec_get() ...passed
+  Test: getline() ...passed
+  Test: getdelim() ...passed
+  Test: dprintf() ...passed
+  Test: tzset() ...passed
+  Test: getentropy() ...passed

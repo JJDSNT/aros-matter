@@ -1,4 +1,4 @@
-From c83da9ac8546cb142495801a4e413af55510d50d Mon Sep 17 00:00:00 2001
+From e6494562e9d7f79d4b233680a1f646d4551b1c96 Mon Sep 17 00:00:00 2001
 From: Jaime Dias <jaimejosediasnt@gmail.com>
 Date: Mon, 30 Nov 2026 23:10:31 -0300
 Subject: [PATCH 3/3] entropy.resource: the Broadcom RNG's warm-up
