@@ -1,2 +1,9 @@
 __pycache__/
 *.pyc
+# copy of an AROS image and the test programs built for one run
+tests/ipv4/out/*/aros/AROS/
+tests/ipv4/out/**/srcprobe
+tests/ipv4/out/**/alias_owner
+tests/ipv4/out/**/udptick
+tests/ipv4/out/**/modquery
+tests/ipv4/out/**/aflagwatch
