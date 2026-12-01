@@ -6,7 +6,7 @@ Atualizado: 2026-11-09
 
 ## Agora (2026-11-30)
 
-AROSTCP: [#2448](https://github.com/aros-development-team/AROS/pull/2448) pronto, [#2449](https://github.com/aros-development-team/AROS/pull/2449) draft sobre ele (ao mesclar o #2448: rebase, suíte, marcar pronto). mDNS: #2364, #2444, #2445 prontos; #2447 draft sobre o #2364 (rebase, m68k, NetServices à mão). Próximos: correção do B29 (PR próprio), B32 (teste), B3, 0011 → 0012. B83, B84, B77 registrados. CAMD fora. MCP suspenso.
+AROSTCP: [#2448](https://github.com/aros-development-team/AROS/pull/2448) mesclado; #2449 (reabertura), #2450 (B29) e [#2451](https://github.com/aros-development-team/AROS/pull/2451) (teste do B32) prontos, desenvolvimento concluído salvo regressões ou apontamentos. **B3: [ISSUE-0015](issues/ISSUE-0015.md)**, em separado, não bloqueia. mDNS: #2364, #2444, #2445 prontos; #2447 draft sobre o #2364 (rebase, m68k, NetServices à mão). Em curso: **0011** (aprovada pelo mantenedor em 2026-11-30, incremental, com recusa de chaves sem entropia); depois 0012, após avaliação de benefícios e custos. B83, B84, B77 registrados. CAMD fora. MCP suspenso.
 
 ## Foco atual (desde 2026-10-28)
 
@@ -42,6 +42,7 @@ Fase de pesquisa (M0). Toolchain validada (ISSUE-0002 concluída). Testes IPv6 n
 | [0011](issues/ISSUE-0011.md) | entropy.resource: contrato de segurança, consumidores e m68k | doing | high | none |
 | [0012](issues/ISSUE-0012.md) | AROSTCP: transição e rotação das chaves do TCP | backlog | medium | none |
 | [0013](issues/ISSUE-0013.md) | AROSTCP: SYN novo não substitui TIME_WAIT recente | backlog | high | none |
+| [0015](issues/ISSUE-0015.md) | AROSTCP: esgotamento do pool de mbufs (B3) | backlog | high | none |
 | [0001](issues/ISSUE-0001.md) | Matriz de capacidades M0 com evidência | doing | high | M0 |
 | [0002](issues/ISSUE-0002.md) | Toolchain C++17 e primeiro alvo AROS | done | critical | M0/M1 |
 | [0003](issues/ISSUE-0003.md) | Backend crypto: SDK × mbedTLS 3.6.7 do AROS | ready | high | M0/M1 |

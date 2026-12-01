@@ -211,6 +211,8 @@ Regras a seguir: crédito conservador; fonte observável não conta; teste de sa
 
 - 2026-11-30 (mantenedor): C4 com C2; preservar a API existente; investigar sem implementar; melhor esforço não é o destino dos usos criptográficos do AROSTCP.
 
+- 2026-11-30 (mantenedor): estratégia e ordem A, B1, C aprovadas, incluindo recusar chaves sem entropia suficiente; API existente preservada; recursos proporcionais, sobretudo no m68k; incremental, com validação por etapa.
+
 # Log
 
 - 2026-11-30: criada, com a leitura do código, consumidores e 5 boots emulados.

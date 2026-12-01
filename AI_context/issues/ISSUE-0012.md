@@ -81,3 +81,4 @@ A reserva de `kern_random()` (256 bytes) pode guardar sobra de antes da semeadur
   salta para qualquer lado: metade das vezes "menor" que o anterior, caso em que nem a correção da
   0013 ajuda. Resolver a 0013 primeiro; e a troca de chave precisa de resposta própria para quádruplas em TIME_WAIT.
 - 2026-11-30: a [ISSUE-0013](ISSUE-0013.md) mostrou o que a troca precisa preservar: ordem do ISN e do timestamp da mesma quádrupla durante o TIME_WAIT do par (que quem troca não vê). Não trocar `tcp_secret_key` e `tcp_ts_key` ao mesmo tempo, nem sem conservar a antiga por 2 MSL.
+- 2026-11-30: o mantenedor concorda conceitualmente com uma troca única, depois da ISSUE-0011 e de avaliar benefícios, custos e conexões existentes.
