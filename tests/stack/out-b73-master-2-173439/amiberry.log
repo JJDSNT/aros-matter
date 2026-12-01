@@ -1,0 +1,344 @@
+IPC: Failed to bind socket: No such file or directory
+Using home directory from $HOME/Amiberry
+Using relocated data directory from /home/jaime/emu/amiberry-dl/squashfs-root/usr/share/amiberry
+WHDBooter - User database is current (2026-10-27T13:48:28Z >= 2026-10-27T13:48:28Z), keeping existing database
+CLOCKFREQ: MONOTONIC 1000.0000MHz
+MMAN: Total physical RAM 11879 MB, all RAM 11879 MB
+MMAN: Attempting to reserve: 4096 MB
+VM: reserved 0x7e081ea00000 (size 4294967296, flags 512)
+MMAN: Reserved 0x7e081ea00000-0x7e091ea00000 (0x100000000 4096M)
+MMAN: INFO: natmem at 0x7e081ea00000 exceeds 32-bit range - JIT direct mode allowed (64-bit clean)
+CLOCKFREQ: MONOTONIC 1000.0000MHz
+[W][23743.167907] pw.conf      | [          conf.c: 1031 try_load_conf()] can't load config client.conf: No such file or directory
+[E][23743.168008] pw.conf      | [          conf.c: 1060 pw_conf_load_conf_for_context()] can't load config client.conf: No such file or directory
+Enumerating display devices.. 
+Sorting devices and modes...
+screen 'screen' [screen]
+-: screen [screen]
+0: 1280x1024 ()
+1 display modes.
+Desktop: W=1280 H=1024 B=24 HZ=0. CXVS=1280 CYVS=1024
+Enumerating SDL3 playback devices...
+Detected 1 sound playback devices
+Sound playback device 0: RDP Sink
+Enumerating SDL3 recording devices...
+Detected 1 sound recording devices
+Sound recording device 0: RDP Source
+Enumeration end
+0:SDL: RDP Sink
+Enumerating recording devices:
+0:SDL: RDP Source
+Enumeration done
+clipboard_init
+Keyboard LEDs: no usable console TTY (errno=13), LED indicators disabled
+Found already existing serial port shared memory
+Serial port enumeration..
+Port enumeration end
+ALSA lib seq_hw.c:528:(snd_seq_hw_open) open /dev/snd/seq failed: No such file or directory
+MIDI: found devices: 0
+SDL_GetJoysticks: 0 device(s) found
+Mouse: single-device mode (SDL reports 3 mice, all routed to System mouse)
+DLOPEN: Trying to load plugin from: /home/jaime/Amiberry/plugins/libfloppybridge.so
+DLOPEN: /home/jaime/Amiberry/plugins/libfloppybridge.so: cannot open shared object file: No such file or directory
+DLOPEN: Failed to open /home/jaime/Amiberry/plugins/libfloppybridge.so
+DLOPEN: Trying to load plugin from: /home/jaime/emu/amiberry-dl/squashfs-root/usr/lib/amiberry/libfloppybridge.so
+DLOPEN: Loaded plugin /home/jaime/emu/amiberry-dl/squashfs-root/usr/lib/amiberry/libfloppybridge.so
+Stored port 0/0 d=0: added 200 0  
+Stored port 0/0 d=0: added 200 0 System mouse MOUSE0
+Port0: ID 'mouse' matched
+Port2: ID 'none' matched
+Port3: ID 'none' matched
+Port1: ID=100 getting previous: -1
+Command line parameters: /home/jaime/emu/amiberry-dl/squashfs-root/AppRun --log -G -r /tmp/claude-1000/-home-jaime-aros-matter/bd13ff57-1934-4d6e-8c71-b4ef3476a528/scratchpad/rom-master/aros-amiga-m68k-rom.bin -K /tmp/claude-1000/-home-jaime-aros-matter/bd13ff57-1934-4d6e-8c71-b4ef3476a528/scratchpad/rom-master/aros-amiga-m68k-ext.bin --model A3000 -s cpu_type=68030 -s cpu_model=68030 -s cpu_speed=max -s cpu_compatible=false -s chipmem_size=4 -s fastmem_size=8 -s a2065=aros0 -s sound_output=none -s filesystem2=rw,DH0:System:/home/jaime/aros-matter/tests/stack/out-b73-master-2-173439/AROS,10
+!: Name='/tmp/claude-1000/-home-jaime-aros-matter/bd13ff57-1934-4d6e-8c71-b4ef3476a528/scratchpad/rom-master/aros-amiga-m68k-rom.bin':524288
+CRC32=6702F512 SHA1=8DB23437F74B451245075F27B67B7F66FF259EC5
+Kickstart override could not be registered for RP9 validation: /tmp/claude-1000/-home-jaime-aros-matter/bd13ff57-1934-4d6e-8c71-b4ef3476a528/scratchpad/rom-master/aros-amiga-m68k-rom.bin
+!: Name='/tmp/claude-1000/-home-jaime-aros-matter/bd13ff57-1934-4d6e-8c71-b4ef3476a528/scratchpad/rom-master/aros-amiga-m68k-ext.bin':524288
+CRC32=1190EBCC SHA1=8953058411698C3D4ACF60959CADBDF400987409
+Extended Kickstart override could not be registered for RP9 validation: /tmp/claude-1000/-home-jaime-aros-matter/bd13ff57-1934-4d6e-8c71-b4ef3476a528/scratchpad/rom-master/aros-amiga-m68k-ext.bin
+Cycle-exact mode requires at least Disabled but emulated sound setting.
+KS ver = 46 (0x2e)
+Stored port 0/0 d=1: added 200 0 System mouse MOUSE0
+Port0: COMBO 'System mouse' + 'MOUSE0' matched
+Port1: NONE
+Port2: NONE
+Port3: NONE
+Mouse: single-device mode (SDL reports 3 mice, all routed to System mouse)
+Stored port 0/1 d=0: added 200 0 System mouse MOUSE0
+TEMPERATURE: Could not open /sys/class/thermal/thermal_zone0/temp for reading, disabling feature
+Autoconfig board list:
+Card 01: '<no name>' no autoconfig 00dd0000 - 00ddffff.
+Card 02: 'UAE Boot ROM' no autoconfig 00f00000 - 00f0ffff.
+Card 03: 'Z2 Fast RAM'
+  e0.51.00.00.07.db.00.00.00.01.00.00.00.00.00.00
+  MID 2011 (07db) PID 81 (51) SER 00000001
+  Z2 0x00200000 0x00200000 8192K RAM 0
+Card 04: 'A2065'
+  c1.70.00.00.02.02.10.98.97.bd.00.00.00.00.00.00
+  MID 514 (0202) PID 112 (70) SER 109897bd
+  Z2 0x00e90000 0x00e90000   64K IO  1
+Card 05: 'UAE FS ROM'
+  d1.52.40.00.07.db.00.00.00.03.20.00.00.00.00.00
+  MID 2011 (07db) PID 82 (52) SER 00000003
+  Z2 0x00ea0000 0x00ea0000   64K ROM 0
+END
+MMAN: Selected REAL Z3 mapping mode
+Total 256M Z3 Total 256M, HM 128M
+Autoconfig board list:
+Card 01: '<no name>' no autoconfig 00dd0000 - 00ddffff.
+Card 02: 'UAE Boot ROM' no autoconfig 00f00000 - 00f0ffff.
+Card 03: 'Z2 Fast RAM'
+  e0.51.00.00.07.db.00.00.00.01.00.00.00.00.00.00
+  MID 2011 (07db) PID 81 (51) SER 00000001
+  Z2 0x00200000 0x00200000 8192K RAM 0
+Card 04: 'A2065'
+  c1.70.00.00.02.02.10.98.97.bd.00.00.00.00.00.00
+  MID 514 (0202) PID 112 (70) SER 109897bd
+  Z2 0x00e90000 0x00e90000   64K IO  1
+Card 05: 'UAE FS ROM'
+  d1.52.40.00.07.db.00.00.00.03.20.00.00.00.00.00
+  MID 2011 (07db) PID 82 (52) SER 00000003
+  Z2 0x00ea0000 0x00ea0000   64K ROM 0
+END
+MMAN: Our special area: 0x7e081ea00000-0x7e082ea00000 (0x10000000 256M)
+KS ver = 46 (0x2e)
+Stored port 0/1 d=0: added 200 0 System mouse MOUSE0
+JIT: jit_n_addr_unsafe enabled for high x86-64 natmem at 0x7e081ea00000
+RTAREA located at 00EF0000
+shmget of size 65536 (64k) for rtarea (UAE Boot ROM)
+- VirtualAlloc addr=0x7e081f8f0000 size=65536 type=4096 prot=4
+  MEM_COMMIT
+  PAGE_READWRITE
+commit prot=3
+- VirtualAlloc addr=0x7e081f8f0000 size=65536 type=4096 prot=4
+  MEM_COMMIT
+  PAGE_READWRITE
+commit prot=3
+0x7e081f8f0000: VA 00EF0000 - 00F00000 10000 (64k) ok (0x7e081f8f0000)
+mapped_malloc direct UAE Boot ROM 0x7e081f8f0000
+TRAP_ENTRY = 00ef220a
+shmget of size 8388608 (8192k) for * (Fast memory)
+- VirtualAlloc addr=0x7e081ec00000 size=8388640 type=4096 prot=4
+  MEM_COMMIT
+  PAGE_READWRITE
+commit prot=3
+- VirtualAlloc addr=0x7e081ec00000 size=8388640 type=4096 prot=4
+  MEM_COMMIT
+  PAGE_READWRITE
+commit prot=3
+0x7e081ec00000: VA 00200000 - 00A00020 800020 (8192k) ok (0x7e081ec00000)
+mapped_malloc direct Fast memory 0x7e081ec00000
+shmget of size 524288 (512k) for kick (Kickstart ROM)
+- VirtualAlloc addr=0x7e081f980000 size=524320 type=4096 prot=4
+  MEM_COMMIT
+  PAGE_READWRITE
+commit prot=3
+- VirtualAlloc addr=0x7e081f980000 size=524320 type=4096 prot=4
+  MEM_COMMIT
+  PAGE_READWRITE
+commit prot=3
+0x7e081f980000: VA 00F80000 - 01000020 80020 (512k) ok (0x7e081f980000)
+mapped_malloc direct Kickstart ROM 0x7e081f980000
+shmget of size 2097152 (2048k) for chip (Chip memory)
+- VirtualAlloc addr=0x7e081ea00000 size=2097152 type=4096 prot=4
+  MEM_COMMIT
+  PAGE_READWRITE
+commit prot=3
+- VirtualAlloc addr=0x7e081ea00000 size=2097152 type=4096 prot=4
+  MEM_COMMIT
+  PAGE_READWRITE
+commit prot=3
+0x7e081ea00000: VA 00000000 - 00200000 200000 (2048k) ok (0x7e081ea00000)
+mapped_malloc direct Chip memory 0x7e081ea00000
+shmget of size 8388608 (8192k) for ramsey_low (RAMSEY memory (low))
+- VirtualAlloc addr=0x7e0826200000 size=8388640 type=4096 prot=4
+  MEM_COMMIT
+  PAGE_READWRITE
+commit prot=3
+- VirtualAlloc addr=0x7e0826200000 size=8388640 type=4096 prot=4
+  MEM_COMMIT
+  PAGE_READWRITE
+commit prot=3
+0x7e0826200000: VA 07800000 - 08000020 800020 (8192k) ok (0x7e0826200000)
+mapped_malloc direct RAMSEY memory (low) 0x7e0826200000
+- VirtualProtect addr=0x7e081f8f0000 size=16384 prot=4
+  PAGE_READWRITE
+ROM VP 0x7e081f8f0000 - 0x7e081f8f4000 4000 (16k) UNPROT
+- VirtualProtect addr=0x7e081f980000 size=524288 prot=4
+  PAGE_READWRITE
+ROM VP 0x7e081f980000 - 0x7e081fa00000 80000 (512k) UNPROT
+ROM loader.. (<none>)
+shmget of size 524288 (512k) for rom_e0 (Extended Kickstart ROM)
+- VirtualAlloc addr=0x7e081f800000 size=524288 type=4096 prot=4
+  MEM_COMMIT
+  PAGE_READWRITE
+commit prot=3
+- VirtualAlloc addr=0x7e081f800000 size=524288 type=4096 prot=4
+  MEM_COMMIT
+  PAGE_READWRITE
+commit prot=3
+0x7e081f800000: VA 00E00000 - 00E80000 80000 (512k) ok (0x7e081f800000)
+mapped_malloc direct Extended Kickstart ROM 0x7e081f800000
+Unknown ROM '/tmp/claude-1000/-home-jaime-aros-matter/bd13ff57-1934-4d6e-8c71-b4ef3476a528/scratchpad/rom-master/aros-amiga-m68k-rom.bin' loaded
+ROM loader end
+memory init end
+uae_start_thread "denise" function at 0x575a78de6e90 arg (nil)
+No disk in drive 0.
+Resetting frame rate hack
+JIT: cache=0. b=1 w=1 l=1 fpu=1 nf=1 inline=1 hard=0
+CPU cycleunit: 64 (0.125)
+1872 CPU functions
+SDL video driver: x11
+Requesting OpenGL 3.3 Core context (mode=0, minimal=0)...
+Getting Current Video Driver...
+x11 without window manager detected (driver=x11) — using shared-window mode for GUI (set AMIBERRY_NO_WM=0 to disable)
+SDL3: Set window not to minimize on focus loss
+DEBUG: Initializing OpenGL Context...
+Loading OpenGL extension functions...
+OpenGL extension functions loaded successfully
+OpenGL Renderer: llvmpipe (LLVM 20.1.2, 256 bits)
+OpenGL Version:  4.5 (Core Profile) Mesa 25.2.8-0ubuntu0.24.04.4
+GLSL Version:    4.50
+dmabuf surface: /dev/dma_heap/system unavailable (No such file or directory); frames use texture uploads
+GL capabilities: GL 4.5 (clamp_to_border=1 framebuffer_srgb=1 rgba16f_renderable=1)
+Tablet: SDL3 pen support available
+Stored port 0/1 d=0: added 200 0 System mouse MOUSE0
+Resetting frame rate hack
+CPU cycleunit: 64 (0.125)
+Building CPU, 45926 opcodes (3 -2 0)
+JIT: &countdown =  0x575a7e0988a8
+JIT: &build_comp = 0x575a79b8d160
+JIT: <JIT compiler> : Max CPUID level=22 Processor is GenuineIntel [PentiumPro]
+JIT: Installing segfault handler
+JIT: <JIT compiler> : building compiler function tables
+JIT: <JIT compiler> : supposedly 42053 compileable opcodes!
+CPU=68030, FPU=0, MMU=68030, JIT=0. ~cycle-exact fast
+clipboard: reset (00000000)
+JIT: jit_n_addr_unsafe enabled for high x86-64 natmem at 0x7e081ea00000
+memory init end
+uae_start_thread "filesys" function at 0x575a78e1c780 arg 0x575a7ac2d760
+initparallel
+Reset at 00000000. Chipset mask = 00000003
+00000000    2048K/4 =     512K ID* F32 Extended Kickstart ROM (F73C10B3)
+00200000   10176K/0 =   10176K --  F32 <none>
+00BF0000      64K/0 =      64K --  CIA CIA
+00C00000    1024K/0 =    1024K --  F32 Custom chipset
+00D00000     768K/0 =     768K --  C16 <none>
+00DC0000      64K/0 =      64K --  C16 Battery backed up clock (none)
+00DD0000      64K/0 =      64K --  C16 <none>
+00DE0000      32K/0 =      32K --  C16 Motherboard Resources
+00DE8000      32K/0 =      32K --  C16 <none>
+00DF0000      64K/0 =      64K --  C16 Custom chipset
+00E00000     512K/1 =     512K ID* F32 Extended Kickstart ROM (F73C10B3)
+00E80000      64K/0 =      64K --  F32 Autoconfig Z2
+00E90000     384K/0 =     384K --  F32 <none>
+00EF0000      64K/1 =      64K --* F32 UAE Boot ROM
+00F00000     512K/0 =     512K --  F32 <none>
+00F80000     512K/1 =     512K ID* F32 Kickstart ROM (7DB008C9)
+01000000     104M/0 =     104M --  F32 <none>
+07800000       8M/1 =       8M ID* F32 RAMSEY memory (low)
+08000000    3968M/0 =    3968M --  F32 <none>
+RTGFREQ: 312*50.0804 = 15625.0879 / 50.1 = 312
+Buffer 0 size (756*574) Native
+PAL mode V=50.0804Hz H=15625.0879Hz (227x312+0) IDX=10 (PAL) D=0 RTG=0/0
+OpenGL VSync: Failed to set interval 0: That operation is not supported (will not retry)
+Autoconfig board list:
+Card 01: '<no name>' no autoconfig 00dd0000 - 00ddffff.
+Card 02: 'UAE Boot ROM' no autoconfig 00ef0000 - 00efffff.
+Card 03: 'Z2 Fast RAM'
+  e0.51.00.00.07.db.00.00.00.01.00.00.00.00.00.00
+  MID 2011 (07db) PID 81 (51) SER 00000001
+  Z2 0x00200000 0x00200000 8192K RAM 0
+Card 04: 'A2065'
+  c1.70.00.00.02.02.10.98.97.bd.00.00.00.00.00.00
+  MID 514 (0202) PID 112 (70) SER 109897bd
+  Z2 0x00e90000 0x00e90000   64K IO  1
+Card 05: 'UAE FS ROM'
+  d1.52.40.00.07.db.00.00.00.03.20.00.00.00.00.00
+  MID 2011 (07db) PID 82 (52) SER 00000003
+  Z2 0x00ea0000 0x00ea0000   64K ROM 0
+END
+uae_start_thread "scsi" function at 0x575a787afb70 arg 0x575a8863e0b0
+Card 0: skipping autoconfig (not autoconfig)
+Card 1: skipping autoconfig (not autoconfig)
+CPU cycleunit: 64 (0.125)
+hardreset, memory cleared
+rndseed = 6afb3eb3 (1794850483)
+Window resized to: 720x568
+Stored port 0/1 d=0: added 200 0 System mouse MOUSE0
+1969-12-31 21:00:00
+00-484 [3 001=004/000]: RTGFREQ: 312*50.0804 = 15625.0879 / 50.1 = 312
+00-484 [3 001=004/000]: PAL mode V=50.0804Hz H=15625.0879Hz (227x312+0) IDX=10 (PAL) D=0 RTG=0/0
+00-525 [5 146=023/019]: SERIAL: period=372/3357, baud=9600, hsyncs=14, bits=8, PC=f8014c
+00-525 [5 027=024/020]: B-Trap F280 at 00F80294 -> 00F802A6
+00-525 [5 113=028/024]: SERIAL: period=30/279, baud=115200, hsyncs=1, bits=8, PC=f81220
+00-683 [13 001=004/000]: RTGFREQ: 312*50.0804 = 15625.0879 / 50.1 = 312
+00-684 [13 001=004/000]: PAL mode V=50.0804Hz H=15625.0879Hz (227x312+0) IDX=10 (PAL) D=0 RTG=0/0
+00-745 [16 060=034/030]: Fatal error: Root pointer is invalid descriptor!
+00-745 [16 167=034/030]: Fatal error: Root pointer is invalid descriptor!
+00-748 [16 198=101/097]: Card 3: Z2 0x00200000 8192K RAM Fast memory
+00-748 [16 198=101/097]: 7990: 'aros0' 00:80:10:98:97:BD
+00-748 [16 198=101/097]: shmget of size 65536 (64k) for * (7990 Ethernet)
+00-748 [16 198=101/097]: - VirtualAlloc addr=0x7e081f890000 size=65536 type=4096 prot=4
+00-748 [16 198=101/097]:   MEM_COMMIT
+00-748 [16 198=101/097]:   PAGE_READWRITE
+00-748 [16 198=101/097]: commit prot=3
+00-748 [16 198=101/097]: - VirtualAlloc addr=0x7e081f890000 size=65536 type=4096 prot=4
+00-748 [16 198=101/097]:   MEM_COMMIT
+00-748 [16 198=101/097]:   PAGE_READWRITE
+00-748 [16 198=101/097]: commit prot=3
+00-748 [16 198=101/097]: 0x7e081f890000: VA 00E90000 - 00EA0000 10000 (64k) ok (0x7e081f890000)
+00-748 [16 198=101/097]: mapped_malloc direct 7990 Ethernet 0x7e081f890000
+00-749 [16 084=142/138]: Card 4: Z2 0x00e90000   64K IO  7990 Ethernet
+00-751 [16 139=180/176]: shmget of size 65536 (64k) for * (Filesystem autoconfig)
+00-751 [16 139=180/176]: - VirtualAlloc addr=0x7e081f8a0000 size=65568 type=4096 prot=4
+00-751 [16 139=180/176]:   MEM_COMMIT
+00-751 [16 139=180/176]:   PAGE_READWRITE
+00-751 [16 139=180/176]: commit prot=3
+00-751 [16 139=180/176]: - VirtualAlloc addr=0x7e081f8a0000 size=65568 type=4096 prot=4
+00-751 [16 139=180/176]:   MEM_COMMIT
+00-751 [16 139=180/176]:   PAGE_READWRITE
+00-751 [16 139=180/176]: commit prot=3
+00-751 [16 139=180/176]: 0x7e081f8a0000: VA 00EA0000 - 00EB0020 10020 (64k) ok (0x7e081f8a0000)
+00-751 [16 139=180/176]: mapped_malloc direct Filesystem autoconfig 0x7e081f8a0000
+00-751 [16 139=180/176]: Card 5: Z2 0x00ea0000   64K ROM Filesystem autoconfig
+00-751 [16 139=180/176]: Memory map after autoconfig:
+00-751 [16 139=180/176]: 00000000    2048K/1 =    2048K ID* C32 Chip memory
+00-751 [16 139=180/176]: 00200000    8192K/1 =    8192K ID* F32 Fast memory
+00-751 [16 139=180/176]: 00A00000    1984K/0 =    1984K --  F32 <none>
+00-751 [16 139=180/176]: 00BF0000      64K/0 =      64K --  CIA CIA
+00-751 [16 139=180/176]: 00C00000    1024K/0 =    1024K --  F32 Custom chipset
+00-751 [16 139=180/176]: 00D00000     768K/0 =     768K --  C16 <none>
+00-751 [16 139=180/176]: 00DC0000      64K/0 =      64K --  C16 Battery backed up clock (RF5C01A)
+00-751 [16 139=180/176]: 00DD0000      64K/0 =      64K --  C16 A3000 DMAC
+00-751 [16 139=180/176]: 00DE0000      32K/0 =      32K --  C16 Motherboard Resources
+00-751 [16 139=180/176]: 00DE8000      32K/0 =      32K --  C16 <none>
+00-751 [16 139=180/176]: 00DF0000      64K/0 =      64K --  C16 Custom chipset
+00-752 [16 139=180/176]: 00E00000     512K/1 =     512K ID* F32 Extended Kickstart ROM (F73C10B3)
+00-752 [16 139=180/176]: 00E80000      64K/0 =      64K --  F32 Autoconfig Z2
+00-752 [16 139=180/176]: 00E90000      64K/0 =      64K --* F32 7990 Ethernet
+00-752 [16 139=180/176]: 00EA0000      64K/1 =      64K --* F32 Filesystem autoconfig
+00-752 [16 139=180/176]: 00EB0000     256K/0 =     256K --  F32 <none>
+00-752 [16 139=180/176]: 00EF0000      64K/1 =      64K --* F32 UAE Boot ROM
+00-752 [16 139=180/176]: 00F00000     512K/0 =     512K --  F32 <none>
+00-753 [16 139=180/176]: 00F80000     512K/1 =     512K ID* F32 Kickstart ROM (7DB008C9)
+00-754 [16 139=180/176]: 01000000     104M/0 =     104M --  F32 <none>
+00-754 [16 139=180/176]: 07800000       8M/1 =       8M ID* F32 RAMSEY memory (low)
+00-754 [16 139=180/176]: 08000000    3952M/0 =    3952M --  F32 <none>
+00-754 [16 139=180/176]: FF000000      64K/0 =      64K --  F32 Autoconfig Z3
+00-754 [16 139=180/176]: FF010000   16320K/0 =   16320K --  F32 <none>
+00-767 [17 116=050/046]: filesystem: diagentry 078074e0 configdev 00002728
+00-820 [19 223=047/043]: 68030 MMU enabled. Page size = 4096 PC=00fe522c
+00-949 [24 001-004/000]: RTGFREQ: 312*49.9204 = 15575.1680 / 49.9 = 312
+00-949 [24 001-004/000]: PAL mode V=49.9204Hz H=15625.0879Hz (227x312+1) IDX=10 (PAL) D=0 RTG=0/0
+01-017 [27 001-004/000]: RTGFREQ: 312*49.9204 = 15575.1680 / 49.9 = 312
+01-018 [27 001-004/000]: Buffer 0 size (756*576) Native
+01-018 [27 001-004/000]: PAL mode V=49.9204Hz H=15625.0879Hz (227x312+1) IDX=10 (PAL) D=0 RTG=0/0
+01-310 [39 207-249/245]: uaelib: uaelib hook in use
+01-310 [39 039-256/252]: Mounting uaehf.device:0 0 (0):
+01-310 [39 039-256/252]: FS: mounted virtual unit DH0 (/home/jaime/aros-matter/tests/stack/out-b73-master-2-173439/AROS)
+01-312 [39 170-274/270]: uae_start_thread "extended-trap" function at 0x575a78f9d010 arg (nil)
+01-350 [41 040-061/057]: FS: System (flags=00000002,E=0,ED=1,EF=0,native='/home/jaime/aros-matter/tests/stack/out-b73-master-2-173439/AROS') starting..
+01-487 [46 080-001/310]: Updater: current 8.5.0 is up to date with 8.5.0
+08-174 [256 001-004/000]: PERF: sustained frame overruns detected (227 of last 256 frames >10% over budget). This host cannot maintain full emulation speed with the current settings.
+X connection to :99 broken (explicit kill or server shutdown).
