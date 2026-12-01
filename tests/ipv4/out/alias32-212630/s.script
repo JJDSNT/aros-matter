@@ -1,0 +1,6 @@
+Execute SYS:System/Network/AROSTCP/S/startnet
+Wait 8
+C:ifconfig eth0 alias 192.168.166.1 netmask 255.255.255.255 >SYS:out/if.log
+Wait 6
+C:ifconfig eth0 >>SYS:out/if.log
+C:netstat -rn >SYS:out/route.log

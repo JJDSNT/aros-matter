@@ -1,0 +1,22 @@
+Delete >NIL: SYS:System/Network/AROSTCP/db/services.d/timesync QUIET
+Execute SYS:System/Network/AROSTCP/S/startnet
+Wait 12
+Run >NIL: C:dnssd -R ToolReg _arostest._tcp . 8080 -t 45 path=/ >SYS:out/register.log
+Run >NIL: C:dnssd -R BinReg _arostest._tcp . 8083 bin=\x00\xffz >SYS:out/binary.log
+Run >NIL: C:dnssd -P ProxyReg _arostest._tcp . 8081 proxyhost 192.168.166.77 >SYS:out/proxy.log
+Run >NIL: C:dnssd -P Proxy6 _arostest._tcp . 8084 proxysix 2001:db8::77 >SYS:out/proxy6.log
+Run >NIL: C:Share "AROS Share" web 8082 TEXT "path=/share" >SYS:out/share.log
+Run >NIL: C:dnssd -B _services._dns-sd._udp >SYS:out/types.log
+Run >NIL: C:dnssd -Z _hosttest._tcp >SYS:out/zone.log
+Run >NIL: C:dnssd -q palerma-2.local A >SYS:out/query.log
+Run >NIL: C:dnssd -B _changetest._tcp >SYS:out/change.log
+Wait 6
+C:dnssd -L HostTest _hosttest._tcp >SYS:out/resolve.log
+C:dnssd -L BinReg _arostest._tcp >SYS:out/resolve-binary.log
+C:dnssd -G v4v6 palerma-2.local >SYS:out/lookup.log
+C:dnssd -G v4 arosbox.local >SYS:out/lookup-self.log
+C:Nearby TIME 6 >SYS:out/nearby-kinds.log
+C:Nearby web PORTS RAW TIME 6 >SYS:out/nearby-web.log
+C:Handshake HostTest _hosttest._tcp TIME 8 >SYS:out/handshake.log
+C:Handshake Nobody web TIME 3 >SYS:out/handshake-none.log
+Wait 45

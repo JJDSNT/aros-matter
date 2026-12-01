@@ -1,0 +1,8 @@
+Looking for Web server (HTTP) (6 seconds)...
+
+  AROS Share                 port 8082  (192.168.166.2, fe80::98b7:1ff:fe9e:e538%2)
+      info: path=/share
+  HostWeb                    port 8000  (192.168.166.1, fe80::1%2, fe80::e090:2aff:fe98:97bd%2)
+      info: path=/w
+
+Done.

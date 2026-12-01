@@ -1,0 +1,79 @@
+CONFIG: inet=0 inet6=1 transport=1
+SKIP a TCP connection over the IPv4 loopback: no IPv4 in the running stack
+SKIP a UDP datagram over the IPv4 loopback: no IPv4 in the running stack
+
+
+     CUnit - A unit testing framework for C - Version 3.5.5-cunity
+     http://cunit.sourceforge.net/
+
+
+Suite: PROTOCOLS_Suite
+  Test: one family runs at least, and the transports with it ...passed
+  Test: IPv4 sockets: every type made, or every one refused alike ...
+    socket(AF_INET, stream): error 43
+    socket(AF_INET, datagram): error 43
+    socket(AF_INET, raw, the family's ICMP): error 43
+    socket(AF_INET, stream, TCP by number): error 43
+    socket(AF_INET, datagram, UDP by number): error 43
+    a datagram to 127.0.0.1 from a socket of the other family: result -1, error 22
+passed
+  Test: IPv6 sockets: every type made, or every one refused alike ...
+    socket(AF_INET6, stream): descriptor 4
+    socket(AF_INET6, datagram): descriptor 4
+    socket(AF_INET6, raw, the family's ICMP): descriptor 4
+    socket(AF_INET6, stream, TCP by number): descriptor 4
+    socket(AF_INET6, datagram, UDP by number): descriptor 4
+passed
+  Test: a TCP connection over the IPv6 loopback ...passed
+  Test: a UDP datagram over the IPv6 loopback ...passed
+  Test: getaddrinfo() for IPv4: its address, or none without the family ...
+    getaddrinfo("127.0.0.1", AF_INET): 5
+    getaddrinfo("127.0.0.1", AF_INET, AI_NUMERICHOST): 5
+passed
+  Test: getaddrinfo() for IPv6: its address, or none without the family ...
+    getaddrinfo("::1", AF_INET6): 0
+    getaddrinfo("::1", AF_INET6, AI_NUMERICHOST): 0
+passed
+  Test: an AF_INET6 listener takes IPv4 connections only when IPv4 runs ...
+    IPV6_V6ONLY cleared on the listener: yes
+    connect() to ::ffff:127.0.0.1 without IPv4: result -1, error 49
+passed
+
+Run Summary       -      Run    Failed  Inactive   Skipped
+     Suites       :        1         0         0         0
+     Asserts      :       92         0       n/a       n/a
+     Tests        :        8         0         0         0
+
+Elapsed Time: 2.060(s)
+
+
+    socket(AF_INET, stream): error 43
+    socket(AF_INET, datagram): error 43
+    socket(AF_INET, raw, the family's ICMP): error 43
+    socket(AF_INET, stream, TCP by number): error 43
+    socket(AF_INET, datagram, UDP by number): error 43
+    a datagram to 127.0.0.1 from a socket of the other family: result -1, error 22
+
+    socket(AF_INET6, stream): descriptor 4
+    socket(AF_INET6, datagram): descriptor 4
+    socket(AF_INET6, raw, the family's ICMP): descriptor 4
+    socket(AF_INET6, stream, TCP by number): descriptor 4
+    socket(AF_INET6, datagram, UDP by number): descriptor 4
+
+    getaddrinfo("127.0.0.1", AF_INET): 5
+    getaddrinfo("127.0.0.1", AF_INET, AI_NUMERICHOST): 5
+
+    getaddrinfo("::1", AF_INET6): 0
+    getaddrinfo("::1", AF_INET6, AI_NUMERICHOST): 0
+
+    IPV6_V6ONLY cleared on the listener: yes
+    connect() to ::ffff:127.0.0.1 without IPv4: result -1, error 49
+
+
+Run Summary       -      Run    Failed  Inactive   Skipped
+     Suites       :        1         0         0         0
+     Asserts      :       92         0       n/a       n/a
+     Tests        :        8         0         0         0
+
+Elapsed Time: 2.020(s)
+

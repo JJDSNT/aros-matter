@@ -1,0 +1,40 @@
+
+
+     CUnit - A unit testing framework for C - Version 3.5.5-cunity
+     http://cunit.sourceforge.net/
+
+
+Suite: ND6CACHE_Suite
+  Test: one address on two links is two neighbours ...passed
+  Test: sending to them by turns resolves neither again ...FAILED
+    1. testND6CACHE_ALTERNATE:/home/jaime/AROS-pr2218/developer/debug/test/net/socket/./cunit-net-nd6cache.c:331  - CU_ASSERT_EQUAL(to,4)
+  Test: a message without RTF_LLINFO is about routes ...passed
+  Test: deleting one leaves the other ...passed
+  Test: a full cache keeps the entries waiting ...cache full: 0 entries before, 0 sent, 0 ENOBUFS, 300 other errors, 0 rows (0 ours, 0 waiting)
+FAILED
+    1. testND6CACHE_FULL:/home/jaime/AROS-pr2218/developer/debug/test/net/socket/./cunit-net-nd6cache.c:416  - CU_ASSERT_EQUAL(sendto(s, "full", 4, 0, (struct sockaddr *)&d, sizeof(d)),4)
+
+Run Summary       -      Run    Failed  Inactive   Skipped
+     Suites       :        1         0         0         0
+     Asserts      :       49        16       n/a       n/a
+     Tests        :        5         2         0         0
+
+Elapsed Time: 1.040(s)
+
+
+  Test: one address on two links is two neighbours ...passed
+  Test: sending to them by turns resolves neither again ...FAILED
+    1. testND6CACHE_ALTERNATE:/home/jaime/AROS-pr2218/developer/debug/test/net/socket/./cunit-net-nd6cache.c:331  - CU_ASSERT_EQUAL(to,4)
+  Test: a message without RTF_LLINFO is about routes ...passed
+  Test: deleting one leaves the other ...passed
+  Test: a full cache keeps the entries waiting ...cache full: 0 entries before, 0 sent, 0 ENOBUFS, 300 other errors, 0 rows (0 ours, 0 waiting)
+FAILED
+    1. testND6CACHE_FULL:/home/jaime/AROS-pr2218/developer/debug/test/net/socket/./cunit-net-nd6cache.c:402  - CU_ASSERT_EQUAL(ok + nobufs,FLOOD)
+
+Run Summary       -      Run    Failed  Inactive   Skipped
+     Suites       :        1         0         0         0
+     Asserts      :       49        15       n/a       n/a
+     Tests        :        5         2         0         0
+
+Elapsed Time: 1.400(s)
+

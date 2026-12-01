@@ -1,0 +1,12 @@
+-rwxr--r-- 1 jaime jaime 248420 04:08 /home/jaime/aros-build-hist-m68k/bin/amiga-m68k/AROS/System/Network/AROSTCP/C/AROSTCP
+
+/home/jaime/aros-build-hist-m68k/bin/amiga-m68k/AROS/System/Network/AROSTCP/Libs/:
+total 332
+-rwxrw-rw- 1 jaime jaime 23788 04:07 admin.atcp
+-rwxrw-rw- 1 jaime jaime  7128 04:07 demo.atcp
+-rwxrw-rw- 1 jaime jaime 59192 04:07 inet.prot
+-rwxrw-rw- 1 jaime jaime 83396 04:07 inet6.prot
+-rwxrw-rw- 1 jaime jaime 27748 04:07 netconfig.atcp
+-rwxrw-rw- 1 jaime jaime 23712 04:07 packet.atcp
+-rwxrw-rw- 1 jaime jaime 25304 04:07 resolver.atcp
+-rwxrw-rw- 1 jaime jaime 77492 04:07 transport.prot

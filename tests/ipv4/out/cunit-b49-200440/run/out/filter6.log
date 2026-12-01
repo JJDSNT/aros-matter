@@ -1,0 +1,38 @@
+
+
+     CUnit - A unit testing framework for C - Version 3.5.5-cunity
+     http://cunit.sourceforge.net/
+
+
+Suite: FILTER6_Suite
+  Test: a blocked TCP port refuses over IPv4 ...
+    port 53270 blocked: 2 packets blockedpassed
+  Test: a blocked TCP port refuses over IPv6 ...
+    port 51030 blocked: 2 packets blockedpassed
+  Test: IPv6 rules by prefix ...passed
+  Test: an IPv6 port rule behind a destination-options header ...passed
+  Test: an ICMPv6 type rule ...passed
+  Test: a later fragment has no port ...passed
+  Test: rules of the IPv4 structure as before ...passed
+  Test: count, counters and flush cover both families ...
+    3 rules: 2 passedpassed
+
+Run Summary       -      Run    Failed  Inactive   Skipped
+     Suites       :        1         0         0         0
+     Asserts      :       73         0       n/a       n/a
+     Tests        :        8         0         0         0
+
+Elapsed Time: 4.040(s)
+
+
+    port 54957 blocked: 2 packets blocked
+    port 55670 blocked: 2 packets blocked
+    3 rules: 6 passed
+
+Run Summary       -      Run    Failed  Inactive   Skipped
+     Suites       :        1         0         0         0
+     Asserts      :       73         0       n/a       n/a
+     Tests        :        8         0         0         0
+
+Elapsed Time: 4.000(s)
+

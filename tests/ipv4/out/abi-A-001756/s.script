@@ -1,0 +1,13 @@
+Execute SYS:System/Network/AROSTCP/S/startnet
+Wait 8
+C:modquery inet inet6 transport admin >SYS:out/mods.log
+SYS:Developer/Debug/Tests/cunit/net/socket/cunit-net-udp >SYS:out/udp.log
+SYS:Developer/Debug/Tests/cunit/net/socket/cunit-net-inet6 >SYS:out/inet6.log
+SYS:Developer/Debug/Tests/cunit/net/socket/cunit-net-addr6 >SYS:out/addr6.log
+SYS:Developer/Debug/Tests/cunit/net/socket/cunit-net-adminmod >SYS:out/adminmod.log
+SYS:Developer/Debug/Tests/cunit/net/socket/cunit-net-module >SYS:out/module.log
+SYS:Developer/Debug/Tests/cunit/net/socket/cunit-net-cmsg >SYS:out/cmsg.log
+SYS:Developer/Debug/Tests/cunit/net/socket/cunit-net-pmtu6 >SYS:out/pmtu6.log
+SYS:Developer/Debug/Tests/cunit/net/socket/cunit-net-mcast6 >SYS:out/mcast6.log
+SYS:Developer/Debug/Tests/cunit/net/socket/cunit-net-scope6 >SYS:out/scope6.log
+SYS:Developer/Debug/Tests/cunit/net/socket/cunit-net-localhost >SYS:out/localhost.log

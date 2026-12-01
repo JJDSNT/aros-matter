@@ -1,0 +1,31 @@
+
+
+     CUnit - A unit testing framework for C - Version 3.5.5-cunity
+     http://cunit.sourceforge.net/
+
+
+Suite: PMTU6_Suite
+  Test: the path MTU goes on a route of the destination's own ...passed
+  Test: the path MTU is kept for a while, then given back ...passed
+  Test: a larger MTU does not raise the path MTU ...passed
+  Test: the path MTU is never below 1280 ...passed
+  Test: on the link, a route of the destination's own ...passed
+  Test: a link-local destination's, in its zone only ...FAILED
+    1. testPMTU6_LINK_LOCAL:/home/jaime/AROS-pr2218/developer/debug/test/net/socket/./cunit-net-pmtu6.c:337  - CU_ASSERT_EQUAL(pathmtu(LL_A, ifindex),1400)
+
+Run Summary       -      Run    Failed  Inactive   Skipped
+     Suites       :        1         0         0         0
+     Asserts      :       28         1       n/a       n/a
+     Tests        :        6         1         0         0
+
+Elapsed Time: 1.460(s)
+
+
+
+Run Summary       -      Run    Failed  Inactive   Skipped
+     Suites       :        1         0         0         0
+     Asserts      :       28         1       n/a       n/a
+     Tests        :        6         1         0         0
+
+Elapsed Time: 1.500(s)
+

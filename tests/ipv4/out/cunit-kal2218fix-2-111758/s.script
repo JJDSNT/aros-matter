@@ -1,0 +1,11 @@
+Execute SYS:System/Network/AROSTCP/S/startnet
+SYS:Developer/Debug/Tests/cunit/net/socket/cunit-net-pktinfo >SYS:out/1-pktinfo.log
+SYS:Developer/Debug/Tests/cunit/net/socket/cunit-net-naflags6 >SYS:out/2-naflags6.log
+SYS:Developer/Debug/Tests/cunit/net/socket/cunit-net-narouter6 >SYS:out/3-narouter6.log
+SYS:Developer/Debug/Tests/cunit/net/socket/cunit-net-nd6cache >SYS:out/4-nd6cache.log
+SYS:Developer/Debug/Tests/cunit/net/socket/cunit-net-nd6cache >SYS:out/5-nd6cache.log
+SYS:Developer/Debug/Tests/cunit/net/socket/cunit-net-pmtu6 >SYS:out/6-pmtu6.log
+SYS:Developer/Debug/Tests/cunit/net/socket/cunit-net-pmtu6 >SYS:out/7-pmtu6.log
+SYS:Developer/Debug/Tests/cunit/net/socket/cunit-net-udppmtu >SYS:out/8-udppmtu.log
+SYS:Developer/Debug/Tests/cunit/net/socket/cunit-net-icmp6err >SYS:out/9-icmp6err.log
+SYS:Developer/Debug/Tests/cunit/net/socket/cunit-net-pmtu6 >SYS:out/10-pmtu6.log

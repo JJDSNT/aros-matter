@@ -1,0 +1,16 @@
++;aros0;IPv6;Proxy6;_arostest._tcp;local
++;aros0;IPv6;ProxyReg;_arostest._tcp;local
++;aros0;IPv6;BinReg;_arostest._tcp;local
++;aros0;IPv6;ToolReg;_arostest._tcp;local
++;aros0;IPv4;Proxy6;_arostest._tcp;local
++;aros0;IPv4;ProxyReg;_arostest._tcp;local
++;aros0;IPv4;BinReg;_arostest._tcp;local
++;aros0;IPv4;ToolReg;_arostest._tcp;local
+=;aros0;IPv6;Proxy6;_arostest._tcp;local;proxysix.local;2001:db8::77;8084;
+=;aros0;IPv6;ProxyReg;_arostest._tcp;local;proxyhost.local;192.168.166.77;8081;
+=;aros0;IPv6;BinReg;_arostest._tcp;local;arosbox.local;192.168.166.2;8083;"bin=\000\255z"
+=;aros0;IPv6;ToolReg;_arostest._tcp;local;arosbox.local;192.168.166.2;8080;"path=/"
+=;aros0;IPv4;Proxy6;_arostest._tcp;local;proxysix.local;2001:db8::77;8084;
+=;aros0;IPv4;ProxyReg;_arostest._tcp;local;proxyhost.local;192.168.166.77;8081;
+=;aros0;IPv4;BinReg;_arostest._tcp;local;arosbox.local;192.168.166.2;8083;"bin=\000\255z"
+=;aros0;IPv4;ToolReg;_arostest._tcp;local;arosbox.local;192.168.166.2;8080;"path=/"

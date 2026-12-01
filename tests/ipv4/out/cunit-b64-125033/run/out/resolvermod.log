@@ -1,0 +1,34 @@
+cunit-net-resolvermod: the resolver is a library; its library was in memory when this program started
+
+
+     CUnit - A unit testing framework for C - Version 3.5.5-cunity
+     http://cunit.sourceforge.net/
+
+
+Suite: RESMOD_Suite
+  Test: numbers and localhost are answered without the resolver ...passed
+  Test: without the resolver every call answers as designed ...passed
+  Test: the first call that needs it loads it, once ...passed
+  Test: a name loads it and is resolved ...passed
+  Test: both libraries' getaddrinfo() and getnameinfo() agree ...passed
+  Test: a list from getaddrinfo() outlives an unload ...
+    free memory after 10 load/unload cycles: 0 bytes less (limit 4096)passed
+  Test: it is not unloaded while a look-up waits ...passed
+
+Run Summary       -      Run    Failed  Inactive   Skipped
+     Suites       :        1         0         0         0
+     Asserts      :      142         0       n/a       n/a
+     Tests        :        7         0         0         0
+
+Elapsed Time: 2.440(s)
+
+
+    free memory after 10 load/unload cycles: 0 bytes less (limit 4096)
+
+Run Summary       -      Run    Failed  Inactive   Skipped
+     Suites       :        1         0         0         0
+     Asserts      :      142         0       n/a       n/a
+     Tests        :        7         0         0         0
+
+Elapsed Time: 3.420(s)
+

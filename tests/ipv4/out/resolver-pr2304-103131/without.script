@@ -1,0 +1,19 @@
+Echo "NAMESERVER 192.168.166.1" >>SYS:System/Network/AROSTCP/db/netdb-myhost
+Echo "HOST 192.168.166.77 hostsonly.local" >>SYS:System/Network/AROSTCP/db/netdb-myhost
+Echo "HOST 192.168.166.77 both.local" >>SYS:System/Network/AROSTCP/db/netdb-myhost
+Delete >NIL: SYS:System/Network/AROSTCP/db/services.d/mdns QUIET
+
+Execute SYS:System/Network/AROSTCP/S/startnet
+Wait 15
+C:resolvtest palerma-2.local arosbox.local nobody-here.local hostsonly.local both.local control.example >SYS:out/names.log
+C:resolvtest -c palerma-2.local 18080 >SYS:out/connect.log
+C:resolvtest -b nobody-here.local >SYS:out/break.log
+C:resolvtest -i eth0 eth1 >SYS:out/ifs.log
+C:resolvtest -r palerma-2.local 50 >SYS:out/repeat.log
+C:resolvtest -k mdns >SYS:out/kill.log
+Wait 3
+C:resolvtest palerma-2.local >SYS:out/stopped.log
+Run >NIL: SYS:System/Network/Services/mdnsd
+Wait 10
+C:resolvtest palerma-2.local >SYS:out/restarted.log
+C:resolvtest -r palerma-2.local 20 >SYS:out/repeat2.log

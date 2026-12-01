@@ -1,0 +1,36 @@
+
+
+     CUnit - A unit testing framework for C - Version 3.5.5-cunity
+     http://cunit.sourceforge.net/
+
+
+Suite: PFIL_Suite
+  Test: a Miami hook sees IPv4 in and out as before ...
+    lo0, 4 datagrams: 8 IP, 0 IPv6, 0 otherpassed
+  Test: a Miami hook sees IPv6 only when it asks ...
+    without the tag: 0 IPv6, with it: 8 IPv6, 0 otherpassed
+  Test: a Miami hook on a SANA-II interface sees ARP ...
+    eth0, neighbour 192.168.166.1: 1 ARP, 2 IP, 0 IPv6passed
+  Test: hooks added and removed under traffic lose nothing ...
+    65536 of 65536 bytes arrived, 0 out of orderpassed
+
+Run Summary       -      Run    Failed  Inactive   Skipped
+     Suites       :        1         0         0         0
+     Asserts      :      216         0       n/a       n/a
+     Tests        :        4         0         0         0
+
+Elapsed Time: 7.220(s)
+
+
+    lo0, 4 datagrams: 8 IP, 0 IPv6, 0 other
+    without the tag: 0 IPv6, with it: 8 IPv6, 0 other
+    eth0, neighbour 192.168.166.1: 1 ARP, 2 IP, 0 IPv6
+    65536 of 65536 bytes arrived, 0 out of order
+
+Run Summary       -      Run    Failed  Inactive   Skipped
+     Suites       :        1         0         0         0
+     Asserts      :      216         0       n/a       n/a
+     Tests        :        4         0         0         0
+
+Elapsed Time: 7.140(s)
+

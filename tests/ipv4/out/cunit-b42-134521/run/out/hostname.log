@@ -1,0 +1,29 @@
+
+
+     CUnit - A unit testing framework for C - Version 3.5.5-cunity
+     http://cunit.sourceforge.net/
+
+
+Suite: HOSTNAME_Suite
+  Test: the mask set is the mask read ...passed
+  Test: a new name: the signal, gethostname(), HOSTNAME ...passed
+  Test: the same name: no signal ...passed
+  Test: two changes: one signal, the last name ...passed
+  Test: a name change is not an address change ...passed
+
+Run Summary       -      Run    Failed  Inactive   Skipped
+     Suites       :        1         0         0         0
+     Asserts      :       32         0       n/a       n/a
+     Tests        :        5         0         0         0
+
+Elapsed Time: 0.000(s)
+
+
+
+Run Summary       -      Run    Failed  Inactive   Skipped
+     Suites       :        1         0         0         0
+     Asserts      :       32         0       n/a       n/a
+     Tests        :        5         0         0         0
+
+Elapsed Time: 0.000(s)
+

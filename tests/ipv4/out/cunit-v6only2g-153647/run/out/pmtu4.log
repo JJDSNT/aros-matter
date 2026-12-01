@@ -1,0 +1,1 @@
+SKIP cunit-net-pmtu4: no IPv4 in the running stack

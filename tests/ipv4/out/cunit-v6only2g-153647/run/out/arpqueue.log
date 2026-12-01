@@ -1,0 +1,1 @@
+SKIP cunit-net-arpqueue: no IPv4 in the running stack

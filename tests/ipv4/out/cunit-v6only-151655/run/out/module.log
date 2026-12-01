@@ -1,0 +1,63 @@
+
+
+     CUnit - A unit testing framework for C - Version 3.5.5-cunity
+     http://cunit.sourceforge.net/
+
+
+Suite: MODULE_Suite
+  Test: the families are modules: known, started ...
+    inet: query 2, flags 0x0, 0 users
+    inet6: query 0, flags 0x9, 25 users
+passed
+  Test: an unknown module is reported as such ...passed
+  Test: stopping a family in use is refused ...
+    stop of inet6 (flags 0x9, 26 users): error 16
+passed
+  Test: a family counts its sockets ...passed
+  Test: accepted connections are counted and released ...passed
+  Test: IPv6 is a module: present, or left out and refused ...passed
+  Test: IPv4 is a module: present, or left out and refused ...passed
+  Test: the transports are a module the families hold ...
+    transport: flags 0x9, 1 users, 1 families started
+    stop of transport (flags 0x9, 1 users): error 16
+passed
+  Test: the packet services start on first use and stop ...passed
+  Test: the packet services need no family ...passed
+  Test: an enabled filter is not stopped with its module ...passed
+  Test: a family left out is not started because a module needs it ...
+    filter request on a stack without inet: 0, errno 0
+    filter request on a stack without inet: 0, errno 0
+passed
+  Test: the last family that runs is not stopped ...
+    stop of inet6, the only family (flags 0x9, 27 users): error 16
+passed
+
+Run Summary       -      Run    Failed  Inactive   Skipped
+     Suites       :        1         0         0         0
+     Asserts      :      112         0       n/a       n/a
+     Tests        :       13         0         0         0
+
+Elapsed Time: 0.240(s)
+
+
+    inet: query 2, flags 0x0, 0 users
+    inet6: query 0, flags 0x9, 27 users
+
+    stop of inet6 (flags 0x9, 28 users): error 16
+
+    transport: flags 0x9, 1 users, 1 families started
+    stop of transport (flags 0x9, 1 users): error 16
+
+    filter request on a stack without inet: 0, errno 0
+    filter request on a stack without inet: 0, errno 0
+
+    stop of inet6, the only family (flags 0x9, 29 users): error 16
+
+
+Run Summary       -      Run    Failed  Inactive   Skipped
+     Suites       :        1         0         0         0
+     Asserts      :      112         0       n/a       n/a
+     Tests        :       13         0         0         0
+
+Elapsed Time: 0.220(s)
+

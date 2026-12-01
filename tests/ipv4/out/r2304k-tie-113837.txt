@@ -1,0 +1,6 @@
+== AROS announced: arosbox-2.local 
+== on eth0 while the other probed: arosbox.local records by IPv4 0, by IPv6 0
+PASS deferred on eth0 by both families while the other probed
+PASS took arosbox-2.local, and no further name
+PASS arosbox-2.local resolves on AROS
+probetie WIN: 0 failed

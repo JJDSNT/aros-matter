@@ -1,0 +1,8 @@
+13:00:47.394116 ARP, Request who-has 192.168.167.2 tell 0.0.0.0, length 72
+13:00:48.739372 ARP, Request who-has 192.168.167.2 tell 0.0.0.0, length 72
+13:00:50.279423 ARP, Request who-has 192.168.167.2 tell 0.0.0.0, length 72
+13:00:52.384123 ARP, Request who-has 192.168.167.2 tell 192.168.167.2, length 72
+13:00:54.479132 ARP, Request who-has 192.168.167.2 tell 192.168.167.2, length 72
+13:00:56.047434 ARP, Request who-has 192.168.167.1 tell 192.168.167.2, length 72
+13:00:56.047450 ARP, Reply 192.168.167.1 is-at 0e:d9:98:ae:58:b0, length 28
+

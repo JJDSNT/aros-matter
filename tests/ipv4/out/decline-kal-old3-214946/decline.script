@@ -1,0 +1,6 @@
+Execute SYS:System/Network/AROSTCP/S/startnet
+Wait 30
+Run >NIL: C:alias_owner eth0 192.168.166.60 60 >SYS:out/alias.log
+Wait 90
+C:modquery admin >SYS:out/modules.log
+C:ifconfig eth0 >SYS:out/if0.log

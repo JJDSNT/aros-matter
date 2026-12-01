@@ -1,0 +1,8 @@
+; browsing _hosttest._tcp (Ctrl-C to stop)
+
+_hosttest._tcp.local.	PTR	HostTest._hosttest._tcp.local.
+HostTest._hosttest._tcp.local.	SRV	0 0 9999 palerma-2.local.
+HostTest._hosttest._tcp.local.	TXT	vers=1 a\ b c\\d
+palerma-2.local.	A	192.168.166.1
+palerma-2.local.	AAAA	fe80::1
+palerma-2.local.	AAAA	fe80::e090:2aff:fe98:97bd

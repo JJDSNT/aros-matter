@@ -1,0 +1,42 @@
+{
+ "boot": "ok",
+ "dhcp": [
+  "DISCOVER",
+  "> OFFER",
+  "REQUEST",
+  "> ACK",
+  "DECLINE",
+  "DISCOVER",
+  "> OFFER",
+  "REQUEST",
+  "> ACK",
+  "DECLINE",
+  "DISCOVER",
+  "> OFFER",
+  "REQUEST",
+  "> ACK"
+ ],
+ "declined": [
+  "192.168.166.50",
+  "192.168.166.51"
+ ],
+ "acked": [
+  "192.168.166.50",
+  "192.168.166.51",
+  "192.168.166.52"
+ ],
+ "ifconfig_eth0": [
+  "inet 192.168.166.52 netmask 0xffffff00 broadcast 192.168.166.255"
+ ],
+ "alias": [
+  "192.168.166.60 flags 0 (duplicated 2)"
+ ],
+ "modules": [
+  "admin: result 2 started 0 library 0 users 0"
+ ],
+ "sanity": {
+  "server_heard_aros": true,
+  "offered_inuse_first": true,
+  "ok": true
+ }
+}

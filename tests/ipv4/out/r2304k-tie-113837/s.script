@@ -1,0 +1,4 @@
+Execute SYS:System/Network/AROSTCP/S/startnet
+Wait 60
+C:dnssd -G v4 arosbox.local >SYS:out/self.log
+C:dnssd -G v4 arosbox-2.local >SYS:out/self2.log

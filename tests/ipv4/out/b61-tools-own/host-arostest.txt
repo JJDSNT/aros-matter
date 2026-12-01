@@ -1,0 +1,12 @@
++;aros0;IPv6;Proxy6;_arostest._tcp;local
++;aros0;IPv6;ProxyReg;_arostest._tcp;local
++;aros0;IPv6;BinReg;_arostest._tcp;local
++;aros0;IPv4;Proxy6;_arostest._tcp;local
++;aros0;IPv4;ProxyReg;_arostest._tcp;local
++;aros0;IPv4;BinReg;_arostest._tcp;local
+Failed to resolve service 'Proxy6' of type '_arostest._tcp' in domain 'local': Timeout reached
+Failed to resolve service 'ProxyReg' of type '_arostest._tcp' in domain 'local': Timeout reached
+Failed to resolve service 'BinReg' of type '_arostest._tcp' in domain 'local': Timeout reached
+Failed to resolve service 'Proxy6' of type '_arostest._tcp' in domain 'local': Timeout reached
+Failed to resolve service 'ProxyReg' of type '_arostest._tcp' in domain 'local': Timeout reached
+Failed to resolve service 'BinReg' of type '_arostest._tcp' in domain 'local': Timeout reached

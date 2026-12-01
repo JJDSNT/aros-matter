@@ -1,0 +1,14 @@
+{"got": "DISCOVER", "mac": "72:ec:be:5b:0c:cf", "requested": null, "t": 1794530991.043}
+{"sent": "OFFER", "yiaddr": "192.168.166.50", "t": 1794530991.043}
+{"got": "REQUEST", "mac": "72:ec:be:5b:0c:cf", "requested": "192.168.166.50", "t": 1794530991.044}
+{"sent": "ACK", "yiaddr": "192.168.166.50", "t": 1794530991.044}
+{"got": "DECLINE", "mac": "72:ec:be:5b:0c:cf", "requested": "192.168.166.50", "t": 1794530991.355}
+{"got": "DISCOVER", "mac": "72:ec:be:5b:0c:cf", "requested": null, "t": 1794531000.169}
+{"sent": "OFFER", "yiaddr": "192.168.166.51", "t": 1794531000.169}
+{"got": "REQUEST", "mac": "72:ec:be:5b:0c:cf", "requested": "192.168.166.51", "t": 1794531000.17}
+{"sent": "ACK", "yiaddr": "192.168.166.51", "t": 1794531000.17}
+{"got": "DECLINE", "mac": "72:ec:be:5b:0c:cf", "requested": "192.168.166.51", "t": 1794531036.044}
+{"got": "DISCOVER", "mac": "72:ec:be:5b:0c:cf", "requested": null, "t": 1794531084.315}
+{"sent": "OFFER", "yiaddr": "192.168.166.52", "t": 1794531084.315}
+{"got": "REQUEST", "mac": "72:ec:be:5b:0c:cf", "requested": "192.168.166.52", "t": 1794531084.316}
+{"sent": "ACK", "yiaddr": "192.168.166.52", "t": 1794531084.316}

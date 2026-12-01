@@ -1,0 +1,3 @@
+Execute SYS:System/Network/AROSTCP/S/startnet
+Wait 10
+SYS:Developer/Debug/Tests/cunit/net/socket/cunit-net-ifalias >SYS:out/a.log

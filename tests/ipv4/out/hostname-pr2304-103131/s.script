@@ -1,0 +1,18 @@
+
+Execute SYS:System/Network/AROSTCP/S/startnet
+Wait 12
+Run >NIL: C:dnssd -R B42Svc _b42test._tcp . 7742 >SYS:out/register.log
+Wait 4
+C:rexxhost b42one >SYS:out/step1.txt
+Wait 10
+ C:resolvtest b42one.local arosbox.local >SYS:out/res1.txt
+C:rexxhost b42two >SYS:out/step2a.txt
+C:rexxhost b42three >SYS:out/step2.txt
+Wait 10
+C:ifconfig eth0 inet6 2001:db8:42::5 prefixlen 64 alias
+C:rexxhost b42four >SYS:out/step3.txt
+Wait 10
+ C:resolvtest b42four.local b42three.local >SYS:out/res3.txt
+C:rexxhost arosbox >SYS:out/step4.txt
+Wait 8
+ C:resolvtest arosbox.local b42four.local >SYS:out/res4.txt

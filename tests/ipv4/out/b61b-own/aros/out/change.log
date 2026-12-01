@@ -1,0 +1,6 @@
+Browsing _changetest._tcp (Ctrl-C to stop)...
+
+Event    Instance                     Type                   Address          Port  TXT
+ADD      ChangeTest                   _changetest._tcp       192.168.166.1    7001  v=1
+UPDATE   ChangeTest                   _changetest._tcp       192.168.166.1    7001  v=2
+REMOVE   ChangeTest                   _changetest._tcp       192.168.166.1    7001  v=2

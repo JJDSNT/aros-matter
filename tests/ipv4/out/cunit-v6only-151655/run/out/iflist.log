@@ -1,0 +1,28 @@
+SKIP QueryInterfaceTagList(lo0): MTU, address, netmask: no IPv4 in the running stack
+SKIP QueryInterfaceTagList(): what the ioctls say: no IPv4 in the running stack
+
+
+     CUnit - A unit testing framework for C - Version 3.5.5-cunity
+     http://cunit.sourceforge.net/
+
+
+Suite: IFLIST_Suite
+  Test: ObtainInterfaceList() lists the interfaces ...passed
+  Test: an unknown name: ENXIO ...passed
+
+Run Summary       -      Run    Failed  Inactive   Skipped
+     Suites       :        1         0         0         0
+     Asserts      :        4         0       n/a       n/a
+     Tests        :        2         0         0         0
+
+Elapsed Time: 0.000(s)
+
+
+
+Run Summary       -      Run    Failed  Inactive   Skipped
+     Suites       :        1         0         0         0
+     Asserts      :        4         0       n/a       n/a
+     Tests        :        2         0         0         0
+
+Elapsed Time: 0.000(s)
+

@@ -1,0 +1,30 @@
+
+
+     CUnit - A unit testing framework for C - Version 3.5.5-cunity
+     http://cunit.sourceforge.net/
+
+
+Suite: RESOLVER_Suite
+  Test: a name server of the stack's family is taken ...passed
+  Test: a name without a dot is tried in each domain ...passed
+  Test: a name with a dot is tried as it is first ...passed
+  Test: then in each domain ...passed
+  Test: a name with a trailing dot only as it is ...passed
+  Test: an IPv6 address is found by the same rules ...passed
+
+Run Summary       -      Run    Failed  Inactive   Skipped
+     Suites       :        1         0         0         0
+     Asserts      :       10         0       n/a       n/a
+     Tests        :        6         0         0         0
+
+Elapsed Time: 0.020(s)
+
+
+
+Run Summary       -      Run    Failed  Inactive   Skipped
+     Suites       :        1         0         0         0
+     Asserts      :       10         0       n/a       n/a
+     Tests        :        6         0         0         0
+
+Elapsed Time: 0.000(s)
+

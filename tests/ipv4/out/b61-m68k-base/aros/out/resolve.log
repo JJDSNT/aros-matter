@@ -1,0 +1,6 @@
+Resolving "HostTest" _hosttest._tcp (Ctrl-C to stop)...
+RESOLVED HostTest                     palerma-2.local:9999
+         address 192.168.166.1
+         address fe80::1%2
+         address fe80::e090:2aff:fe98:97bd%2
+         TXT     vers=1 a\ b c\\d

@@ -1,0 +1,5 @@
+Now sharing "AROS Share" (Web server (HTTP)) on port 8082.
+Others see it as: AROS Share._http._tcp.local
+Info advertised:  path=/share
+
+Sharing... press Ctrl-C to stop.

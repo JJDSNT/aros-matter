@@ -1,0 +1,13 @@
+Execute SYS:System/Network/AROSTCP/S/startnet
+Wait 8
+SYS:Developer/Debug/Tests/cunit/net/socket/cunit-net-nd6cache >SYS:out/nd6cache.log
+SYS:Developer/Debug/Tests/cunit/net/socket/cunit-net-pmtu6 >SYS:out/pmtu6.log
+SYS:Developer/Debug/Tests/cunit/net/socket/cunit-net-ndqueue6 >SYS:out/ndqueue6.log
+SYS:Developer/Debug/Tests/cunit/net/socket/cunit-net-narouter6 >SYS:out/narouter6.log
+SYS:Developer/Debug/Tests/cunit/net/socket/cunit-net-rio6 >SYS:out/rio6.log
+SYS:Developer/Debug/Tests/cunit/net/socket/cunit-net-adminmod >SYS:out/adminmod.log
+SYS:Developer/Debug/Tests/cunit/net/socket/cunit-net-module >SYS:out/module.log
+SYS:Developer/Debug/Tests/cunit/net/socket/cunit-net-modstop >SYS:out/modstop.log
+SYS:Developer/Debug/Tests/cunit/net/socket/cunit-net-mcast6if >SYS:out/mcast6if.log
+SYS:Developer/Debug/Tests/cunit/net/socket/cunit-net-scope6 >SYS:out/scope6.log
+SYS:Developer/Debug/Tests/cunit/net/socket/cunit-net-addr6 >SYS:out/addr6.log

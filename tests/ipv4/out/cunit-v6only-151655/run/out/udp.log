@@ -1,0 +1,29 @@
+SKIP a closed port keeps refusing, paced: no IPv4 in the running stack
+
+
+     CUnit - A unit testing framework for C - Version 3.5.5-cunity
+     http://cunit.sourceforge.net/
+
+
+Suite: UDP_Suite
+  Test: sendto/recvfrom ...passed
+  Test: connected UDP ...passed
+  Test: multiple datagrams ...passed
+  Test: bind/getsockname ...passed
+
+Run Summary       -      Run    Failed  Inactive   Skipped
+     Suites       :        1         0         0         0
+     Asserts      :       23         0       n/a       n/a
+     Tests        :        4         0         0         0
+
+Elapsed Time: 0.000(s)
+
+
+
+Run Summary       -      Run    Failed  Inactive   Skipped
+     Suites       :        1         0         0         0
+     Asserts      :       23         0       n/a       n/a
+     Tests        :        4         0         0         0
+
+Elapsed Time: 0.000(s)
+

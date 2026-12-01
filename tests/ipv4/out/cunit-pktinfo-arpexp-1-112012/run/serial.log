@@ -1,0 +1,37 @@
+[Bootstrap] RAM memory block allocated: 0x41c21000 - 0x51c21000 (268435456 bytes)
+[Bootstrap] Entering kernel at 0x417be000...
+[KRN] Protecting host process stack (0x00007ffd7ab92ae0 - 0x00007ffd7ab9cae0)
+Xlib:  extension "XFree86-VidModeExtension" missing on display ":99".
+[AROSTCP] module netconfig loaded from netconfig.atcp.
+[AROSTCP] module transport loaded from transport.prot (module inet needs it).
+[AROSTCP] module inet loaded from inet.prot.
+[AROSTCP] module inet6 loaded from inet6.prot.
+[tap] unit 0 attached to aros0
+[tap] [0] MTU 1500 (frame buffer 1514 bytes)
+[tap] [0] hardware address: 8e:ce:cd:0a:d7:d1
+[AROSTCP] eth0 is now online.
+[AROSTCP] eth0: probing 192.168.166.2
+
+[tap] unit 1 attached to aros1
+[tap] [1] MTU 1500 (frame buffer 1514 bytes)
+[tap] [1] hardware address: 92:08:e1:a9:94:92
+[AROSTCP] eth1 is now online.
+[AROSTCP] eth1: probing 192.168.167.2
+
+[AROSTCP] servicemgr: launched service 'dhcp' (SYS:System/Network/Services/dhcpd)
+[Wanderer:VolumeList]: IconWindowVolumeList__HandleFSUpdate(NotifyMessage @ 0000000043b01b90 -> 'EMU:')
+[AROSTCP] servicemgr: launched service 'timesync' (SYS:System/Network/Services/timesyncd)
+[AROSTCP] servicemgr: launched service 'mdns' (SYS:System/Network/Services/mdnsd)
+[AROSTCP] module netconfig unloaded (netconfig.atcp).
+[AROSTCP] module resolver loaded from resolver.atcp.
+[AROSTCP] eth0: probed, no conflict: 192.168.166.2
+
+[AROSTCP] eth1: probed, no conflict: 192.168.167.2
+
+[Wanderer:VolumeList]: IconWindowVolumeList__HandleFSUpdate(NotifyMessage @ 00000000433ceef0 -> 'EMU:')
+[Wanderer:VolumeList]: IconWindowVolumeList__HandleFSUpdate(NotifyMessage @ 000000004358e990 -> 'EMU:')
+[Wanderer:VolumeList]: IconWindowVolumeList__HandleFSUpdate(NotifyMessage @ 0000000043859590 -> 'EMU:')
+[Wanderer:VolumeList]: IconWindowVolumeList__HandleFSUpdate(NotifyMessage @ 0000000043856e10 -> 'EMU:')
+[Wanderer:VolumeList]: IconWindowVolumeList__HandleFSUpdate(NotifyMessage @ 00000000433c7330 -> 'EMU:')
+[Wanderer:VolumeList]: IconWindowVolumeList__HandleFSUpdate(NotifyMessage @ 0000000042d42090 -> 'EMU:')
+[Wanderer:VolumeList]: IconWindowVolumeList__HandleFSUpdate(NotifyMessage @ 0000000042d5a010 -> 'EMU:')

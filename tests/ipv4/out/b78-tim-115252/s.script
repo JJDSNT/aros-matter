@@ -1,0 +1,9 @@
+
+Execute SYS:System/Network/AROSTCP/S/startnet
+Wait 15
+;
+C:resolvtest -T 192.168.166.1 t1.local nobody1.local >SYS:out/t1.txt
+Wait 4
+C:resolvtest -T 192.168.166.1 t2.local nobody2.local >SYS:out/t2.txt
+Wait 7
+C:resolvtest -T 192.168.166.1 t3.local nobody3.local >SYS:out/t3.txt

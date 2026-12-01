@@ -1,0 +1,3 @@
+the stack refuses SBTC_SIG_HOSTNAME_CHANGE_MASK
+rexx rc 0; signal no (6000 ms)
+gethostname "b66two" (6); HOSTNAME 256 bytes, "b66two"

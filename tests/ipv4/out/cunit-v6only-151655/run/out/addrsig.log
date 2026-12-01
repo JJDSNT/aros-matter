@@ -1,0 +1,27 @@
+SKIP an IPv4 alias added and deleted: no IPv4 in the running stack
+
+
+     CUnit - A unit testing framework for C - Version 3.5.5-cunity
+     http://cunit.sourceforge.net/
+
+
+Suite: ADDRSIG_Suite
+  Test: an IPv6 address added and deleted ...passed
+  Test: an address SLAAC makes ...passed
+
+Run Summary       -      Run    Failed  Inactive   Skipped
+     Suites       :        1         0         0         0
+     Asserts      :        6         0       n/a       n/a
+     Tests        :        2         0         0         0
+
+Elapsed Time: 6.120(s)
+
+
+
+Run Summary       -      Run    Failed  Inactive   Skipped
+     Suites       :        1         0         0         0
+     Asserts      :        6         0       n/a       n/a
+     Tests        :        2         0         0         0
+
+Elapsed Time: 6.120(s)
+

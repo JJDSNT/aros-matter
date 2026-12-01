@@ -1,0 +1,27 @@
+SKIP the reload tests: the stack's db/netdb was not found (ENV:AROSTCP/db/netdb)
+
+
+     CUnit - A unit testing framework for C - Version 3.5.5-cunity
+     http://cunit.sourceforge.net/
+
+
+Suite: NETCONFIG_Suite
+  Test: the reader's library is not in memory before any message ...passed
+  Test: after the start the reader is not loaded ...passed
+
+Run Summary       -      Run    Failed  Inactive   Skipped
+     Suites       :        1         0         0         0
+     Asserts      :        3         0       n/a       n/a
+     Tests        :        2         0         0         0
+
+Elapsed Time: 0.000(s)
+
+
+
+Run Summary       -      Run    Failed  Inactive   Skipped
+     Suites       :        1         0         0         0
+     Asserts      :        3         0       n/a       n/a
+     Tests        :        2         0         0         0
+
+Elapsed Time: 0.000(s)
+

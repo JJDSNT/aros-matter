@@ -1,0 +1,34 @@
+
+
+     CUnit - A unit testing framework for C - Version 3.5.5-cunity
+     http://cunit.sourceforge.net/
+
+
+Suite: DEMAND_Suite
+  Test: the filter requests start the packet services ...passed
+  Test: the first call loads the module, the next ones do not ...passed
+  Test: a module that cannot be had is not looked for again until told ...
+    configuration read again (result 0)passed
+  Test: two tasks that need it at once load it once ...passed
+  Test: it is not unloaded while a task is inside it ...passed
+  Test: twenty load-on-demand/unload cycles leave memory as it was ...
+    free memory after 20 load-on-demand/unload cycles: -16 bytes less (limit 4096)passed
+
+Run Summary       -      Run    Failed  Inactive   Skipped
+     Suites       :        1         0         0         0
+     Asserts      :       79         0       n/a       n/a
+     Tests        :        6         0         0         0
+
+Elapsed Time: 5.700(s)
+
+
+    configuration read again (result 0)
+    free memory after 20 load-on-demand/unload cycles: 0 bytes less (limit 4096)
+
+Run Summary       -      Run    Failed  Inactive   Skipped
+     Suites       :        1         0         0         0
+     Asserts      :       78         0       n/a       n/a
+     Tests        :        6         0         0         0
+
+Elapsed Time: 5.680(s)
+

@@ -1,0 +1,2 @@
+addr flags at once 1
+addr first 4040 flags then 0

@@ -1,0 +1,14 @@
+PASS t1.local: first query 38 ms after the look-up started
+PASS t1.local: found in 290 ms
+PASS nobody1.local: not found after 2995 ms (3 s)
+PASS t2.local: first query 79 ms after the look-up started
+PASS t2.local: found in 331 ms
+PASS nobody2.local: not found after 3014 ms (3 s)
+PASS t3.local: first query 99 ms after the look-up started
+PASS t3.local: found in 350 ms
+PASS nobody3.local: not found after 3005 ms (3 s)
+FAIL 224.0.0.251.5353: probes of arosbox.local 250 ms apart ([-2197, 285] ms)
+PASS 224.0.0.251.5353: announcements at least 1 s apart (1005 ms)
+PASS ff02::fb.5353: probes of arosbox.local 250 ms apart ([280, 285] ms)
+PASS ff02::fb.5353: announcements at least 1 s apart (1030 ms)
+timing: 1 failed

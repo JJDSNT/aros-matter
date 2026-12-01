@@ -1,0 +1,36 @@
+
+
+     CUnit - A unit testing framework for C - Version 3.5.5-cunity
+     http://cunit.sourceforge.net/
+
+
+Suite: ND6CACHE_Suite
+  Test: one address on two links is two neighbours ...passed
+  Test: sending to them by turns resolves neither again ...passed
+  Test: a message without RTF_LLINFO is about routes ...passed
+  Test: deleting one leaves the other ...passed
+  Test: a full cache keeps the entries waiting ...cache full: 0 entries before, 256 sent, 44 ENOBUFS, 0 other errors, 256 rows (256 ours, 256 waiting)
+passed
+
+Run Summary       -      Run    Failed  Inactive   Skipped
+     Suites       :        1         0         0         0
+     Asserts      :       49         0       n/a       n/a
+     Tests        :        5         0         0         0
+
+Elapsed Time: 3.600(s)
+
+
+  Test: one address on two links is two neighbours ...passed
+  Test: sending to them by turns resolves neither again ...passed
+  Test: a message without RTF_LLINFO is about routes ...passed
+  Test: deleting one leaves the other ...passed
+  Test: a full cache keeps the entries waiting ...cache full: 1 entries before, 255 sent, 45 ENOBUFS, 0 other errors, 256 rows (255 ours, 255 waiting)
+passed
+
+Run Summary       -      Run    Failed  Inactive   Skipped
+     Suites       :        1         0         0         0
+     Asserts      :       49         0       n/a       n/a
+     Tests        :        5         0         0         0
+
+Elapsed Time: 4.340(s)
+

@@ -1,0 +1,45 @@
+
+
+     CUnit - A unit testing framework for C - Version 3.5.5-cunity
+     http://cunit.sourceforge.net/
+
+
+Suite: PKTINFO_Suite
+  Test: the option ...passed
+  Test: received over the loopback ...passed
+  Test: received for a group ...passed
+  Test: the source sent with ...FAILED
+    1. testPKTINFO_SOURCE:/home/jaime/AROS-pr2218/developer/debug/test/net/socket/./cunit-net-pktinfo.c:374  - CU_ASSERT_EQUAL(from.sin_addr.s_addr,ifaddr.s_addr)
+  Test: what is refused ...passed
+  Test: a group datagram leaves by the interface named ...
+    named for index 3: came in by 3 from 192.168.167.2
+passed
+  Test: a datagram leaves by the interface named, not the route's ...
+    to 192.168.167.77: by the route through the gateway, named for index 3 asked for on its link
+passed
+  Test: per datagram: named, not, named again ...
+    named, not, named: asked for on its link, through the gateway, asked for on its link
+passed
+
+Run Summary       -      Run    Failed  Inactive   Skipped
+     Suites       :        1         0         0         0
+     Asserts      :       74         6       n/a       n/a
+     Tests        :        8         1         0         0
+
+Elapsed Time: 12.060(s)
+
+
+    named for index 3: came in by 3 from 192.168.167.2
+
+    to 192.168.167.77: by the route through the gateway, named for index 3 asked for on its link
+
+    named, not, named: asked for on its link, through the gateway, asked for on its link
+
+
+Run Summary       -      Run    Failed  Inactive   Skipped
+     Suites       :        1         0         0         0
+     Asserts      :       74         0       n/a       n/a
+     Tests        :        8         0         0         0
+
+Elapsed Time: 6.080(s)
+

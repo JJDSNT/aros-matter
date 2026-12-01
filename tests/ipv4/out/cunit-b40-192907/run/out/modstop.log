@@ -1,0 +1,33 @@
+SKIP inet6 stops when it has no socket, and starts again: inet6 has 26 user(s) in the running stack (sockets of other programs, or a module that needs it)
+SKIP inet6's library is unloaded and loaded again: inet6 has 26 user(s) in the running stack
+SKIP ten stop/start cycles of inet6 leave memory as it was: inet6 has 26 user(s) in the running stack
+SKIP ten unload/load cycles of inet6 leave memory as it was: inet6 has 26 user(s) in the running stack
+SKIP inet stops when it has no socket, and starts again: inet has 19 user(s) in the running stack (sockets of other programs, or a module that needs it)
+SKIP inet's library is unloaded and loaded again: inet has 19 user(s) in the running stack
+SKIP ten stop/start cycles of inet leave memory as it was: inet has 19 user(s) in the running stack
+SKIP ten unload/load cycles of inet leave memory as it was: inet has 19 user(s) in the running stack
+
+
+     CUnit - A unit testing framework for C - Version 3.5.5-cunity
+     http://cunit.sourceforge.net/
+
+
+Suite: MODSTOP_Suite
+  Test: the transports are not stopped while a family runs ...passed
+
+Run Summary       -      Run    Failed  Inactive   Skipped
+     Suites       :        1         0         0         0
+     Asserts      :        9         0       n/a       n/a
+     Tests        :        1         0         0         0
+
+Elapsed Time: 0.460(s)
+
+
+
+Run Summary       -      Run    Failed  Inactive   Skipped
+     Suites       :        1         0         0         0
+     Asserts      :        9         0       n/a       n/a
+     Tests        :        1         0         0         0
+
+Elapsed Time: 0.480(s)
+

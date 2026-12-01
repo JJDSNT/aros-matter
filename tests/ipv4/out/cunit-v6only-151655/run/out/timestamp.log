@@ -1,0 +1,33 @@
+SKIP SCM_TIMESTAMP at reception (IPv4): no IPv4 in the running stack
+SKIP SCM_MONOTONIC at reception (IPv4): no IPv4 in the running stack
+
+
+     CUnit - A unit testing framework for C - Version 3.5.5-cunity
+     http://cunit.sourceforge.net/
+
+
+Suite: TIMESTAMP_Suite
+  Test: timeval and timespec layout ...passed
+  Test: the options, their defaults and errors ...passed
+  Test: no stamp without SO_TIMESTAMP ...passed
+  Test: SCM_TIMESTAMP at reception (IPv6) ...passed
+  Test: SCM_MONOTONIC at reception (IPv6) ...passed
+  Test: datagrams received apart, stamps apart ...passed
+  Test: each datagram keeps its kind of stamp ...passed
+
+Run Summary       -      Run    Failed  Inactive   Skipped
+     Suites       :        1         0         0         0
+     Asserts      :       62         0       n/a       n/a
+     Tests        :        7         0         0         0
+
+Elapsed Time: 1.540(s)
+
+
+
+Run Summary       -      Run    Failed  Inactive   Skipped
+     Suites       :        1         0         0         0
+     Asserts      :       62         0       n/a       n/a
+     Tests        :        7         0         0         0
+
+Elapsed Time: 1.560(s)
+

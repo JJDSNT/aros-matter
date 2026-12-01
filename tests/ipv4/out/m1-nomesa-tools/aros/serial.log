@@ -1,0 +1,22 @@
+[Bootstrap] RAM memory block allocated: 0x41f5f000 - 0x51f5f000 (268435456 bytes)
+[Bootstrap] Entering kernel at 0x51f5f000...
+[KRN] Protecting host process stack (0x00007ffe84135cb0 - 0x00007ffe8413fcb0)
+Xlib:  extension "XFree86-VidModeExtension" missing on display ":99".
+[AROSTCP] module netconfig loaded from netconfig.atcp.
+[AROSTCP] module transport loaded from transport.prot (module inet needs it).
+[AROSTCP] module inet loaded from inet.prot.
+[AROSTCP] module inet6 loaded from inet6.prot.
+[tap] unit 0 attached to aros0
+[tap] [0] MTU 1500 (frame buffer 1514 bytes)
+[tap] [0] hardware address: 2a:e5:5d:b4:b0:b2
+[AROSTCP] eth0 is now online.
+[AROSTCP] eth0: probing 192.168.166.2
+
+[AROSTCP] servicemgr: launched service 'dhcp' (SYS:System/Network/Services/dhcpd)
+[Wanderer:VolumeList]: IconWindowVolumeList__HandleFSUpdate(NotifyMessage @ 0000000043daf710 -> 'EMU:')
+[AROSTCP] servicemgr: launched service 'timesync' (SYS:System/Network/Services/timesyncd)
+[AROSTCP] servicemgr: launched service 'mdns' (SYS:System/Network/Services/mdnsd)
+[AROSTCP] module netconfig unloaded (netconfig.atcp).
+[AROSTCP] module resolver loaded from resolver.atcp.
+[AROSTCP] eth0: probed, no conflict: 192.168.166.2
+

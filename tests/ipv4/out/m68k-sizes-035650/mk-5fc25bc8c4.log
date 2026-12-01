@@ -1,0 +1,287 @@
+[MMAKE] Read vars...
+
+[MMAKE] Scanning dirs...
+.................................................................................................................................................................................Regenerating 1 files
+
+
+
+[MMAKE] Scanning makefiles...
+.................................................................................................................................................................................
+[MMAKE] Collecting targets...
+[MMAKE] Making acpica-fetch in arch/all-native/acpica
+Fetching   acpica-unix-20260408 ...
+Trying     /home/jaime/aros-build-hist-m68k/bin/Sources/acpica-unix-20260408.tar.gz...
+Trying     /home/jaime/aros-build-hist-m68k/bin/amiga-m68k/Ports/acpica/acpica-unix-20260408-aros.diff...
+[MMAKE] Making compiler-boost-fetch in compiler/boost
+Fetching   boost_1_89_0 ...
+Trying     /home/jaime/aros-build-hist-m68k/bin/Sources/boost_1_89_0.tar.gz...
+Trying     /home/jaime/aros-build-hist-m68k/bin/amiga-m68k/Ports/boost/boost_1_89_0-aros.diff...
+[MMAKE] Making compiler-boost-geninc-copy in compiler/boost
+Copying    directory 'bin/amiga-m68k/Ports/boost/boost_1_89_0/boost' to 'bin/amiga-m68k/gen/include/boost'
+[MMAKE] Making compiler-boost-includes-copy in compiler/boost
+Copying    directory 'bin/amiga-m68k/Ports/boost/boost_1_89_0/boost' to 'bin/amiga-m68k/AROS/Developer/include/boost'
+[MMAKE] Making external-bzip2-fetch in external/bz2
+Fetching   bzip2-1.0.8 ...
+Trying     /home/jaime/aros-build-hist-m68k/bin/Sources/bzip2-1.0.8.tar.gz...
+Trying     /home/jaime/aros-build-hist-m68k/bin/amiga-m68k/Ports/bzip2/bzip2-1.0.8-aros.diff...
+[MMAKE] Making external-openurl-includes in external/openurl/developer
+Copying    directory 'external/openurl/developer/C/include' to 'bin/amiga-m68k/AROS/Developer/include'
+[MMAKE] Making workbench-libs-codesets-fetch in workbench/libs/codesets
+Fetching   6.22 ...
+Trying     /home/jaime/aros-build-hist-m68k/bin/Sources/codesets/6.22.tar.gz...
+Trying     /home/jaime/aros-build-hist-m68k/bin/amiga-m68k/Ports/codesets/6.22-aros.diff...
+[MMAKE] Making workbench-libs-codesets-includes in workbench/libs/codesets
+Copying    directory 'bin/amiga-m68k/Ports/codesets/libcodesets-6.22/developer/include' to 'bin/amiga-m68k/AROS/Developer/include'
+[MMAKE] Making workbench-libs-expat-fetch in workbench/libs/expat
+Fetching   expat-2.8.2 ...
+Trying     /home/jaime/aros-build-hist-m68k/bin/Sources/expat-2.8.2.tar.bz2...
+[MMAKE] Making freetype2-fetch in workbench/libs/freetype2
+Fetching   freetype-2.14.3 ...
+Trying     /home/jaime/aros-build-hist-m68k/bin/Sources/freetype-2.14.3.tar.xz...
+Trying     /home/jaime/aros-build-hist-m68k/bin/amiga-m68k/Ports/freetype2/freetype-2.14.3-aros.diff...
+[MMAKE] Making workbench-libs-glu-fetch in workbench/libs/glu
+Fetching   glu-9.0.2 ...
+Trying     /home/jaime/aros-build-hist-m68k/bin/Sources/glu-9.0.2.tar.xz...
+Trying     /home/jaime/aros-build-hist-m68k/bin/amiga-m68k/Ports/glu/glu-9.0.2-aros.diff...
+[MMAKE] Making jpeg-fetch in workbench/libs/jpeg
+Fetching   jpegsrc.v9f ...
+Trying     /home/jaime/aros-build-hist-m68k/bin/Sources/jpegsrc.v9f.tar.gz...
+Trying     /home/jaime/aros-build-hist-m68k/bin/amiga-m68k/Ports/jpeg/jpegsrc.v9f-aros.diff...
+[MMAKE] Making libssh-fetch in workbench/libs/libssh
+Fetching   libssh-0.12.2 ...
+Trying     /home/jaime/aros-build-hist-m68k/bin/Sources/libssh-0.12.2.tar.xz...
+[MMAKE] Making libssh-genversion in workbench/libs/libssh
+Fetching   libssh-0.12.2 ...
+Trying     /home/jaime/aros-build-hist-m68k/bin/Sources/libssh-0.12.2.tar.xz...
+[MMAKE] Making workbench-libs-libssh-includes-copy in workbench/libs/libssh
+Fetching   libssh-0.12.2 ...
+Trying     /home/jaime/aros-build-hist-m68k/bin/Sources/libssh-0.12.2.tar.xz...
+[MMAKE] Making xz-fetch in workbench/libs/lzma
+Fetching   xz-5.8.3 ...
+Trying     /home/jaime/aros-build-hist-m68k/bin/Sources/xz-5.8.3.tar.gz...
+Trying     /home/jaime/aros-build-hist-m68k/bin/amiga-m68k/Ports/xz/xz-5.8.3-aros.diff...
+[MMAKE] Making mbedtls-fetch in workbench/libs/mbedtls
+Fetching   mbedtls-3.6.7 ...
+Trying     /home/jaime/aros-build-hist-m68k/bin/Sources/mbedtls-3.6.7.tar.bz2...
+[MMAKE] Making mesa3d-fetch in workbench/libs/mesa
+Fetching   mesa-26.2.7 ...
+Trying     /home/jaime/aros-build-hist-m68k/bin/Sources/mesa-26.2.7.tar.xz...
+Trying     /home/jaime/aros-build-hist-m68k/bin/amiga-m68k/Ports/mesa/mesa-26.2.7-aros.diff...
+[MMAKE] Making libpng-fetch in workbench/libs/png
+Fetching   libpng-1.6.58 ...
+Trying     /home/jaime/aros-build-hist-m68k/bin/Sources/libpng-1.6.58.tar.gz...
+[MMAKE] Making libtiff-fetch in workbench/libs/tiff
+Fetching   tiff-4.7.2 ...
+Trying     /home/jaime/aros-build-hist-m68k/bin/Sources/tiff-4.7.2.tar.xz...
+[MMAKE] Making workbench-libs-utf8proc-fetch in workbench/libs/utf8proc
+Fetching   v2.11.3 ...
+Trying     /home/jaime/aros-build-hist-m68k/bin/Sources/utf8proc/v2.11.3.tar.gz...
+[MMAKE] Making zlib-fetch in workbench/libs/z
+Fetching   zlib ...
+Trying     /home/jaime/aros-build-hist-m68k/bin/Sources/zlib.tar.gz...
+Trying     /home/jaime/aros-build-hist-m68k/bin/amiga-m68k/Ports/zlib/zlib-aros.diff...
+[MMAKE] Making workbench-libs-zstd-fetch in workbench/libs/zstd
+Fetching   zstd-1.5.7 ...
+Trying     /home/jaime/aros-build-hist-m68k/bin/Sources/zstd-1.5.7.tar.gz...
+[MMAKE] Making kernel-unixio-fd in arch/all-unix/hidd/unixio
+Generating AROS/Developer/SDK/fd/unixio_lib.fd
+[MMAKE] Making kernel-hidd-bus-fd in rom/hidds/base/bus
+Generating AROS/Developer/SDK/fd/bus_lib.fd
+[MMAKE] Making kernel-hidd-storage-fd in rom/hidds/base/storage
+Generating AROS/Developer/SDK/fd/storage_lib.fd
+[MMAKE] Making kernel-hidd-fd in rom/hidds/hidd
+Generating AROS/Developer/SDK/fd/hiddclass_lib.fd
+[MMAKE] Making kernel-hidd-gfx-fd in rom/hidds/gfx
+Generating AROS/Developer/SDK/fd/gfx_lib.fd
+[MMAKE] Making kernel-hidd-input-fd in rom/hidds/input
+Generating AROS/Developer/SDK/fd/inputclass_lib.fd
+[MMAKE] Making kernel-hidd-kbd-fd in rom/hidds/kbd
+Generating AROS/Developer/SDK/fd/keyboard_lib.fd
+[MMAKE] Making kernel-hidd-mouse-fd in rom/hidds/mouse
+Generating AROS/Developer/SDK/fd/mouse_lib.fd
+[MMAKE] Making kernel-hidd-pci-fd in rom/hidds/pci
+Generating AROS/Developer/SDK/fd/pci_lib.fd
+[MMAKE] Making kernel-bestcomm-chrp-ppc-efika-fd in arch/ppc-chrp/efika/bestcomm
+Generating AROS/Developer/SDK/fd/bestcomm_lib.fd
+[MMAKE] Making network-linklibs-netlib in workbench/network/common/lib/net
+Compiling  workbench/network/common/lib/net/printfault.c 
+Compiling  workbench/network/common/lib/net/stubs.c 
+Compiling  workbench/network/common/lib/net/serveraccept.c 
+Compiling  workbench/network/common/lib/net/asprintf.c 
+Compiling  workbench/network/common/lib/net/err.c 
+Creating   AROS/Developer/lib/libnet.a...
+[MMAKE] Making arostcp-linklibs-kvm in workbench/network/stacks/AROSTCP/libkvm
+Compiling  workbench/network/stacks/AROSTCP/libkvm/kvm.c 
+Creating   AROS/Developer/lib/libkvm.a...
+[MMAKE] Making workbench-network-stacks-arostcp-modules-demo in workbench/network/stacks/AROSTCP/modules/demo
+Compiling  workbench/network/stacks/AROSTCP/modules/demo/demo.c 
+Compiling  workbench/network/stacks/AROSTCP/bsdsocket/net/netmodule_lib.c 
+Building Module  AROS/System/Network/AROSTCP/Libs/demo.atcp ...
+[MMAKE] Making workbench-network-stacks-arostcp-modules-admin in workbench/network/stacks/AROSTCP/modules/admin
+Compiling  workbench/network/stacks/AROSTCP/bsdsocket/net/rtsock.c 
+Compiling  workbench/network/stacks/AROSTCP/bsdsocket/api/rs_admin.c 
+Compiling  workbench/network/stacks/AROSTCP/bsdsocket/kern/amiga_gui.c 
+Compiling  workbench/network/stacks/AROSTCP/bsdsocket/kern/admin_module.c 
+Compiling  workbench/network/stacks/AROSTCP/bsdsocket/net/netmodule_lib.c 
+Building Module  AROS/System/Network/AROSTCP/Libs/admin.atcp ...
+[MMAKE] Making workbench-network-stacks-arostcp-modules-inet in workbench/network/stacks/AROSTCP/modules/inet
+Makedepend  workbench/network/stacks/AROSTCP/bsdsocket/netinet/ip_output.c ...
+Makedepend  workbench/network/stacks/AROSTCP/bsdsocket/netinet/in_family_udp.c ...
+Makedepend  workbench/network/stacks/AROSTCP/bsdsocket/netinet/in_family_raw.c ...
+Makedepend  workbench/network/stacks/AROSTCP/bsdsocket/netinet/in_family_pcb.c ...
+Makedepend  workbench/network/stacks/AROSTCP/bsdsocket/netinet/in_family.c ...
+Compiling  workbench/network/stacks/AROSTCP/bsdsocket/netinet/in.c 
+Compiling  workbench/network/stacks/AROSTCP/bsdsocket/netinet/in_family.c 
+Compiling  workbench/network/stacks/AROSTCP/bsdsocket/netinet/in_family_pcb.c 
+Compiling  workbench/network/stacks/AROSTCP/bsdsocket/netinet/in_family_raw.c 
+Compiling  workbench/network/stacks/AROSTCP/bsdsocket/netinet/in_family_udp.c 
+Compiling  workbench/network/stacks/AROSTCP/bsdsocket/netinet/in_proto.c 
+Compiling  workbench/network/stacks/AROSTCP/bsdsocket/netinet/ip_icmp.c 
+Compiling  workbench/network/stacks/AROSTCP/bsdsocket/netinet/ip_input.c 
+Compiling  workbench/network/stacks/AROSTCP/bsdsocket/netinet/ip_output.c 
+Compiling  workbench/network/stacks/AROSTCP/bsdsocket/netinet/igmp.c 
+Compiling  workbench/network/stacks/AROSTCP/bsdsocket/net/sana2arp.c 
+Compiling  workbench/network/stacks/AROSTCP/bsdsocket/netinet/in_cksum.c 
+Compiling  workbench/network/stacks/AROSTCP/bsdsocket/net/netmodule_lib.c 
+Building Module  AROS/System/Network/AROSTCP/Libs/inet.prot ...
+[MMAKE] Making workbench-network-stacks-arostcp-modules-inet6 in workbench/network/stacks/AROSTCP/modules/inet6
+Compiling  workbench/network/stacks/AROSTCP/bsdsocket/netinet6/in6.c 
+Compiling  workbench/network/stacks/AROSTCP/bsdsocket/netinet6/in6_family.c 
+Compiling  workbench/network/stacks/AROSTCP/bsdsocket/netinet6/in6_family_pcb.c 
+Compiling  workbench/network/stacks/AROSTCP/bsdsocket/netinet6/in6_family_raw.c 
+Compiling  workbench/network/stacks/AROSTCP/bsdsocket/netinet6/in6_family_udp.c 
+Compiling  workbench/network/stacks/AROSTCP/bsdsocket/netinet6/in6_proto.c 
+Compiling  workbench/network/stacks/AROSTCP/bsdsocket/netinet6/ip6_input.c 
+Compiling  workbench/network/stacks/AROSTCP/bsdsocket/netinet6/ip6_output.c 
+Compiling  workbench/network/stacks/AROSTCP/bsdsocket/netinet6/icmp6.c 
+Compiling  workbench/network/stacks/AROSTCP/bsdsocket/netinet6/nd6.c 
+Compiling  workbench/network/stacks/AROSTCP/bsdsocket/netinet6/nd6_nbr.c 
+Compiling  workbench/network/stacks/AROSTCP/bsdsocket/netinet6/nd6_rtr.c 
+Compiling  workbench/network/stacks/AROSTCP/bsdsocket/netinet6/mld6.c 
+Compiling  workbench/network/stacks/AROSTCP/bsdsocket/net/if_stf.c 
+Compiling  workbench/network/stacks/AROSTCP/bsdsocket/netinet6/in6_cksum.c 
+Compiling  workbench/network/stacks/AROSTCP/bsdsocket/net/netmodule_lib.c 
+Building Module  AROS/System/Network/AROSTCP/Libs/inet6.prot ...
+[MMAKE] Making workbench-network-stacks-arostcp-modules-netconfig in workbench/network/stacks/AROSTCP/modules/netconfig
+Compiling  workbench/network/stacks/AROSTCP/bsdsocket/kern/netconfig_module.c 
+Compiling  workbench/network/stacks/AROSTCP/bsdsocket/kern/netconfig_iface.c 
+Compiling  workbench/network/stacks/AROSTCP/bsdsocket/net/netmodule_lib.c 
+Building Module  AROS/System/Network/AROSTCP/Libs/netconfig.atcp ...
+[MMAKE] Making workbench-network-stacks-arostcp-modules-packet in workbench/network/stacks/AROSTCP/modules/packet
+Compiling  workbench/network/stacks/AROSTCP/bsdsocket/net/ipfilter.c 
+Compiling  workbench/network/stacks/AROSTCP/bsdsocket/net/bpf.c 
+Compiling  workbench/network/stacks/AROSTCP/bsdsocket/net/bpf_filter.c 
+Compiling  workbench/network/stacks/AROSTCP/bsdsocket/api/rs_bpf.c 
+Compiling  workbench/network/stacks/AROSTCP/bsdsocket/net/packet_module.c 
+Compiling  workbench/network/stacks/AROSTCP/bsdsocket/net/netmodule_lib.c 
+Building Module  AROS/System/Network/AROSTCP/Libs/packet.atcp ...
+[MMAKE] Making workbench-network-stacks-arostcp-modules-resolver in workbench/network/stacks/AROSTCP/modules/resolver
+Compiling  workbench/network/stacks/AROSTCP/bsdsocket/api/res_comp.c 
+Compiling  workbench/network/stacks/AROSTCP/bsdsocket/api/res_init.c 
+Compiling  workbench/network/stacks/AROSTCP/bsdsocket/api/res_mkquery.c 
+Compiling  workbench/network/stacks/AROSTCP/bsdsocket/api/res_query.c 
+Compiling  workbench/network/stacks/AROSTCP/bsdsocket/api/res_send.c 
+Compiling  workbench/network/stacks/AROSTCP/bsdsocket/api/dns_cache.c 
+Compiling  workbench/network/stacks/AROSTCP/bsdsocket/api/gethostnamadr.c 
+Compiling  workbench/network/stacks/AROSTCP/bsdsocket/api/gethtent.c 
+Compiling  workbench/network/stacks/AROSTCP/bsdsocket/api/rs_names.c 
+Compiling  workbench/network/stacks/AROSTCP/bsdsocket/api/resolver_module.c 
+Compiling  workbench/network/stacks/AROSTCP/bsdsocket/net/netmodule_lib.c 
+Building Module  AROS/System/Network/AROSTCP/Libs/resolver.atcp ...
+[MMAKE] Making workbench-network-stacks-arostcp-modules-transport in workbench/network/stacks/AROSTCP/modules/transport
+Compiling  workbench/network/stacks/AROSTCP/bsdsocket/netinet/inet_transport.c 
+Compiling  workbench/network/stacks/AROSTCP/bsdsocket/netinet/in_pcb.c 
+Compiling  workbench/network/stacks/AROSTCP/bsdsocket/netinet/raw_ip.c 
+Compiling  workbench/network/stacks/AROSTCP/bsdsocket/netinet/tcp_debug.c 
+Compiling  workbench/network/stacks/AROSTCP/bsdsocket/netinet/tcp_input.c 
+Compiling  workbench/network/stacks/AROSTCP/bsdsocket/netinet/tcp_output.c 
+Compiling  workbench/network/stacks/AROSTCP/bsdsocket/netinet/tcp_subr.c 
+Compiling  workbench/network/stacks/AROSTCP/bsdsocket/netinet/tcp_syncache.c 
+Compiling  workbench/network/stacks/AROSTCP/bsdsocket/netinet/tcp_timer.c 
+Compiling  workbench/network/stacks/AROSTCP/bsdsocket/netinet/tcp_usrreq.c 
+Compiling  workbench/network/stacks/AROSTCP/bsdsocket/netinet/tcp_cc_newreno.c 
+Compiling  workbench/network/stacks/AROSTCP/bsdsocket/netinet/tcp_cc_cubic.c 
+Compiling  workbench/network/stacks/AROSTCP/bsdsocket/netinet/tcp_ss.c 
+Compiling  workbench/network/stacks/AROSTCP/bsdsocket/netinet/tcp_rack.c 
+Compiling  workbench/network/stacks/AROSTCP/bsdsocket/netinet/udp_usrreq.c 
+Compiling  workbench/network/stacks/AROSTCP/bsdsocket/net/netmodule_lib.c 
+Building Module  AROS/System/Network/AROSTCP/Libs/transport.prot ...
+[MMAKE] Making kernel-amiga-m68k-amigavideo-fd in arch/m68k-amiga/hidd/amigavideo
+Generating AROS/Developer/SDK/fd/amigavideo_lib.fd
+[MMAKE] Making workbench-datatypes-jpeg-fd in workbench/classes/datatypes/jpeg
+Generating AROS/Developer/SDK/fd/jpeg_lib.fd
+[MMAKE] Making workbench-network-stacks-arostcp-bsdsocket in workbench/network/stacks/AROSTCP/bsdsocket
+Compiling  workbench/network/stacks/AROSTCP/bsdsocket/net/if.c 
+Compiling  workbench/network/stacks/AROSTCP/bsdsocket/net/if_loop.c 
+Compiling  workbench/network/stacks/AROSTCP/bsdsocket/net/pfil.c 
+Compiling  workbench/network/stacks/AROSTCP/bsdsocket/net/raw_cb.c 
+Compiling  workbench/network/stacks/AROSTCP/bsdsocket/net/raw_usrreq.c 
+Compiling  workbench/network/stacks/AROSTCP/bsdsocket/net/route.c 
+Compiling  workbench/network/stacks/AROSTCP/bsdsocket/net/radix.c 
+Compiling  workbench/network/stacks/AROSTCP/bsdsocket/net/if_sana.c 
+Compiling  workbench/network/stacks/AROSTCP/bsdsocket/net/netisr.c 
+Compiling  workbench/network/stacks/AROSTCP/bsdsocket/net/sana2config.c 
+Compiling  workbench/network/stacks/AROSTCP/bsdsocket/net/sana2copybuff.c 
+Compiling  workbench/network/stacks/AROSTCP/bsdsocket/net/sana2perror.c 
+Compiling  workbench/network/stacks/AROSTCP/bsdsocket/kern/amiga_main.c 
+Compiling  workbench/network/stacks/AROSTCP/bsdsocket/kern/amiga_time.c 
+Compiling  workbench/network/stacks/AROSTCP/bsdsocket/kern/amiga_config.c 
+Compiling  workbench/network/stacks/AROSTCP/bsdsocket/kern/amiga_netdb.c 
+Compiling  workbench/network/stacks/AROSTCP/bsdsocket/kern/amiga_request.c 
+Compiling  workbench/network/stacks/AROSTCP/bsdsocket/kern/amiga_cx.c 
+Compiling  workbench/network/stacks/AROSTCP/bsdsocket/kern/amiga_dhcp.c 
+Compiling  workbench/network/stacks/AROSTCP/bsdsocket/kern/amiga_rc.c 
+Compiling  workbench/network/stacks/AROSTCP/bsdsocket/kern/kern_synch.c 
+Compiling  workbench/network/stacks/AROSTCP/bsdsocket/kern/kern_malloc.c 
+Compiling  workbench/network/stacks/AROSTCP/bsdsocket/kern/uipc_mbuf.c 
+Compiling  workbench/network/stacks/AROSTCP/bsdsocket/kern/uipc_domain.c 
+Compiling  workbench/network/stacks/AROSTCP/bsdsocket/kern/uipc_socket.c 
+Compiling  workbench/network/stacks/AROSTCP/bsdsocket/kern/uipc_socket2.c 
+Compiling  workbench/network/stacks/AROSTCP/bsdsocket/kern/amiga_log.c 
+Compiling  workbench/network/stacks/AROSTCP/bsdsocket/kern/amiga_cstr.c 
+Compiling  workbench/network/stacks/AROSTCP/bsdsocket/kern/amiga_rexx.c 
+Compiling  workbench/network/stacks/AROSTCP/bsdsocket/kern/subr_prf.c 
+Compiling  workbench/network/stacks/AROSTCP/bsdsocket/kern/accesscontrol.c 
+Compiling  workbench/network/stacks/AROSTCP/bsdsocket/kern/config_var.c 
+Compiling  workbench/network/stacks/AROSTCP/bsdsocket/kern/kern_sysctl.c 
+Compiling  workbench/network/stacks/AROSTCP/bsdsocket/kern/amiga_netsvc.c 
+Compiling  workbench/network/stacks/AROSTCP/bsdsocket/kern/amiga_svcmgr.c 
+Compiling  workbench/network/stacks/AROSTCP/bsdsocket/kern/net_module.c 
+Compiling  workbench/network/stacks/AROSTCP/bsdsocket/kern/net_services.c 
+Compiling  workbench/network/stacks/AROSTCP/bsdsocket/kern/net_modload.c 
+Compiling  workbench/network/stacks/AROSTCP/bsdsocket/kern/net_demand.c 
+Compiling  workbench/network/stacks/AROSTCP/bsdsocket/kern/kern_random.c 
+Compiling  workbench/network/stacks/AROSTCP/bsdsocket/api/amiga_api.c 
+Compiling  workbench/network/stacks/AROSTCP/bsdsocket/api/amiga_libtables.c 
+Compiling  workbench/network/stacks/AROSTCP/bsdsocket/api/amiga_syscalls.c 
+Compiling  workbench/network/stacks/AROSTCP/bsdsocket/api/amiga_fdhooks.c 
+Compiling  workbench/network/stacks/AROSTCP/bsdsocket/api/amiga_sendrecv.c 
+Compiling  workbench/network/stacks/AROSTCP/bsdsocket/api/amiga_generic.c 
+Compiling  workbench/network/stacks/AROSTCP/bsdsocket/api/amiga_generic2.c 
+Compiling  workbench/network/stacks/AROSTCP/bsdsocket/api/amiga_libcalls.c 
+Compiling  workbench/network/stacks/AROSTCP/bsdsocket/api/amiga_errlists.c 
+Compiling  workbench/network/stacks/AROSTCP/bsdsocket/api/amiga_kernvars.c 
+Compiling  workbench/network/stacks/AROSTCP/bsdsocket/api/amiga_ndbent.c 
+Compiling  workbench/network/stacks/AROSTCP/bsdsocket/api/amiga_netstat.c 
+Compiling  workbench/network/stacks/AROSTCP/bsdsocket/api/getxbyy.c 
+Compiling  workbench/network/stacks/AROSTCP/bsdsocket/api/amiga_hostname.c 
+Compiling  workbench/network/stacks/AROSTCP/bsdsocket/api/allocdatabuffer.c 
+Compiling  workbench/network/stacks/AROSTCP/bsdsocket/api/amiga_roadshow.c 
+Compiling  workbench/network/stacks/AROSTCP/bsdsocket/api/miami_api.c 
+Compiling  workbench/network/stacks/AROSTCP/bsdsocket/api/miami_functable.c 
+Compiling  workbench/network/stacks/AROSTCP/bsdsocket/api/netservice_api.c 
+Compiling  workbench/network/stacks/AROSTCP/bsdsocket/api/netservice_functable.c 
+Compiling  workbench/network/stacks/AROSTCP/bsdsocket/api/if_indextoname.c 
+Compiling  workbench/network/stacks/AROSTCP/bsdsocket/api/if_nametoindex.c 
+Compiling  workbench/network/stacks/AROSTCP/bsdsocket/api/if_nameindex.c 
+Compiling  workbench/network/stacks/AROSTCP/bsdsocket/api/getifaddrs.c 
+Compiling  workbench/network/stacks/AROSTCP/bsdsocket/api/inet_pton.c 
+Compiling  workbench/network/stacks/AROSTCP/bsdsocket/api/inet_ntop.c 
+Compiling  workbench/network/stacks/AROSTCP/bsdsocket/api/resolver_stubs.c 
+Compiling  workbench/network/stacks/AROSTCP/bsdsocket/kern/admin_stubs.c 
+Compiling  workbench/network/stacks/AROSTCP/bsdsocket/kern/amiga_cstat.c 
+Compiling  workbench/network/stacks/AROSTCP/bsdsocket/net/packet_stubs.c 
+Compiling  workbench/network/stacks/AROSTCP/bsdsocket/kern/netconfig_stubs.c 
+Linking    AROS/System/Network/AROSTCP/C/AROSTCP...
+[MMAKE] Making workbench-network-stacks-arostcp-services-dhcp in workbench/network/stacks/AROSTCP/services/dhcp
+Linking    AROS/System/Network/Services/dhcpd...

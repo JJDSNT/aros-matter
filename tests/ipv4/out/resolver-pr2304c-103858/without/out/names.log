@@ -1,0 +1,18 @@
+hbn palerma-2.local 0 none h_errno=2
+hbn2 palerma-2.local 0 none h_errno=2
+gai palerma-2.local 0 error 2
+hbn arosbox.local 0 none h_errno=2
+hbn2 arosbox.local 0 none h_errno=2
+gai arosbox.local 0 error 2
+hbn nobody-here.local 0 none h_errno=2
+hbn2 nobody-here.local 0 none h_errno=2
+gai nobody-here.local 0 error 2
+hbn hostsonly.local 0 192.168.166.77
+hbn2 hostsonly.local 0 none h_errno=2
+gai hostsonly.local 0 4:192.168.166.77
+hbn both.local 0 192.168.166.77
+hbn2 both.local 0 none h_errno=2
+gai both.local 0 4:192.168.166.77
+hbn control.example 0 none h_errno=2
+hbn2 control.example 5 none h_errno=2
+gai control.example 5001 error 8

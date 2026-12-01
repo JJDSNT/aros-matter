@@ -1,0 +1,4 @@
+Execute SYS:System/Network/AROSTCP/S/startnet
+SYS:Developer/Debug/Tests/cunit/net/socket/cunit-net-pktinfo >SYS:out/1-boot.log
+Wait 10
+SYS:Developer/Debug/Tests/cunit/net/socket/cunit-net-pktinfo >SYS:out/2-later.log

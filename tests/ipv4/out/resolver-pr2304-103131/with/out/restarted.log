@@ -1,0 +1,3 @@
+hbn palerma-2.local 360 192.168.166.1 192.168.167.1
+hbn2 palerma-2.local 280 none h_errno=4
+gai palerma-2.local 255 6:fe80::1%2 6:fe80::e090:2aff:fe98:97bd%2 6:fe80::1%3 6:fe80::cd9:98ff:feae:58b0%3 4:192.168.166.1 4:192.168.167.1

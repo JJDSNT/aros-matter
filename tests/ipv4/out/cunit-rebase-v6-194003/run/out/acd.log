@@ -1,0 +1,32 @@
+SKIP the sysctl's limits, an unknown address: no IPv4 in the running stack
+
+
+     CUnit - A unit testing framework for C - Version 3.5.5-cunity
+     http://cunit.sourceforge.net/
+
+
+Suite: ACD_Suite
+  Test: the interface's address is ready ...passed
+  Test: a free address is tentative, then ready ...passed
+  Test: the host's address is duplicated ...passed
+  Test: the host's address as a host alias does not cut it off ...passed
+  Test: SIOCAIFADDR_ORIGIN ...passed
+  Test: dad_count 0: ready at once ...passed
+  Test: a reload keeps an address in use ready ...passed
+
+Run Summary       -      Run    Failed  Inactive   Skipped
+     Suites       :        1         0         0         0
+     Asserts      :        7         0       n/a       n/a
+     Tests        :        7         0         0         0
+
+Elapsed Time: 0.000(s)
+
+
+
+Run Summary       -      Run    Failed  Inactive   Skipped
+     Suites       :        1         0         0         0
+     Asserts      :        7         0       n/a       n/a
+     Tests        :        7         0         0         0
+
+Elapsed Time: 0.000(s)
+

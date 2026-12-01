@@ -1,0 +1,12 @@
+fe80::1 aros0 fe80::98c5:f1ff:fe80:2f60
+fe80::e090:2aff:fe98:97bd aros0 fe80::98c5:f1ff:fe80:2f60
+fe80::1 aros1 fe80::a480:89ff:fee3:6dbd
+fe80::cd9:98ff:feae:58b0 aros1 fe80::a480:89ff:fee3:6dbd
+::ffff:192.168.166.1 - ::ffff:192.168.166.2
+::ffff:192.168.167.1 - ::ffff:192.168.167.2
+fe80::1 aros0 fe80::2062:cdff:fee0:b661
+fe80::e090:2aff:fe98:97bd aros0 fe80::2062:cdff:fee0:b661
+fe80::1 aros1 fe80::e4ae:a6ff:fede:57b
+fe80::cd9:98ff:feae:58b0 aros1 fe80::e4ae:a6ff:fede:57b
+::ffff:192.168.166.1 - ::ffff:192.168.166.2
+::ffff:192.168.167.1 - ::ffff:192.168.167.2

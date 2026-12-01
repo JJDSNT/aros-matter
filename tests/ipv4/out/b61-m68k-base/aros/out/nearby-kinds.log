@@ -1,0 +1,8 @@
+Kinds of service on your local network (6 seconds)...
+
+  _arostest._tcp
+  _hosttest._tcp
+  Web server (HTTP)
+  _changetest._tcp
+
+Done.

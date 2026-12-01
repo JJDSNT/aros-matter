@@ -1,0 +1,36 @@
+SKIP close with data unread resets: no IPv4 in the running stack
+SKIP close with all data read sends FIN: no IPv4 in the running stack
+
+
+     CUnit - A unit testing framework for C - Version 3.5.5-cunity
+     http://cunit.sourceforge.net/
+
+
+Suite: TCP_Suite
+  Test: handshake ...passed
+  Test: getsockname/getpeername ...passed
+  Test: echo ...passed
+  Test: large transfer (window scaling) ...passed
+  Test: multiple connections (SYN cache) ...passed
+  Test: half-close (shutdown) ...passed
+  Test: connect refused ...passed
+  Test: TCP_MAXSEG ...passed
+  Test: close with data unread resets (IPv6) ...passed
+  Test: close with all data read sends FIN (IPv6) ...passed
+
+Run Summary       -      Run    Failed  Inactive   Skipped
+     Suites       :        1         0         0         0
+     Asserts      :       42         0       n/a       n/a
+     Tests        :       10         0         0         0
+
+Elapsed Time: 0.040(s)
+
+
+
+Run Summary       -      Run    Failed  Inactive   Skipped
+     Suites       :        1         0         0         0
+     Asserts      :       42         0       n/a       n/a
+     Tests        :       10         0         0         0
+
+Elapsed Time: 0.040(s)
+

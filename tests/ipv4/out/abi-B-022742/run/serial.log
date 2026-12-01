@@ -1,0 +1,6 @@
+[Bootstrap] RAM memory block allocated: 0x40c14000 - 0x50c14000 (268435456 bytes)
+[Bootstrap] Entering kernel at 0x40073000...
+[KRN] Protecting host process stack (0x00007ffe8a4b2a80 - 0x00007ffe8a4bca80)
+Xlib:  extension "XFree86-VidModeExtension" missing on display ":99".
+[AROSTCP] module library netconfig.atcp needs version 11 of the stack's services; this stack has version 10.
+[AROSTCP] module netconfig could not be started (error 43): the configuration cannot be read.

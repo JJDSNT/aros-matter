@@ -1,0 +1,13 @@
+Execute SYS:System/Network/AROSTCP/S/startnet
+Wait 10
+C:ifconfig eth1 >SYS:out/before.log
+Echo >SYS:out/ready1 r
+Lab w1
+If NOT EXISTS SYS:out/go1
+ Wait 1
+ Skip w1 BACK
+EndIf
+C:ifconfig eth1 >SYS:out/up0.log
+Wait 8
+C:ifconfig eth1 >SYS:out/up8.log
+C:srcprobe 192.168.167.2 192.168.167.1 >SYS:out/srcprobe.log

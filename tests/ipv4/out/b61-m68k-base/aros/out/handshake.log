@@ -1,0 +1,9 @@
+Contacting "HostTest" (_hosttest._tcp)...
+
+Reached "HostTest":
+  Host:  palerma-2.local
+  IP:    192.168.166.1
+  IP:    fe80::1%2
+  IP:    fe80::e090:2aff:fe98:97bd%2
+  Port:  9999
+  Info:  vers=1 a\ b c\\d

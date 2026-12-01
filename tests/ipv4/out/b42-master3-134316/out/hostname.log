@@ -1,0 +1,34 @@
+
+
+     CUnit - A unit testing framework for C - Version 3.5.5-cunity
+     http://cunit.sourceforge.net/
+
+
+Suite: HOSTNAME_Suite
+  Test: the mask set is the mask read ...FAILED
+    1. testHOSTNAME_MASK:/home/jaime/AROS-pr2218/developer/debug/test/net/socket/./cunit-net-hostname.c:105  - hostmask != 0
+  Test: a new name: the signal, gethostname(), HOSTNAME ...FAILED
+    1. testHOSTNAME_CHANGE:/home/jaime/AROS-pr2218/developer/debug/test/net/socket/./cunit-net-hostname.c:115  - hostmask != 0
+  Test: the same name: no signal ...FAILED
+    1. testHOSTNAME_SAME:/home/jaime/AROS-pr2218/developer/debug/test/net/socket/./cunit-net-hostname.c:131  - hostmask != 0
+  Test: two changes: one signal, the last name ...FAILED
+    1. testHOSTNAME_TWO_CHANGES:/home/jaime/AROS-pr2218/developer/debug/test/net/socket/./cunit-net-hostname.c:144  - hostmask != 0
+  Test: a name change is not an address change ...FAILED
+    1. testHOSTNAME_NOT_ADDRESS:/home/jaime/AROS-pr2218/developer/debug/test/net/socket/./cunit-net-hostname.c:156  - hostmask != 0
+
+Run Summary       -      Run    Failed  Inactive   Skipped
+     Suites       :        1         0         0         0
+     Asserts      :        5         5       n/a       n/a
+     Tests        :        5         5         0         0
+
+Elapsed Time: 0.020(s)
+
+
+
+Run Summary       -      Run    Failed  Inactive   Skipped
+     Suites       :        1         0         0         0
+     Asserts      :        5         5       n/a       n/a
+     Tests        :        5         5         0         0
+
+Elapsed Time: 0.000(s)
+

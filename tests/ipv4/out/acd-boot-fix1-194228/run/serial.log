@@ -1,0 +1,74 @@
+[Bootstrap] RAM memory block allocated: 0x405a0000 - 0x505a0000 (268435456 bytes)
+[Bootstrap] Entering kernel at 0x505a0000...
+[KRN] Protecting host process stack (0x00007fff7a5cf020 - 0x00007fff7a5d9020)
+Xlib:  extension "XFree86-VidModeExtension" missing on display ":99".
+[AROSTCP] module netconfig loaded from netconfig.atcp.
+[AROSTCP] module transport loaded from transport.prot (module inet needs it).
+[AROSTCP] module inet loaded from inet.prot.
+[AROSTCP] module inet6 loaded from inet6.prot.
+[tap] unit 0 attached to aros0
+[tap] [0] MTU 1500 (frame buffer 1514 bytes)
+[tap] [0] hardware address: 32:0e:2a:1e:96:a3
+[AROSTCP] eth0 is now online.
+[AROSTCP] eth0: probing 192.168.166.2
+
+[tap] unit 1 attached to aros1
+[tap] [1] MTU 1500 (frame buffer 1514 bytes)
+[tap] [1] hardware address: 32:41:4f:67:92:cb
+[AROSTCP] eth1 is now online.
+[AROSTCP] eth1: probing 192.168.167.2
+
+[AROSTCP] servicemgr: launched service 'dhcp' (SYS:System/Network/Services/dhcpd)
+[Wanderer:VolumeList]: IconWindowVolumeList__HandleFSUpdate(NotifyMessage @ 0000000049e07e50 -> 'EMU:')
+[AROSTCP] servicemgr: launched service 'timesync' (SYS:System/Network/Services/timesyncd)
+[AROSTCP] servicemgr: launched service 'mdns' (SYS:System/Network/Services/mdnsd)
+[AROSTCP] module netconfig unloaded (netconfig.atcp).
+[AROSTCP] eth0: probed, no conflict: 192.168.166.2
+
+[AROSTCP] eth0: probing 192.168.166.77
+
+[AROSTCP] module resolver loaded from resolver.atcp.
+[AROSTCP] eth1: probed, no conflict: 192.168.167.2
+
+[AROSTCP] eth0: probed, no conflict: 192.168.166.77
+
+[AROSTCP] eth0: probing 192.168.166.1
+
+[AROSTCP] eth0: duplicated while probing: 192.168.166.1 from E2:90:2A:98:97:BD
+
+[AROSTCP] eth0: probing 192.168.166.1
+
+[AROSTCP] eth0: duplicated while probing: 192.168.166.1 from E2:90:2A:98:97:BD
+
+[AROSTCP] eth0: probing 192.168.166.201
+
+[AROSTCP] eth0: probed, no conflict: 192.168.166.201
+
+[AROSTCP] module netconfig loaded from netconfig.atcp.
+[AROSTCP] module netconfig unloaded (netconfig.atcp).
+[Wanderer:VolumeList]: IconWindowVolumeList__HandleFSUpdate(NotifyMessage @ 0000000041d42640 -> 'EMU:')
+[Wanderer:VolumeList]: IconWindowVolumeList__HandleFSUpdate(NotifyMessage @ 0000000049b6a130 -> 'EMU:')
+[Wanderer:VolumeList]: IconWindowVolumeList__HandleFSUpdate(NotifyMessage @ 0000000049e073e0 -> 'EMU:')
+[Wanderer:VolumeList]: IconWindowVolumeList__HandleFSUpdate(NotifyMessage @ 0000000049c81780 -> 'EMU:')
+[AROSTCP] eth0: probing 192.168.166.77
+
+[AROSTCP] eth0: probed, no conflict: 192.168.166.77
+
+[AROSTCP] eth0: probing 192.168.166.1
+
+[AROSTCP] eth0: duplicated while probing: 192.168.166.1 from E2:90:2A:98:97:BD
+
+[AROSTCP] eth0: probing 192.168.166.1
+
+[AROSTCP] eth0: duplicated while probing: 192.168.166.1 from E2:90:2A:98:97:BD
+
+[AROSTCP] eth0: probing 192.168.166.201
+
+[AROSTCP] eth0: probed, no conflict: 192.168.166.201
+
+[AROSTCP] module netconfig loaded from netconfig.atcp.
+[AROSTCP] module netconfig unloaded (netconfig.atcp).
+[Wanderer:VolumeList]: IconWindowVolumeList__HandleFSUpdate(NotifyMessage @ 0000000041dd40b0 -> 'EMU:')
+[Wanderer:VolumeList]: IconWindowVolumeList__HandleFSUpdate(NotifyMessage @ 0000000041d479a0 -> 'EMU:')
+[Wanderer:VolumeList]: IconWindowVolumeList__HandleFSUpdate(NotifyMessage @ 00000000417545a0 -> 'EMU:')
+[Wanderer:VolumeList]: IconWindowVolumeList__HandleFSUpdate(NotifyMessage @ 0000000041754600 -> 'EMU:')

@@ -1,0 +1,2 @@
+Execute SYS:System/Network/AROSTCP/S/startnet
+SYS:Developer/Debug/Tests/cunit/net/socket/cunit-net-acd >SYS:out/acd.log

@@ -1,0 +1,56 @@
+
+
+     CUnit - A unit testing framework for C - Version 3.5.5-cunity
+     http://cunit.sourceforge.net/
+
+
+Suite: ACD_Suite
+  Test: the interface's address is ready ...passed
+  Test: a free address is tentative, then ready ...
+    192.168.166.77: ready after 4.40 s, flags 0
+passed
+  Test: the host's address is duplicated ...
+    192.168.166.1 (the host's): flags 2 after 0.50 s
+    a datagram to it went out on the link
+passed
+  Test: the host's address as a host alias does not cut it off ...
+    to 192.168.166.1 (duplicated here) from 192.168.166.2
+    from 192.168.166.2 to it: out on the link
+passed
+  Test: SIOCAIFADDR_ORIGIN ...passed
+  Test: dad_count 0: ready at once ...
+    dad_count was 3
+passed
+  Test: the sysctl's limits, an unknown address ...passed
+  Test: a reload keeps an address in use ready ...
+    after a reload: flags 0
+passed
+
+Run Summary       -      Run    Failed  Inactive   Skipped
+     Suites       :        1         0         0         0
+     Asserts      :       43         0       n/a       n/a
+     Tests        :        8         0         0         0
+
+Elapsed Time: 13.580(s)
+
+
+    192.168.166.77: ready after 4.80 s, flags 0
+
+    192.168.166.1 (the host's): flags 2 after 0.20 s
+    a datagram to it went out on the link
+
+    to 192.168.166.1 (duplicated here) from 192.168.166.2
+    from 192.168.166.2 to it: out on the link
+
+    dad_count was 3
+
+    after a reload: flags 0
+
+
+Run Summary       -      Run    Failed  Inactive   Skipped
+     Suites       :        1         0         0         0
+     Asserts      :       43         0       n/a       n/a
+     Tests        :        8         0         0         0
+
+Elapsed Time: 13.660(s)
+

@@ -1,0 +1,8 @@
+Execute SYS:System/Network/AROSTCP/S/startnet
+Wait 8
+SYS:Developer/Debug/Tests/cunit/net/socket/cunit-net-addrsig >SYS:out/1-addrsig.log
+SYS:Developer/Debug/Tests/cunit/net/socket/cunit-net-pmtu6 >SYS:out/2-pmtu6.log
+SYS:Developer/Debug/Tests/cunit/net/socket/cunit-net-clockstep >SYS:out/3-clockstep.log
+SYS:Developer/Debug/Tests/cunit/net/socket/cunit-net-pmtu6 >SYS:out/4-pmtu6.log
+SYS:Developer/Debug/Tests/cunit/net/socket/cunit-net-acd >SYS:out/5-acd.log
+SYS:Developer/Debug/Tests/cunit/net/socket/cunit-net-nd6cache >SYS:out/6-nd6cache.log

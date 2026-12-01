@@ -1,0 +1,2 @@
+rexx rc 0; signal yes (0 ms)
+gethostname "arosbox" (7); HOSTNAME 7 bytes, "arosbox"

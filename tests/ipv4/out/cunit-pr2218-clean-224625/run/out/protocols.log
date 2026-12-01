@@ -1,0 +1,75 @@
+CONFIG: inet=1 inet6=1 transport=1
+
+
+     CUnit - A unit testing framework for C - Version 3.5.5-cunity
+     http://cunit.sourceforge.net/
+
+
+Suite: PROTOCOLS_Suite
+  Test: one family runs at least, and the transports with it ...passed
+  Test: IPv4 sockets: every type made, or every one refused alike ...
+    socket(AF_INET, stream): descriptor 9
+    socket(AF_INET, datagram): descriptor 9
+    socket(AF_INET, raw, the family's ICMP): descriptor 9
+    socket(AF_INET, stream, TCP by number): descriptor 9
+    socket(AF_INET, datagram, UDP by number): descriptor 9
+passed
+  Test: IPv6 sockets: every type made, or every one refused alike ...
+    socket(AF_INET6, stream): descriptor 9
+    socket(AF_INET6, datagram): descriptor 9
+    socket(AF_INET6, raw, the family's ICMP): descriptor 9
+    socket(AF_INET6, stream, TCP by number): descriptor 9
+    socket(AF_INET6, datagram, UDP by number): descriptor 9
+passed
+  Test: a TCP connection over the IPv4 loopback ...passed
+  Test: a TCP connection over the IPv6 loopback ...passed
+  Test: a UDP datagram over the IPv4 loopback ...passed
+  Test: a UDP datagram over the IPv6 loopback ...passed
+  Test: getaddrinfo() for IPv4: its address, or none without the family ...
+    getaddrinfo("127.0.0.1", AF_INET): 0
+    getaddrinfo("127.0.0.1", AF_INET, AI_NUMERICHOST): 0
+passed
+  Test: getaddrinfo() for IPv6: its address, or none without the family ...
+    getaddrinfo("::1", AF_INET6): 0
+    getaddrinfo("::1", AF_INET6, AI_NUMERICHOST): 0
+passed
+  Test: an AF_INET6 listener takes IPv4 connections only when IPv4 runs ...
+    IPV6_V6ONLY cleared on the listener: yes
+passed
+
+Run Summary       -      Run    Failed  Inactive   Skipped
+     Suites       :        1         0         0         0
+     Asserts      :       90         0       n/a       n/a
+     Tests        :       10         0         0         0
+
+Elapsed Time: 0.040(s)
+
+
+    socket(AF_INET, stream): descriptor 9
+    socket(AF_INET, datagram): descriptor 9
+    socket(AF_INET, raw, the family's ICMP): descriptor 9
+    socket(AF_INET, stream, TCP by number): descriptor 9
+    socket(AF_INET, datagram, UDP by number): descriptor 9
+
+    socket(AF_INET6, stream): descriptor 9
+    socket(AF_INET6, datagram): descriptor 9
+    socket(AF_INET6, raw, the family's ICMP): descriptor 9
+    socket(AF_INET6, stream, TCP by number): descriptor 9
+    socket(AF_INET6, datagram, UDP by number): descriptor 9
+
+    getaddrinfo("127.0.0.1", AF_INET): 0
+    getaddrinfo("127.0.0.1", AF_INET, AI_NUMERICHOST): 0
+
+    getaddrinfo("::1", AF_INET6): 0
+    getaddrinfo("::1", AF_INET6, AI_NUMERICHOST): 0
+
+    IPV6_V6ONLY cleared on the listener: yes
+
+
+Run Summary       -      Run    Failed  Inactive   Skipped
+     Suites       :        1         0         0         0
+     Asserts      :       90         0       n/a       n/a
+     Tests        :       10         0         0         0
+
+Elapsed Time: 0.000(s)
+

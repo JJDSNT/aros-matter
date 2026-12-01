@@ -1,0 +1,4 @@
+192.168.166.2 ToolReg._arostest._tcp.local SRV IN-flush 45
+192.168.166.2 ToolReg._arostest._tcp.local TXT IN-flush 45
+192.168.166.2 ToolReg._arostest._tcp.local SRV IN-flush 45
+192.168.166.2 ToolReg._arostest._tcp.local TXT IN-flush 45

@@ -1,0 +1,8 @@
+Browsing _services._dns-sd._udp (Ctrl-C to stop)...
+
+Event    Instance                     Type                   Address          Port  TXT
+TYPE     _hosttest._tcp
+TYPE     _http._tcp
+TYPE     _arostest._tcp
+TYPE     _changetest._tcp
+NO TYPE  _changetest._tcp

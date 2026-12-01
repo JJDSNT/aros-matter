@@ -1,0 +1,33 @@
+cunit-net-packetmod: at program start the packet services are running (a program before this one used them)
+
+
+     CUnit - A unit testing framework for C - Version 3.5.5-cunity
+     http://cunit.sourceforge.net/
+
+
+Suite: PACKETMOD_Suite
+  Test: taken down it is not running; a request brings it ...passed
+  Test: bpf_open() loads it; an open capture keeps it ...
+    eth0 (link type 1): 2 IPv4, 2 IPv6 capturedpassed
+  Test: an enabled filter or a rule keeps it ...passed
+  Test: not installed: the calls fail as designed, traffic flows ...
+    loaded by name: 0passed
+
+Run Summary       -      Run    Failed  Inactive   Skipped
+     Suites       :        1         0         0         0
+     Asserts      :       60         0       n/a       n/a
+     Tests        :        4         0         0         0
+
+Elapsed Time: 0.520(s)
+
+
+    eth0 (link type 1): 2 IPv4, 3 IPv6 captured
+    loaded by name: 0
+
+Run Summary       -      Run    Failed  Inactive   Skipped
+     Suites       :        1         0         0         0
+     Asserts      :       60         0       n/a       n/a
+     Tests        :        4         0         0         0
+
+Elapsed Time: 0.520(s)
+

@@ -1,0 +1,2 @@
+rexx rc 0; signal yes (0 ms)
+gethostname "b42one" (6); HOSTNAME 6 bytes, "b42one"

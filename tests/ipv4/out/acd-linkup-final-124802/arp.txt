@@ -1,0 +1,6 @@
+12:48:19.658011 ARP, Request who-has 192.168.167.2 tell 0.0.0.0, length 72
+12:48:21.648088 ARP, Request who-has 192.168.167.2 tell 0.0.0.0, length 72
+12:48:23.172861 ARP, Request who-has 192.168.167.2 tell 0.0.0.0, length 72
+12:48:24.430133 ARP, Request who-has 192.168.167.2 tell 192.168.167.2, length 72
+12:48:26.514890 ARP, Request who-has 192.168.167.2 tell 192.168.167.2, length 72
+

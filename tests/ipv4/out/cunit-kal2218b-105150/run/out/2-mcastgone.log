@@ -1,0 +1,30 @@
+
+
+     CUnit - A unit testing framework for C - Version 3.5.5-cunity
+     http://cunit.sourceforge.net/
+
+
+Suite: MCASTGONE_Suite
+  Test: memberships on an interface that goes away are left ...
+    eth1 gone (index 5 was)
+passed
+  Test: the interface comes back ...passed
+
+Run Summary       -      Run    Failed  Inactive   Skipped
+     Suites       :        1         0         0         0
+     Asserts      :       14         0       n/a       n/a
+     Tests        :        2         0         0         0
+
+Elapsed Time: 0.040(s)
+
+
+    eth1 gone (index 6 was)
+
+
+Run Summary       -      Run    Failed  Inactive   Skipped
+     Suites       :        1         0         0         0
+     Asserts      :       14         0       n/a       n/a
+     Tests        :        2         0         0         0
+
+Elapsed Time: 0.040(s)
+

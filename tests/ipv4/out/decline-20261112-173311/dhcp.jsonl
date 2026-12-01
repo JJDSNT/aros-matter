@@ -1,0 +1,14 @@
+{"got": "DISCOVER", "mac": "3a:e5:78:c3:c3:c6", "requested": null, "t": 1794515595.406}
+{"sent": "OFFER", "yiaddr": "192.168.166.50", "t": 1794515595.406}
+{"got": "REQUEST", "mac": "3a:e5:78:c3:c3:c6", "requested": "192.168.166.50", "t": 1794515595.408}
+{"sent": "ACK", "yiaddr": "192.168.166.50", "t": 1794515595.409}
+{"got": "DECLINE", "mac": "3a:e5:78:c3:c3:c6", "requested": "192.168.166.50", "t": 1794515594.898}
+{"got": "DISCOVER", "mac": "3a:e5:78:c3:c3:c6", "requested": null, "t": 1794515604.903}
+{"sent": "OFFER", "yiaddr": "192.168.166.51", "t": 1794515604.903}
+{"got": "REQUEST", "mac": "3a:e5:78:c3:c3:c6", "requested": "192.168.166.51", "t": 1794515604.904}
+{"sent": "ACK", "yiaddr": "192.168.166.51", "t": 1794515604.904}
+{"got": "DECLINE", "mac": "3a:e5:78:c3:c3:c6", "requested": "192.168.166.51", "t": 1794515616.56}
+{"got": "DISCOVER", "mac": "3a:e5:78:c3:c3:c6", "requested": null, "t": 1794515625.005}
+{"sent": "OFFER", "yiaddr": "192.168.166.52", "t": 1794515625.005}
+{"got": "REQUEST", "mac": "3a:e5:78:c3:c3:c6", "requested": "192.168.166.52", "t": 1794515625.006}
+{"sent": "ACK", "yiaddr": "192.168.166.52", "t": 1794515625.006}

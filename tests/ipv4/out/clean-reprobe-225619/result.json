@@ -1,0 +1,28 @@
+{
+ "boot": "ok",
+ "events": [
+  [
+   0.0,
+   1
+  ],
+  [
+   0.8,
+   2
+  ],
+  [
+   61.2,
+   1
+  ],
+  [
+   67.2,
+   0
+  ]
+ ],
+ "released_at_s": 20.0,
+ "duplicated_at_s": 0.8,
+ "ready_again_at_s": 67.2,
+ "sanity": {
+  "duplicated_first": true,
+  "ok": true
+ }
+}

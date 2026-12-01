@@ -1,0 +1,6 @@
+fe80::1 aros0 fe80::a018:c0ff:fe30:d0fd
+fe80::e090:2aff:fe98:97bd aros0 fe80::a018:c0ff:fe30:d0fd
+fe80::1 aros1 fe80::8c08:1cff:fe40:246b
+fe80::cd9:98ff:feae:58b0 aros1 fe80::8c08:1cff:fe40:246b
+::ffff:192.168.166.1 - ::ffff:192.168.166.2
+::ffff:192.168.167.1 - ::ffff:192.168.167.2

@@ -1,0 +1,2 @@
+eth1: flags=8843<UP,BROADCAST,RUNNING,SIMPLEX,MULTICAST> mtu 1500
+	inet 192.168.167.2 netmask 0xffffff00 broadcast 192.168.167.255 duplicated

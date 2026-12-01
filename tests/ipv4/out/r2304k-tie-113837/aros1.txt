@@ -1,0 +1,8 @@
+1795099296.436409 192.168.167.2 arosbox-2.local A IN-flush 120 192.168.167.2
+1795099296.436409 192.168.167.2 arosbox-2.local AAAA IN-flush 120 fe80::2cc6:61ff:fe9b:63dd
+1795099296.436445 fe80::2cc6:61ff:fe9b:63dd arosbox-2.local A IN-flush 120 192.168.167.2
+1795099296.436445 fe80::2cc6:61ff:fe9b:63dd arosbox-2.local AAAA IN-flush 120 fe80::2cc6:61ff:fe9b:63dd
+1795099297.461510 192.168.167.2 arosbox-2.local A IN-flush 120 192.168.167.2
+1795099297.461510 192.168.167.2 arosbox-2.local AAAA IN-flush 120 fe80::2cc6:61ff:fe9b:63dd
+1795099297.461548 fe80::2cc6:61ff:fe9b:63dd arosbox-2.local A IN-flush 120 192.168.167.2
+1795099297.461548 fe80::2cc6:61ff:fe9b:63dd arosbox-2.local AAAA IN-flush 120 fe80::2cc6:61ff:fe9b:63dd

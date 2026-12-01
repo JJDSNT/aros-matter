@@ -1,0 +1,5 @@
+Resolving "BinReg" _arostest._tcp (Ctrl-C to stop)...
+RESOLVED BinReg                       arosbox.local:8083
+         address 192.168.166.2
+         address fe80::28e5:5dff:feb4:b0b2%2
+         TXT     bin=\x00\xffz

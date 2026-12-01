@@ -1,0 +1,14 @@
++;aros0;IPv6;HostWeb;_http._tcp;local
++;aros0;IPv6;AROS\032Share;_http._tcp;local
++;aros0;IPv4;HostWeb;_http._tcp;local
++;aros0;IPv4;AROS\032Share;_http._tcp;local
++;eth0;IPv6;HostWeb;_http._tcp;local
++;eth0;IPv4;HostWeb;_http._tcp;local
++;lo;IPv4;HostWeb;_http._tcp;local
+=;aros0;IPv6;HostWeb;_http._tcp;local;palerma-2.local;fe80::e090:2aff:fe98:97bd;8000;"path=/w"
+=;aros0;IPv6;AROS\032Share;_http._tcp;local;arosbox.local;192.168.166.2;8082;"path=/share"
+=;aros0;IPv4;HostWeb;_http._tcp;local;palerma-2.local;192.168.166.1;8000;"path=/w"
+=;aros0;IPv4;AROS\032Share;_http._tcp;local;arosbox.local;192.168.166.2;8082;"path=/share"
+=;eth0;IPv6;HostWeb;_http._tcp;local;palerma-2.local;fe80::215:5dff:fe43:b29a;8000;"path=/w"
+=;eth0;IPv4;HostWeb;_http._tcp;local;palerma-2.local;172.28.187.15;8000;"path=/w"
+=;lo;IPv4;HostWeb;_http._tcp;local;palerma-2.local;10.255.255.254;8000;"path=/w"

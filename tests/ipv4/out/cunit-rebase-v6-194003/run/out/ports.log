@@ -1,0 +1,34 @@
+SKIP TCP bind to port 0: no IPv4 in the running stack
+SKIP UDP bind to port 0: no IPv4 in the running stack
+SKIP bind to an address and port 0: no IPv4 in the running stack
+SKIP connect() without bind: no IPv4 in the running stack
+SKIP sendto() without bind: no IPv4 in the running stack
+
+
+     CUnit - A unit testing framework for C - Version 3.5.5-cunity
+     http://cunit.sourceforge.net/
+
+
+Suite: PORTS_Suite
+  Test: TCP6 bind to port 0 ...passed
+  Test: UDP6 bind to port 0 ...passed
+  Test: bind to an IPv6 address and port 0 ...passed
+  Test: connect() without bind (IPv6) ...passed
+  Test: sendto() without bind (IPv6) ...passed
+
+Run Summary       -      Run    Failed  Inactive   Skipped
+     Suites       :        1         0         0         0
+     Asserts      :       16         0       n/a       n/a
+     Tests        :        5         0         0         0
+
+Elapsed Time: 0.020(s)
+
+
+
+Run Summary       -      Run    Failed  Inactive   Skipped
+     Suites       :        1         0         0         0
+     Asserts      :       16         0       n/a       n/a
+     Tests        :        5         0         0         0
+
+Elapsed Time: 0.000(s)
+

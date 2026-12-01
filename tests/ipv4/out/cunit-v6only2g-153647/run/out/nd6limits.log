@@ -1,0 +1,34 @@
+
+
+     CUnit - A unit testing framework for C - Version 3.5.5-cunity
+     http://cunit.sourceforge.net/
+
+
+Suite: ND6_LIMITS_Suite
+  Test: the cache's limits ...
+    nd6_maxnbrs 256, nd6_maxheld 256, nd6_maxqlen 16
+passed
+  Test: past the held packets' limit, the oldest gives way ...
+    the three senders told: 0 64 64
+passed
+
+Run Summary       -      Run    Failed  Inactive   Skipped
+     Suites       :        1         0         0         0
+     Asserts      :       22         0       n/a       n/a
+     Tests        :        2         0         0         0
+
+Elapsed Time: 5.400(s)
+
+
+    nd6_maxnbrs 256, nd6_maxheld 256, nd6_maxqlen 16
+
+    the three senders told: 0 64 64
+
+
+Run Summary       -      Run    Failed  Inactive   Skipped
+     Suites       :        1         0         0         0
+     Asserts      :       22         0       n/a       n/a
+     Tests        :        2         0         0         0
+
+Elapsed Time: 5.360(s)
+

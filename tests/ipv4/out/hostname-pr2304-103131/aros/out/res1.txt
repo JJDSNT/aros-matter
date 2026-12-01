@@ -1,0 +1,6 @@
+hbn b42one.local 255 192.168.166.2
+hbn2 b42one.local 250 none h_errno=4
+gai b42one.local 255 6:fe80::44be:bcff:fe58:717a%2 4:192.168.166.2
+hbn arosbox.local 3000 none h_errno=1
+hbn2 arosbox.local 2995 none h_errno=1
+gai arosbox.local 3005 error 8

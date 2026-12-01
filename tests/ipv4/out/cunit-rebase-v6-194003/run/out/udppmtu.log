@@ -1,0 +1,31 @@
+eth0: no IPv4 address - skipping its IPv4 tests
+SKIP IP_DONTFRAG sets DF and refuses above the path MTU: no IPv4 in the running stack
+
+
+     CUnit - A unit testing framework for C - Version 3.5.5-cunity
+     http://cunit.sourceforge.net/
+
+
+Suite: UDPPMTU_Suite
+  Test: the IPv6 path MTU options and their defaults ...passed
+  Test: IPV6_PATHMTU gives the peer's path MTU ...passed
+  Test: IPV6_RECVPATHMTU tells the sender of a Packet Too Big ...passed
+  Test: IPV6_DONTFRAG refuses a datagram above the link MTU ...passed
+  Test: IPV6_USE_MIN_MTU and IPV6_DONTFRAG for multicast ...passed
+
+Run Summary       -      Run    Failed  Inactive   Skipped
+     Suites       :        1         0         0         0
+     Asserts      :       54         0       n/a       n/a
+     Tests        :        5         0         0         0
+
+Elapsed Time: 2.960(s)
+
+
+
+Run Summary       -      Run    Failed  Inactive   Skipped
+     Suites       :        1         0         0         0
+     Asserts      :       54         0       n/a       n/a
+     Tests        :        5         0         0         0
+
+Elapsed Time: 3.000(s)
+

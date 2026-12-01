@@ -1,0 +1,31 @@
+
+
+     CUnit - A unit testing framework for C - Version 3.5.5-cunity
+     http://cunit.sourceforge.net/
+
+
+Suite: ADMINMOD_Suite
+  Test: it is not loaded when the stack has started ...(loaded now; run with --first as the first network program to check the start)
+passed
+  Test: socket(PF_ROUTE) loads it; a route change arrives as a message; not unloaded while the socket is open ...passed
+  Test: GetRouteInfo() and the list calls load it; not unloaded while a list is out ...passed
+  Test: address changes signal programs without it, and do not load it ...passed
+  Test: without it: the calls' answers, and the route and address ioctls work ...passed
+
+Run Summary       -      Run    Failed  Inactive   Skipped
+     Suites       :        1         0         0         0
+     Asserts      :       70         0       n/a       n/a
+     Tests        :        5         0         0         0
+
+Elapsed Time: 0.040(s)
+
+(loaded now; run with --first as the first network program to check the start)
+
+
+Run Summary       -      Run    Failed  Inactive   Skipped
+     Suites       :        1         0         0         0
+     Asserts      :       70         0       n/a       n/a
+     Tests        :        5         0         0         0
+
+Elapsed Time: 0.020(s)
+

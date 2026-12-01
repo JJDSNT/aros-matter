@@ -1,0 +1,183 @@
+[Bootstrap] RAM memory block allocated: 0x40eeb000 - 0x50eeb000 (268435456 bytes)
+[Bootstrap] Entering kernel at 0x50eeb000...
+[KRN] Protecting host process stack (0x00007fff3945cda0 - 0x00007fff39466da0)
+Xlib:  extension "XFree86-VidModeExtension" missing on display ":99".
+[AROSTCP] module netconfig loaded from netconfig.atcp.
+[AROSTCP] module transport loaded from transport.prot (module inet needs it).
+[AROSTCP] module inet loaded from inet.prot.
+[AROSTCP] module inet6 loaded from inet6.prot.
+[tap] unit 0 attached to aros0
+[tap] [0] MTU 1500 (frame buffer 1514 bytes)
+[tap] [0] hardware address: 8a:1e:2a:22:4a:c9
+[AROSTCP] eth0 is now online.
+[tap] unit 1 attached to aros1
+[tap] [1] MTU 1500 (frame buffer 1514 bytes)
+[tap] [1] hardware address: b2:fb:16:e4:d1:2c
+[AROSTCP] eth1 is now online.
+[Wanderer:VolumeList]: IconWindowVolumeList__HandleFSUpdate(NotifyMessage @ 0000000042dc6c60 -> 'EMU:')
+[AROSTCP] module netconfig unloaded (netconfig.atcp).
+[AROSTCP] module resolver loaded from resolver.atcp.
+[Wanderer:VolumeList]: IconWindowVolumeList__HandleFSUpdate(NotifyMessage @ 00000000420a3650 -> 'EMU:')
+[Wanderer:VolumeList]: IconWindowVolumeList__HandleFSUpdate(NotifyMessage @ 0000000042698570 -> 'EMU:')
+[Wanderer:VolumeList]: IconWindowVolumeList__HandleFSUpdate(NotifyMessage @ 0000000042dd9d10 -> 'EMU:')
+[Wanderer:VolumeList]: IconWindowVolumeList__HandleFSUpdate(NotifyMessage @ 0000000042af7bd0 -> 'EMU:')
+[Wanderer:VolumeList]: IconWindowVolumeList__HandleFSUpdate(NotifyMessage @ 00000000428affb0 -> 'EMU:')
+[Wanderer:VolumeList]: IconWindowVolumeList__HandleFSUpdate(NotifyMessage @ 000000004272c550 -> 'EMU:')
+[Wanderer:VolumeList]: IconWindowVolumeList__HandleFSUpdate(NotifyMessage @ 00000000428a6f90 -> 'EMU:')
+[Wanderer:VolumeList]: IconWindowVolumeList__HandleFSUpdate(NotifyMessage @ 00000000428a6ff0 -> 'EMU:')
+[AROSTCP] ipfilter: initialized
+
+[AROSTCP] module packet loaded from packet.atcp.
+[AROSTCP] module admin loaded from admin.atcp.
+[Wanderer:VolumeList]: IconWindowVolumeList__HandleFSUpdate(NotifyMessage @ 0000000041fccf50 -> 'EMU:')
+[Wanderer:VolumeList]: IconWindowVolumeList__HandleFSUpdate(NotifyMessage @ 00000000428a6e90 -> 'EMU:')
+[Wanderer:VolumeList]: IconWindowVolumeList__HandleFSUpdate(NotifyMessage @ 0000000042022900 -> 'EMU:')
+[Wanderer:VolumeList]: IconWindowVolumeList__HandleFSUpdate(NotifyMessage @ 000000004200bf70 -> 'EMU:')
+[AROSTCP] module admin unloaded (admin.atcp).
+[AROSTCP] module admin loaded from admin.atcp.
+[AROSTCP] module admin is not unloaded: it is in use (error 16).
+[AROSTCP] module admin unloaded (admin.atcp).
+[AROSTCP] module admin loaded from admin.atcp.
+[AROSTCP] module admin is not unloaded: it is in use (error 16).
+[AROSTCP] module admin unloaded (admin.atcp).
+[AROSTCP] module admin loaded from admin.atcp.
+[AROSTCP] module admin is not unloaded: it is in use (error 16).
+[AROSTCP] module admin unloaded (admin.atcp).
+[AROSTCP] module admin loaded from admin.atcp.
+[AROSTCP] module admin is not unloaded: it is in use (error 16).
+[AROSTCP] module admin unloaded (admin.atcp).
+[AROSTCP] module admin is not loaded (AROSTCP/Without_admin is set): what needs it fails.
+[AROSTCP] AddInterfaceTagList() is not implemented
+
+[AROSTCP] module admin loaded from admin.atcp.
+[AROSTCP] module admin unloaded (admin.atcp).
+[AROSTCP] module admin loaded from admin.atcp.
+[AROSTCP] module admin unloaded (admin.atcp).
+[Wanderer:VolumeList]: IconWindowVolumeList__HandleFSUpdate(NotifyMessage @ 0000000042b2d050 -> 'EMU:')
+[Wanderer:VolumeList]: IconWindowVolumeList__HandleFSUpdate(NotifyMessage @ 0000000042dd9d70 -> 'EMU:')
+[AROSTCP] module admin loaded from admin.atcp.
+[AROSTCP] module admin is not unloaded: it is in use (error 16).
+[AROSTCP] module admin unloaded (admin.atcp).
+[AROSTCP] module admin loaded from admin.atcp.
+[AROSTCP] module admin is not unloaded: it is in use (error 16).
+[AROSTCP] module admin unloaded (admin.atcp).
+[AROSTCP] module admin loaded from admin.atcp.
+[AROSTCP] module admin is not unloaded: it is in use (error 16).
+[AROSTCP] module admin unloaded (admin.atcp).
+[AROSTCP] module admin loaded from admin.atcp.
+[AROSTCP] module admin is not unloaded: it is in use (error 16).
+[AROSTCP] module admin unloaded (admin.atcp).
+[AROSTCP] module admin is not loaded (AROSTCP/Without_admin is set): what needs it fails.
+[AROSTCP] AddInterfaceTagList() is not implemented
+
+[AROSTCP] module admin loaded from admin.atcp.
+[AROSTCP] module admin unloaded (admin.atcp).
+[AROSTCP] module admin loaded from admin.atcp.
+[AROSTCP] module admin unloaded (admin.atcp).
+[Wanderer:VolumeList]: IconWindowVolumeList__HandleFSUpdate(NotifyMessage @ 0000000042b18b90 -> 'EMU:')
+[Wanderer:VolumeList]: IconWindowVolumeList__HandleFSUpdate(NotifyMessage @ 00000000428a6cf0 -> 'EMU:')
+[AROSTCP] ipfilter: disabled
+
+[AROSTCP] ipfilter: cleaned up
+
+[AROSTCP] ipfilter: initialized
+
+[AROSTCP] ipfilter: disabled
+
+[AROSTCP] ipfilter: cleaned up
+
+[AROSTCP] ipfilter: initialized
+
+[AROSTCP] ipfilter: disabled
+
+[AROSTCP] ipfilter: cleaned up
+
+[AROSTCP] ipfilter: initialized
+
+[AROSTCP] ipfilter: disabled
+
+[AROSTCP] ipfilter: cleaned up
+
+[AROSTCP] ipfilter: initialized
+
+[AROSTCP] ipfilter: enabled
+
+[AROSTCP] packet cannot stop: the filter is enabled or holds rules (ipf -D -Fa, ipnat -C first).
+[AROSTCP] ipfilter: disabled
+
+[AROSTCP] ipfilter: disabled
+
+[AROSTCP] ipfilter: cleaned up
+
+[AROSTCP] ipfilter: initialized
+
+[AROSTCP] ipfilter: disabled
+
+[AROSTCP] ipfilter: cleaned up
+
+[Wanderer:VolumeList]: IconWindowVolumeList__HandleFSUpdate(NotifyMessage @ 000000004282a300 -> 'EMU:')
+[Wanderer:VolumeList]: IconWindowVolumeList__HandleFSUpdate(NotifyMessage @ 00000000428a6ef0 -> 'EMU:')
+[AROSTCP] ipfilter: initialized
+
+[AROSTCP] ipfilter: disabled
+
+[AROSTCP] ipfilter: cleaned up
+
+[AROSTCP] ipfilter: initialized
+
+[AROSTCP] ipfilter: disabled
+
+[AROSTCP] ipfilter: cleaned up
+
+[AROSTCP] ipfilter: initialized
+
+[AROSTCP] ipfilter: disabled
+
+[AROSTCP] ipfilter: cleaned up
+
+[AROSTCP] ipfilter: initialized
+
+[AROSTCP] ipfilter: disabled
+
+[AROSTCP] ipfilter: cleaned up
+
+[AROSTCP] ipfilter: initialized
+
+[AROSTCP] ipfilter: enabled
+
+[AROSTCP] packet cannot stop: the filter is enabled or holds rules (ipf -D -Fa, ipnat -C first).
+[AROSTCP] ipfilter: disabled
+
+[AROSTCP] ipfilter: disabled
+
+[AROSTCP] ipfilter: cleaned up
+
+[AROSTCP] ipfilter: initialized
+
+[AROSTCP] ipfilter: disabled
+
+[AROSTCP] ipfilter: cleaned up
+
+[Wanderer:VolumeList]: IconWindowVolumeList__HandleFSUpdate(NotifyMessage @ 00000000428a6da0 -> 'EMU:')
+[Wanderer:VolumeList]: IconWindowVolumeList__HandleFSUpdate(NotifyMessage @ 0000000042022800 -> 'EMU:')
+[Wanderer:VolumeList]: IconWindowVolumeList__HandleFSUpdate(NotifyMessage @ 0000000042022860 -> 'EMU:')
+[Wanderer:VolumeList]: IconWindowVolumeList__HandleFSUpdate(NotifyMessage @ 000000004201d630 -> 'EMU:')
+[Wanderer:VolumeList]: IconWindowVolumeList__HandleFSUpdate(NotifyMessage @ 000000004200bfd0 -> 'EMU:')
+[Wanderer:VolumeList]: IconWindowVolumeList__HandleFSUpdate(NotifyMessage @ 000000004200cf00 -> 'EMU:')
+[AROSTCP] module admin loaded from admin.atcp.
+[Wanderer:VolumeList]: IconWindowVolumeList__HandleFSUpdate(NotifyMessage @ 000000004200be80 -> 'EMU:')
+[Wanderer:VolumeList]: IconWindowVolumeList__HandleFSUpdate(NotifyMessage @ 0000000042c40800 -> 'EMU:')
+[Wanderer:VolumeList]: IconWindowVolumeList__HandleFSUpdate(NotifyMessage @ 0000000042b2ce30 -> 'EMU:')
+[Wanderer:VolumeList]: IconWindowVolumeList__HandleFSUpdate(NotifyMessage @ 0000000042b2ce90 -> 'EMU:')
+[Wanderer:VolumeList]: IconWindowVolumeList__HandleFSUpdate(NotifyMessage @ 0000000042c40860 -> 'EMU:')
+[Wanderer:VolumeList]: IconWindowVolumeList__HandleFSUpdate(NotifyMessage @ 000000004200bee0 -> 'EMU:')
+[Wanderer:VolumeList]: IconWindowVolumeList__HandleFSUpdate(NotifyMessage @ 0000000041fccfb0 -> 'EMU:')
+[Wanderer:VolumeList]: IconWindowVolumeList__HandleFSUpdate(NotifyMessage @ 0000000041fcd010 -> 'EMU:')
+[Wanderer:VolumeList]: IconWindowVolumeList__HandleFSUpdate(NotifyMessage @ 0000000041fcd070 -> 'EMU:')
+[Wanderer:VolumeList]: IconWindowVolumeList__HandleFSUpdate(NotifyMessage @ 000000004200cfe0 -> 'EMU:')
+[Wanderer:VolumeList]: IconWindowVolumeList__HandleFSUpdate(NotifyMessage @ 0000000041fa4000 -> 'EMU:')
+[Wanderer:VolumeList]: IconWindowVolumeList__HandleFSUpdate(NotifyMessage @ 0000000041fa4060 -> 'EMU:')
+[Wanderer:VolumeList]: IconWindowVolumeList__HandleFSUpdate(NotifyMessage @ 0000000042b2d0b0 -> 'EMU:')
+[Wanderer:VolumeList]: IconWindowVolumeList__HandleFSUpdate(NotifyMessage @ 00000000428a6c20 -> 'EMU:')
+[Wanderer:VolumeList]: IconWindowVolumeList__HandleFSUpdate(NotifyMessage @ 00000000428a6c80 -> 'EMU:')
+[Wanderer:VolumeList]: IconWindowVolumeList__HandleFSUpdate(NotifyMessage @ 00000000428a44c0 -> 'EMU:')

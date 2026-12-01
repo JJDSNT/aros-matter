@@ -1,0 +1,18 @@
+hbn palerma-2.local 300 192.168.166.1 192.168.167.1
+hbn2 palerma-2.local 375 none h_errno=4
+gai palerma-2.local 250 6:fe80::1%2 6:fe80::e090:2aff:fe98:97bd%2 6:fe80::1%3 6:fe80::cd9:98ff:feae:58b0%3 4:192.168.166.1 4:192.168.167.1
+hbn arosbox.local 255 192.168.166.2 192.168.167.2
+hbn2 arosbox.local 250 none h_errno=4
+gai arosbox.local 255 6:fe80::580e:2cff:fede:d4d%2 6:fe80::f03f:e9ff:fe79:4e55%3 4:192.168.166.2 4:192.168.167.2
+hbn nobody-here.local 3009 none h_errno=1
+hbn2 nobody-here.local 2986 none h_errno=1
+gai nobody-here.local 3005 error 8
+hbn hostsonly.local 0 192.168.166.77
+hbn2 hostsonly.local 3009 none h_errno=1
+gai hostsonly.local 3001 4:192.168.166.77
+hbn both.local 0 192.168.166.77
+hbn2 both.local 2990 none h_errno=1
+gai both.local 320 4:192.168.166.77
+hbn control.example 0 none h_errno=2
+hbn2 control.example 0 none h_errno=2
+gai control.example 5000 error 8

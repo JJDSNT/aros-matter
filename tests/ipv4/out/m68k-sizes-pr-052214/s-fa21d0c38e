@@ -1,0 +1,11 @@
+AROSTCP 248420
+admin.atcp 23788
+demo.atcp 7128
+dhclient 506668
+dhclient 506668
+inet.prot 60156
+inet6.prot 83396
+netconfig.atcp 27748
+packet.atcp 23712
+resolver.atcp 25304
+transport.prot 77492
