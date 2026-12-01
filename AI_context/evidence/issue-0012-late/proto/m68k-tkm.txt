@@ -1,0 +1,12 @@
+connect 0
+connect 0
+  Test: TCP bind to port 0 ...passed
+  Test: UDP bind to port 0 ...passed
+  Test: TCP6 bind to port 0 ...passed
+  Test: UDP6 bind to port 0 ...passed
+  Test: bind to an address and port 0 ...passed
+  Test: bind to an IPv6 address and port 0 ...passed
+  Test: connect() without bind ...passed
+  Test: connect() without bind (IPv6) ...passed
+  Test: sendto() without bind ...passed
+  Test: sendto() without bind (IPv6) ...passed

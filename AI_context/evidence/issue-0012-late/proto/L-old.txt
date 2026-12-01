@@ -1,0 +1,47 @@
+[KR] 4 bytes of fill 1, 252 left
+[KR] 2 bytes of fill 1, 250 left
+[KR] 4 bytes of fill 1, 246 left
+[KR] 4 bytes of fill 1, 242 left
+[KR] 4 bytes of fill 1, 238 left
+[KR] 2 bytes of fill 1, 236 left
+[KR] 2 bytes of fill 1, 234 left
+[KR] 2 bytes of fill 1, 232 left
+[KR] 2 bytes of fill 1, 230 left
+[KR] 2 bytes of fill 1, 228 left
+[KR] 2 bytes of fill 1, 226 left
+[KR] 2 bytes of fill 1, 224 left
+[MARK] S0-tcp
+[KR] 4 bytes of fill 1, 220 left
+[KR] 4 bytes of fill 1, 216 left
+[KEY] used: ISN
+[KR] 16 bytes past the pool
+[KR] 16 bytes past the pool
+[KEY] drawn at the first use
+[KR] 2 bytes of fill 1, 214 left
+[KEY] used: a SYN received
+[KR] 2 bytes of fill 1, 212 left
+[KR] 2 bytes of fill 1, 210 left
+[KR] 2 bytes of fill 1, 208 left
+[KR] 2 bytes of fill 1, 206 left
+[KR] 2 bytes of fill 1, 204 left
+[KR] 2 bytes of fill 1, 202 left
+[KR] 2 bytes of fill 1, 200 left
+[KR] 2 bytes of fill 1, 198 left
+[KR] 2 bytes of fill 1, 196 left
+[KR] 4 bytes of fill 1, 192 left
+[KR] 4 bytes of fill 1, 188 left
+[KEY] used: ISN
+[KR] 2 bytes of fill 1, 186 left
+[KEY] used: a SYN received
+[KR] 2 bytes of fill 1, 184 left
+[KR] 2 bytes of fill 1, 182 left
+[KR] 2 bytes of fill 1, 180 left
+[KR] 2 bytes of fill 1, 178 left
+[KR] 2 bytes of fill 1, 176 left
+[KR] 2 bytes of fill 1, 174 left
+[KR] 2 bytes of fill 1, 172 left
+[KR] 2 bytes of fill 1, 170 left
+[KR] 2 bytes of fill 1, 168 left
+[MARK] S0-end
+connect 0
+connect 0

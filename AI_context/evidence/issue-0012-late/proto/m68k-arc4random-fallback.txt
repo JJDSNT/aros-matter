@@ -1,0 +1,4 @@
+arc4random_buf 2: 253 us each
+arc4random_buf 16: 260 us each
+arc4random_buf 32: 260 us each
+arc4random_buf 256: 286 us each

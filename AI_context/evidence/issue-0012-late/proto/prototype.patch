@@ -1,0 +1,122 @@
+From 73330b3c05e61f6d4fa15ce529608ec71dde0b27 Mon Sep 17 00:00:00 2001
+From: Jaime Dias <jaimejosediasnt@gmail.com>
+Date: Tue, 1 Dec 2026 00:13:42 -0300
+Subject: [PATCH] PROTOTYPE: the TCP keys drawn when first used, past
+ kern_random()'s pool
+
+---
+ .../AROSTCP/bsdsocket/kern/kern_random.c      |  9 ++++-
+ .../AROSTCP/bsdsocket/netinet/tcp_subr.c      | 34 ++++++++++++++-----
+ 2 files changed, 34 insertions(+), 9 deletions(-)
+
+diff --git a/workbench/network/stacks/AROSTCP/bsdsocket/kern/kern_random.c b/workbench/network/stacks/AROSTCP/bsdsocket/kern/kern_random.c
+index 056701eb0c..d4c708dc29 100644
+--- a/workbench/network/stacks/AROSTCP/bsdsocket/kern/kern_random.c
++++ b/workbench/network/stacks/AROSTCP/bsdsocket/kern/kern_random.c
+@@ -28,6 +28,7 @@
+ #include <protos/kern/kern_random_protos.h>
+ 
+ #define POOL    256
++#define KEY     16              /* as long as this: a key, not of the pool's stock */
+ 
+ static UBYTE pool[POOL];
+ static int left;                        /* bytes not handed out, at the end of pool */
+@@ -36,8 +37,14 @@ void
+ kern_random(void *buf, size_t len)
+ {
+     UBYTE *p = buf;
+-    spl_t s = splnet();
++    spl_t s;
+ 
++    if(len >= KEY) {
++        arc4random_buf(buf, len);
++        return;
++    }
++
++    s = splnet();
+     while(len > 0) {
+         size_t n;
+         UBYTE *from;
+diff --git a/workbench/network/stacks/AROSTCP/bsdsocket/netinet/tcp_subr.c b/workbench/network/stacks/AROSTCP/bsdsocket/netinet/tcp_subr.c
+index 63a09815f5..46ab4a4733 100644
+--- a/workbench/network/stacks/AROSTCP/bsdsocket/netinet/tcp_subr.c
++++ b/workbench/network/stacks/AROSTCP/bsdsocket/netinet/tcp_subr.c
+@@ -81,6 +81,8 @@
+ #include <net/netcore_map.h>        /* always the last include */
+ 
+ u_int32_t tcp_secret_key[4];
++u_int32_t tcp_ts_key[4];
++static int tcp_keys;                    /* drawn */
+ 
+ /*
+  * The keyed hash of a connection: SipHash-2-4 (Aumasson and Bernstein) over
+@@ -139,6 +141,25 @@ tcp_siphash(const u_int32_t *key, const u_char *p, size_t len)
+     return v0 ^ v1 ^ v2 ^ v3;
+ }
+ 
++/*
++ * The ISN secret key (RFC 6528), also the SYN cookies' (tcp_syncookie_*), and
++ * the timestamp offsets' (RFC 7323 5.4), from arc4random_buf() (kern_random.c):
++ * when they are first needed, for the machine may have more entropy then than
++ * when the stack starts, and until then nothing has been made with them.
++ */
++static void
++tcp_drawkeys(void)
++{
++    spl_t s = splnet();
++
++    if(!tcp_keys) {
++        kern_random(tcp_secret_key, sizeof(tcp_secret_key));
++        kern_random(tcp_ts_key, sizeof(tcp_ts_key));
++        tcp_keys = 1;
++    }
++    splx(s);
++}
++
+ /* laddr and faddr: addresses of alen bytes (a family's inf_addrlen) */
+ u_int32_t
+ tcp_conn_hash(const u_int32_t *key, int use, int addrlen, const void *laddr,
+@@ -147,6 +168,9 @@ tcp_conn_hash(const u_int32_t *key, int use, int addrlen, const void *laddr,
+     u_char buf[1 + 2 * INP_ADDRMAX + 2 * sizeof(u_int16_t) + sizeof(u_int32_t)];
+     size_t alen = addrlen, n = 0;
+ 
++    if(!tcp_keys)
++        tcp_drawkeys();
++
+     buf[n++] = (u_char)use;
+     bcopy(laddr, buf + n, alen);
+     n += alen;
+@@ -184,8 +208,6 @@ tcp_new_isn(struct inpcb *inp)
+  * as FreeBSD and Linux do. The key is not the ISN's: with the same one,
+  * ISN - TSval would give the ISN clock away.
+  */
+-u_int32_t tcp_ts_key[4];
+-
+ u_int32_t
+ tcp_new_tsoff(struct inpcb *inp)
+ {
+@@ -491,12 +513,7 @@ tcp_init()
+     tcp_vars_register();
+     (void)netfamily_ifops_register(&transport_ifops);
+ 
+-    /*
+-     * The ISN secret key (RFC 6528), also the SYN cookies' (tcp_syncookie_*),
+-     * and the start of the ISN clock, from arc4random_buf() (kern_random.c).
+-     */
+-    kern_random(tcp_secret_key, sizeof(tcp_secret_key));
+-    kern_random(tcp_ts_key, sizeof(tcp_ts_key));        /* RFC 7323 5.4 */
++    /* The start of the ISN clock. The keys are drawn when first used. */
+     tcp_iss = (tcp_seq)kern_random32();
+     tcp_ccgen = 1;
+     tcp_cc_init();
+@@ -561,6 +578,7 @@ tcp_deinit()
+     tcp_autobuf_used = 0;
+     bzero((caddr_t)tcp_secret_key, sizeof(tcp_secret_key));
+     bzero((caddr_t)tcp_ts_key, sizeof(tcp_ts_key));
++    tcp_keys = 0;
+ }
+ 
+ /*
+-- 
+2.43.0
+

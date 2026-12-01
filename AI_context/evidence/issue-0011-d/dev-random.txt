@@ -1,0 +1,4 @@
+/dev/urandom: fd -1 errno 2
+/dev/random: fd -1 errno 2
+/dev/hwrng: fd -1 errno 2
+/dev/srandom: fd -1 errno 2

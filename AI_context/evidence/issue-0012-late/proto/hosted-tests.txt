@@ -1,0 +1,88 @@
+o-T1/out/cunit-net-frag6.log
+  Test: a large datagram leaves as all its fragments ...passed
+  Test: fragment offsets follow each other, M on all but the last ...passed
+  Test: the fragments reassemble to the datagram sent ...passed
+  Test: a datagram that fits is not fragmented ...passed
+  Test: fragment identifications are unpredictable ...passed
+o-T1/out/cunit-net-ports.log
+  Test: TCP bind to port 0 ...passed
+  Test: UDP bind to port 0 ...passed
+  Test: TCP6 bind to port 0 ...passed
+  Test: UDP6 bind to port 0 ...passed
+  Test: bind to an address and port 0 ...passed
+  Test: bind to an IPv6 address and port 0 ...passed
+  Test: connect() without bind ...passed
+  Test: connect() without bind (IPv6) ...passed
+  Test: sendto() without bind ...passed
+  Test: sendto() without bind (IPv6) ...passed
+o-T1/out/cunit-net-synalloc.log
+  Test: a port that does not listen leaves the SYN cache alone ...passed
+  Test: listen and accept (IPv4) ...passed
+  Test: listen and accept (IPv6) ...passed
+  Test: listen after every listener was closed ...passed
+  Test: listen twice on one socket ...passed
+o-T1/out/cunit-net-tcp.log
+  Test: handshake ...passed
+  Test: getsockname/getpeername ...passed
+  Test: echo ...passed
+  Test: large transfer (window scaling) ...passed
+  Test: multiple connections (SYN cache) ...passed
+  Test: half-close (shutdown) ...passed
+  Test: connect refused ...passed
+  Test: TCP_MAXSEG ...passed
+  Test: close with data unread resets ...passed
+  Test: close with data unread resets (IPv6) ...passed
+  Test: close with all data read sends FIN ...passed
+  Test: close with all data read sends FIN (IPv6) ...passed
+o-T1/out/cunit-net-tcpinfo.log
+  Test: an established connection (IPv4) ...
+  Test: an established connection (IPv6) ...
+  Test: the initial window, to a local destination (IPv4) ...
+  Test: the initial window, to a local destination (IPv6) ...
+  Test: slow start counts the bytes acknowledged ...
+  Test: HyStart++ does not end slow start without a delay ...
+  Test: a route's ssthresh reaches a new connection (IPv4) ...
+  Test: a route's ssthresh reaches a new connection (IPv6) ...
+  Test: the MSS never goes below net.inet.tcp.minmss ...
+  Test: a receiver ACKs at least every second segment ...
+  Test: an application-limited sender does not grow cwnd ...
+  Test: data moves the sequence numbers ...passed
+  Test: over the loopback the RTO is the floor ...
+  Test: an unanswered SYN backs off from 1 s ...
+  Test: a short buffer gets the start ...passed
+  Test: a full reassembly queue takes the segment that fills its hole ...
+  Test: without window scaling the window offered is 65535, not its low bits ...
+  Test: the accepted side has an RTT from the handshake ...
+  Test: socket buffers grow unless the application sized them ...
+  Test: with the ceilings at 0 no buffer grows ...
+  Test: two ends out of step do not answer each other for ever ...
+  Test: one write leaves in full-sized segments ...
+  Test: IPv6 connections in a row do not stall ...
+  Test: every protocol's default buffers can be reserved (IPv4) ...passed
+  Test: every protocol's default buffers can be reserved (IPv6) ...passed
+  Test: a listening socket reports LISTEN ...passed
+o-T1/out/cunit-net-tcpmss6.log
+  Test: TCP MSS over the link-local address fits the MTU ...passed
+  Test: TCP MSS over a unique local address fits the MTU ...passed
+o-T1/out/cunit-net-tcpsyn6.log
+  Test: the SYN asks for MSS, window scale, SACK and timestamps ...passed
+  Test: the SYN carries no T/TCP CC option ...passed
+o-T1/out/cunit-net-timers.log
+  Test: another task's deadline is the owner's work ...passed
+  Test: the timers run on under load ...passed
+o-T1/out/cunit-net-timestamp.log
+  Test: timeval and timespec layout ...passed
+  Test: the options, their defaults and errors ...passed
+  Test: no stamp without SO_TIMESTAMP ...passed
+  Test: SCM_TIMESTAMP at reception (IPv4) ...passed
+  Test: SCM_TIMESTAMP at reception (IPv6) ...passed
+  Test: SCM_MONOTONIC at reception (IPv4) ...passed
+  Test: SCM_MONOTONIC at reception (IPv6) ...passed
+  Test: datagrams received apart, stamps apart ...passed
+  Test: each datagram keeps its kind of stamp ...passed
+o-T1/out/cunit-net-udp.log
+  Test: sendto/recvfrom ...passed
+  Test: connected UDP ...passed
+  Test: multiple datagrams ...passed
+  Test: bind/getsockname ...passed
+  Test: a closed port keeps refusing, paced ...passed

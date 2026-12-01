@@ -1,0 +1,36 @@
+[MARK] S1-go
+[ENT] GetEntropy 16 for C:entgo, seeded 1
+[MARK] entgo: flags 7
+[ENT] GetEntropy 256 for AROSTCP, seeded 1
+[KR] 4 bytes of fill 1, 252 left
+[KR] 2 bytes of fill 1, 250 left
+[KR] 4 bytes of fill 1, 246 left
+[ENT] GetEntropy 4 for mdns, seeded 1
+[KR] 4 bytes of fill 1, 242 left
+[KR] 4 bytes of fill 1, 238 left
+[KR] 2 bytes of fill 1, 236 left
+[KR] 2 bytes of fill 1, 234 left
+[KR] 2 bytes of fill 1, 232 left
+[KR] 2 bytes of fill 1, 230 left
+[KR] 2 bytes of fill 1, 228 left
+[KR] 2 bytes of fill 1, 226 left
+[KR] 2 bytes of fill 1, 224 left
+[MARK] S1-tcp
+[KR] 4 bytes of fill 1, 220 left
+[KR] 4 bytes of fill 1, 216 left
+[KEY] used: ISN
+[KR] 16 bytes past the pool, strict answer 0
+[KR] 16 bytes past the pool, strict answer 0
+[KEY] drawn at the first use
+[KR] 2 bytes of fill 1, 214 left
+[KEY] used: a SYN received
+[KR] 2 bytes of fill 1, 212 left
+[KR] 2 bytes of fill 1, 210 left
+[KR] 2 bytes of fill 1, 208 left
+[KR] 2 bytes of fill 1, 206 left
+[KR] 2 bytes of fill 1, 204 left
+[KR] 2 bytes of fill 1, 202 left
+[KR] 2 bytes of fill 1, 200 left
+[KR] 2 bytes of fill 1, 198 left
+[KR] 2 bytes of fill 1, 196 left
+[MARK] S1-end
