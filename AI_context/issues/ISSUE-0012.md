@@ -1,7 +1,7 @@
 ---
 id: ISSUE-0012
 title: "AROSTCP: transição e rotação das chaves do TCP (tcp_secret_key, tcp_ts_key)"
-status: backlog
+status: doing
 priority: medium
 type: research
 owner: jaime
@@ -90,3 +90,4 @@ A reserva de `kern_random()` (256 bytes) pode guardar sobra de antes da semeadur
 - 2026-12-01: [desenho da renovação](../research/2026-12-01-tcp-keys-renewal-design.md), por uso e por estratégia; `tcpsynopt` e uso concorrente do protótipo feitos.
 - 2026-12-01: #2462 (rascunho): chaves por uso, primeiro uso, cookies renovados; efeitos da renovação medidos. [estratégia](../research/2026-12-01-security-hardening-strategy.md).
 - 2026-12-01: sem fonte tardia, o primeiro uso perde o ganho; recomendado ficar com chaves por uso e cookies. [Estratégia](../research/2026-12-01-entropy-final-strategy.md).
+- 2026-12-01: simplificada (`review/arostcp-tcp-keys-per-use`: chaves por uso, cookies renovados, contrato de `splnet()`); sem primeiro uso, sem outra justificativa; a anterior em `archive/arostcp-tcp-keys-first-use`. Revalidada (cookies 357 de 357; controle negativo 20 perdas; suíte 78 de 78; m68k). **Espera o #2449.**

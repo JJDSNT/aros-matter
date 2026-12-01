@@ -1,7 +1,7 @@
 ---
 id: ISSUE-0016
 title: "AROSTCP: a reserva de kern_random() atravessa a transição para semeado"
-status: doing
+status: done
 priority: medium
 type: bug
 owner: jaime
@@ -111,3 +111,4 @@ Medido com a pilha (m68k emulado, sem recurso): em cargas seguidas de 256 bytes 
 - 2026-12-01: série limpa do m68k, comparação das quatro formas e recomendação (recurso, com a ressalva do m68k). [estratégia](../research/2026-12-01-security-hardening-strategy.md). A conclusão "dentro do ruído" anterior foi retirada; a nova vale para a série limpa.
 - 2026-12-01: reavaliada sem semeamento: recomendado não alterar; S1 a S3 documentadas. [Estratégia](../research/2026-12-01-entropy-final-strategy.md).
 - 2026-12-01: **suspensa** até se saber se a decisão do Kal a abrange ([registro](../research/2026-12-01-entropy-decision.md)).
+- 2026-12-01: **encerrada: investigada, sem necessidade de intervenção na arquitetura atual** (não é "corrigida"; nenhum código upstream). Sem fonte tardia real na árvore não há deficiência concreta; o que se viu dela foi com fonte **simulada**. Custos e séries são reais: [série 2 do m68k](../evidence/issue-0016/m68k-series-2/README.md) (sem reserva com o fallback do master: -5,0%, p 0,016; com a 0017 sem diferença detectada). No mesmo dia o Nick escreveu no master (`d915efdb32`) que a pilha depende só de `arc4random_buf()` e a reserva evita uma chamada por pacote. Protótipos em `archive/entropy-stock`, `archive/arostcp-random-*`.

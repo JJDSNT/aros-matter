@@ -6,7 +6,7 @@ Atualizado: 2026-11-09
 
 ## Agora (2026-12-01)
 
-**Security hardening: [estratégia, PRs e bloqueios](research/2026-12-01-security-hardening-strategy.md).** **Vigente: [decisão do Kal](research/2026-12-01-entropy-decision.md): semear é do consumidor; crédito, C e D rejeitadas; 0016, 0017 e netmidid suspensas.** **Reorganização dos PRs: [proposta](research/2026-12-01-pr-reorganization.md), a aprovar; drafts deixam de ser o padrão.** Abertos: #2449, #2450, #2451, #2452, #2456 a #2462. Publicado nada do B3.
+**Security hardening: [estratégia, PRs e bloqueios](research/2026-12-01-security-hardening-strategy.md).** **Vigente: [encerramento técnico](research/2026-12-01-entropy-closing.md): #2452 reduzido, #2464 (0017) aberto, netmidid espera o #2464, 0012 espera o #2449, 0016 encerrada sem intervenção.** **Vigente: [decisão do Kal](research/2026-12-01-entropy-decision.md): semear é do consumidor; crédito, C e D rejeitadas; 0016, 0017 e netmidid suspensas.** **Reorganização dos PRs: [proposta](research/2026-12-01-pr-reorganization.md), a aprovar; drafts deixam de ser o padrão.** Abertos: #2449, #2450, #2451, #2452, #2456 a #2462. Publicado nada do B3.
 
 ## Agora (2026-11-30)
 
