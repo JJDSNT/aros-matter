@@ -1,4 +1,4 @@
-From 23f17520cb34d76e43b55b1ffca0d5a3b934ddae Mon Sep 17 00:00:00 2001
+From c9e7c306278f0ff8b12ac331297eb3c65ae3b50a Mon Sep 17 00:00:00 2001
 From: Jaime Dias <jaimejosediasnt@gmail.com>
 Date: Mon, 30 Nov 2026 21:24:33 -0300
 Subject: [PATCH] entropy.resource: credit is for the system's own sources, a
@@ -9,9 +9,6 @@ filled it; nothing read it. What the back-end brings goes into a pool, with a
 low estimate of its own, and into the key when it makes 256 bits: doses with
 output in between could be guessed one by one. AddEntropy()'s data is mixed in
 as before, without credit. The three calls are as they were.
-
-Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
-Claude-Session: https://claude.ai/code/session_017akNWsH5nLQ3NbG6LbJo1x
 ---
  arch/all-pc/entropy/entropy_hw.c              |  5 ++
  arch/arm-native/entropy/entropy_hw.c          |  1 +

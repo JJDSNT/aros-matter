@@ -1,4 +1,4 @@
-From 4305cd54945a326437e0b0a337e8193143faea42 Mon Sep 17 00:00:00 2001
+From 9a246daba0b91234192046e8e8d04a6fdaabf5c9 Mon Sep 17 00:00:00 2001
 From: Jaime Dias <jaimejosediasnt@gmail.com>
 Date: Mon, 30 Nov 2026 21:24:20 -0300
 Subject: [PATCH] entropy.resource: seed material cannot cancel itself
@@ -9,9 +9,6 @@ the software collector may. The key is diffused after each 32 bytes.
 
 The test builds the resource's own source, and has the block function's vector
 of RFC 8439 too.
-
-Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
-Claude-Session: https://claude.ai/code/session_017akNWsH5nLQ3NbG6LbJo1x
 ---
  .../debug/test/entropy/cunit-entropy-mix.c    | 97 +++++++++++++++++++
  developer/debug/test/entropy/mmakefile.src    |  5 +-

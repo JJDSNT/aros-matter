@@ -19,7 +19,3 @@ The stack in these runs was a master of before #2448, which changes nothing in `
 **Limit:** the second test does not catch either mutant: the race itself is too narrow to be hit on purpose. It is the first that guards the fix; the second checks that the timers go on.
 
 Not tested: real hardware.
-
-🤖 Generated with [Claude Code](https://claude.com/claude-code)
-
-https://claude.ai/code/session_017akNWsH5nLQ3NbG6LbJo1x
