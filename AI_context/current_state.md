@@ -6,7 +6,7 @@ Atualizado: 2026-11-09
 
 ## Agora (2026-12-01)
 
-**CAMD 43 e DNS-SD 2: [preservação e retomada](research/2026-12-01-camd43-dnssd2-preservation.md): hashes, `archive/*` do fork, bundles locais; ler antes de mexer, rebasear ou fechar (#1972, #2101, #2364, #2447).**
+**CAMD 43 (#2101) e DNS-SD 2 (#2447): frentes ATIVAS no roadmap.** PRs fechados em 2026-12-01 a pedido do Kal, a reabrir quando #1972 e #2364 entrarem e os bloqueios caírem; não é abandono nem encerramento. **[Preservação e retomada](research/2026-12-01-camd43-dnssd2-preservation.md): hashes, `archive/*` do fork, bundles locais; ler antes de mexer, rebasear ou fechar (#1972, #2101, #2364, #2447).**
 
 **Security hardening: [estratégia, PRs e bloqueios](research/2026-12-01-security-hardening-strategy.md).** **Vigente: [encerramento técnico](research/2026-12-01-entropy-closing.md): #2452 reduzido, #2464 (0017) aberto, netmidid espera o #2464, 0012 espera o #2449, 0016 encerrada sem intervenção.** Fundamento: [decisão do Kal](research/2026-12-01-entropy-decision.md). **Reorganização dos PRs: [proposta](research/2026-12-01-pr-reorganization.md), a aprovar; drafts deixam de ser o padrão.** Abertos: #2449, #2450, #2451, #2452, #2456 a #2462. Publicado nada do B3.
 
@@ -484,6 +484,6 @@ O binutils só mudou em 31/07 (`c0bb54d821`, RISC-V); se B/C não explicarem, o 
 
 - **Ambiente:** `~/aros-build-b61-hosted` (`~/AROS-b61` `4173fca3e9` = master `746c36819d` + #2364) atualizado por completo. `21200a1a87` ("SMP back on the original task model") mudou a `struct Task`: binários de antes e de depois **não convivem** (queda em `RemHead`, `pr_MsgPort`). O build incremental não basta: os `.o` antigos do AROS e o AHI tiveram de ser apagados. Os PRs foram compilados em overlays sobre essa build (`nsb.sh`), sem recompilar a árvore.
 - m68k: `~/aros-build-b35c-m68k` (master `83004d5cc9`), mdnsd ligado com o SDK dela; `tests/mdns/dnssd.sh` agora marca a tarefa `mdns`, o nome real do serviço.
-- #2447, pendências: merge do #2364 e rebase; m68k de novo; NetServices à mão.
+- #2447 (fechado por ora em 2026-12-01, a reabrir; frente ativa), pendências: merge do #2364 e rebase; m68k de novo; NetServices à mão.
 - Não olhado: uma falha em uma execução do `netmidid.sh` no master ("host sees AROS MIDI (2), AppleMIDI").
 - Correção de segurança do AROSTCP: PR próprio, depois das validações (compilar no master, CUnit, IPv6, m68k); ainda não iniciada.
