@@ -1,0 +1,1 @@
+struct Library { int x; };

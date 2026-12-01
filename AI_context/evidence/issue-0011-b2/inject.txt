@@ -1,0 +1,44 @@
+== tree c83da9ac85
+x86, words of 8 bytes: ok
+x86, words of 4 bytes: ok
+bcm2835: ok
+== mutant zero
+  FAILED line 22: e.eb_Seeded && bytes == 16384
+  FAILED line 23: !e.eb_HWGather && !e.eb_Seeded
+  FAILED line 27: n == 64 && z == 0
+x86, words of 8 bytes: FAILED
+  FAILED line 22: e.eb_Seeded && bytes == 16384
+  FAILED line 23: !e.eb_HWGather && !e.eb_Seeded
+  FAILED line 27: n == 64 && z == 0
+x86, words of 4 bytes: FAILED
+bcm2835: ok
+== mutant credit
+  FAILED line 20: e.eb_Seeded && bytes == 16384
+  FAILED line 21: e.eb_Seeded && bytes == 16384
+  FAILED line 22: e.eb_Seeded && bytes == 16384
+  FAILED line 29: n == 64 && bits == 3 * sizeof(xword)
+x86, words of 8 bytes: FAILED
+  FAILED line 20: e.eb_Seeded && bytes == 16384
+  FAILED line 21: e.eb_Seeded && bytes == 16384
+  FAILED line 22: e.eb_Seeded && bytes == 16384
+  FAILED line 29: n == 64 && bits == 3 * sizeof(xword)
+x86, words of 4 bytes: FAILED
+bcm2835: ok
+== mutant topup
+  FAILED line 29: n == 64 && bits == 3 * sizeof(xword)
+x86, words of 8 bytes: FAILED
+  FAILED line 29: n == 64 && bits == 3 * sizeof(xword)
+x86, words of 4 bytes: FAILED
+bcm2835: ok
+== mutant nowarm
+x86, words of 8 bytes: ok
+x86, words of 4 bytes: ok
+  FAILED line 22: e.eb_HWGather && n_write == 3
+  FAILED line 23: log_off[0] == 0x10 && log_off[1] == 4 && log_val[1] == 0x40000 && log_off[2] == 0 && (log_val[2] & 1)
+  FAILED line 24: one() == 0 && !e.eb_Seeded && e.eb_Bits == 0
+bcm2835: FAILED
+== mutant order
+x86, words of 8 bytes: ok
+x86, words of 4 bytes: ok
+  FAILED line 23: log_off[0] == 0x10 && log_off[1] == 4 && log_val[1] == 0x40000 && log_off[2] == 0 && (log_val[2] & 1)
+bcm2835: FAILED

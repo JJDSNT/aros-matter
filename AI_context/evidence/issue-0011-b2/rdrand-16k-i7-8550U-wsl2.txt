@@ -1,0 +1,3 @@
+16 KB of RDRAND: 3918 us
+16 KB of RDRAND: 3839 us
+16 KB of RDRAND: 3785 us

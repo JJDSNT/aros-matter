@@ -1,0 +1,63 @@
+From c83da9ac8546cb142495801a4e413af55510d50d Mon Sep 17 00:00:00 2001
+From: Jaime Dias <jaimejosediasnt@gmail.com>
+Date: Mon, 30 Nov 2026 23:10:31 -0300
+Subject: [PATCH 3/3] entropy.resource: the Broadcom RNG's warm-up
+
+Its first numbers are to be discarded; Linux, FreeBSD and NetBSD say how many
+before they enable it, this did not. It has nothing until then, so it is no
+longer put aside for having nothing at once.
+---
+ arch/arm-native/entropy/entropy_hw.c | 19 ++++++++-----------
+ 1 file changed, 8 insertions(+), 11 deletions(-)
+
+diff --git a/arch/arm-native/entropy/entropy_hw.c b/arch/arm-native/entropy/entropy_hw.c
+index 3ddb2e1d71..6e9cc658d4 100644
+--- a/arch/arm-native/entropy/entropy_hw.c
++++ b/arch/arm-native/entropy/entropy_hw.c
+@@ -28,6 +28,7 @@
+ 
+ #define BCM_RNG_CTRL_ENABLE     (1U << 0)
+ #define BCM_RNG_INT_DISABLE     (1U << 0)
++#define BCM_RNG_STATUS_WARMUP   0x00040000U     /* written: bits to discard */
+ #define BCM_RNG_STATUS_COUNT    0xff000000U
+ #define BCM_RNG_STATUS_SHIFT    24
+ 
+@@ -126,8 +127,6 @@ void Entropy_HW_Init(struct EntropyBase *EntropyBase)
+ {
+     IPTR peripheral_base;
+     volatile UBYTE *base;
+-    UBYTE probe[sizeof(ULONG)];
+-    ULONG bits;
+ 
+     EntropyBase->eb_HWGather = NULL;
+     EntropyBase->eb_HWData = NULL;
+@@ -148,19 +147,17 @@ void Entropy_HW_Init(struct EntropyBase *EntropyBase)
+ 
+     /* Keep the RNG interrupt masked: this resource polls the small FIFO. */
+     bcm_rng_write(base, BCM_RNG_INT_MASK, BCM_RNG_INT_DISABLE);
++
++    /* The first numbers are "less random", Broadcom says: they are discarded.
++       Before it is enabled, as in Linux, FreeBSD and NetBSD. */
++    bcm_rng_write(base, BCM_RNG_STATUS, BCM_RNG_STATUS_WARMUP);
+     bcm_rng_write(base, BCM_RNG_CTRL,
+                   bcm_rng_read(base, BCM_RNG_CTRL) | BCM_RNG_CTRL_ENABLE);
+ 
+-    /* Confirm that the block produces data before advertising it. */
++    /* It may well have nothing until these are gone: that is not waited for
++       here, and no reason to do without it. Until then it brings nothing and
++       earns nothing. */
+     EntropyBase->eb_HWData = (APTR)base;
+-    if (bcm_rng_gather(EntropyBase, probe, sizeof(probe), &bits) == 0)
+-    {
+-        EntropyBase->eb_HWData = NULL;
+-        Entropy_Wipe(probe, sizeof(probe));
+-        return;
+-    }
+-
+-    Entropy_Wipe(probe, sizeof(probe));
+     EntropyBase->eb_HWGather = bcm_rng_gather;
+     EntropyBase->eb_Flags |= EIF_HARDWARE;
+ }
+-- 
+2.43.0
+

@@ -87,3 +87,22 @@ Recomendação: `getentropy()` na D; o núcleo comum só se a D o pedir; nada p�
 | Fonte atrasada | tenta na própria chamada | vem por qualquer `GetEntropy()` |
 
 O protótipo local tem os dois. Recomendação provisória: levar **só a flag** aos mantenedores como mínimo, com a chamada como opção. Muda a direção C4 com C2 escolhida em 2026-11-30: decisão do mantenedor.
+
+## B2 implementada localmente (`review/entropy-sources`, sobre o #2452, sem push)
+
+`6eb0b20ec1` o back-end diz o crédito (RDRAND 512:1); `ec466ed9fd` zero do RDSEED é recusa; `c83da9ac85` aquecimento da Broadcom. [Evidência](../evidence/issue-0011-b2).
+
+Política:
+- **RDRAND:** 1/64 bit por byte; sozinho semeia com 16 KB (até 512 coletas na partida). O 512:1 da Intel vale para o gerador da **Intel**; para AMD não há documento lido: pendente. RDSEED segue em 1 bit por byte. Quando RDRAND completa RDSEED, cada byte vale o da sua instrução.
+- **Consequência:** numa CPU só com RDRAND, depois de semear, o que ele traz só entra na chave a cada 256 chamadas (antes do #2452, em todas). Vale para recuperar de vazamento do estado, não para a semente.
+- **RDSEED:** 0 é recusa em qualquer CPU e tamanho, sem lista de modelos. A AMD dá essa saída; o Linux desliga o RDSEED nos modelos afetados. Perda em palavras boas: 1 em 2^32 ou menos.
+- **Broadcom:** máscara, aquecimento 0x40000, ligar, sem ler antes. A sonda que desistia se a fonte não respondesse logo saiu: durante o aquecimento não há dados. `EIF_HARDWARE` passa a dizer "encontrada pela árvore de dispositivos", não "respondeu".
+
+| | Documentação | Emulado ou injetado | Físico |
+|---|---|---|---|
+| RDRAND 512:1 | Intel 5.2.6 | 16 KB para semear, 3 caminhos; mutantes do crédito e da mistura falham; 16 KB em 3,5 ms no i7-8550U (WSL2) | partida de PC só com RDRAND: **pendente**; AMD: **pendente** |
+| RDSEED zero | AMD-SB-7055 | zeros sempre, um em quatro bons, recusa; palavras de 64 e de 32 bits simuladas; mutante falha | Zen 5 afetado: **pendente**; i386 nativo: **pendente** |
+| Broadcom | Linux, FreeBSD, NetBSD | modelo com aquecimento, sem resposta e morte posterior; QEMU raspi3b: acessos e ordem (o QEMU não aquece); dois mutantes falham | tempo e qualidade do aquecimento, firmware, escrever com o RNG já ligado: **pendente** |
+
+Hosted com B2 e com B2 + C: `cunit-entropy-mix` 6 de 6, `cunit-entropy` 11 de 11. i386, x86_64 e aarch64: só compilados isolados, o último só sintaxe.
+

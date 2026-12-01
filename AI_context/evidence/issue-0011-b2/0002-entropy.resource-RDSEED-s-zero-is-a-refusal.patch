@@ -1,0 +1,32 @@
+From ec466ed9fdcea6a74ad01332d4e8bf7d713737e7 Mon Sep 17 00:00:00 2001
+From: Jaime Dias <jaimejosediasnt@gmail.com>
+Date: Mon, 30 Nov 2026 23:10:31 -0300
+Subject: [PATCH 2/3] entropy.resource: RDSEED's zero is a refusal
+
+Some CPUs' 16- and 32-bit RDSEED gives 0 with the carry set when it has nothing
+(AMD-SB-7055, CVE-2025-62626); i386 uses the 32-bit form. AMD's advice is to
+take 0 for a refusal and ask again. Of any CPU and size, so as not to keep a
+list; RDRAND is as it was.
+---
+ arch/all-pc/entropy/entropy_hw.c | 5 ++++-
+ 1 file changed, 4 insertions(+), 1 deletion(-)
+
+diff --git a/arch/all-pc/entropy/entropy_hw.c b/arch/all-pc/entropy/entropy_hw.c
+index 15ed0ff37b..2383651770 100644
+--- a/arch/all-pc/entropy/entropy_hw.c
++++ b/arch/all-pc/entropy/entropy_hw.c
+@@ -104,7 +104,10 @@ static int hw_word(int use_seed, xword *v)
+ 
+     for (tries = 0; tries < 64; tries++)
+     {
+-        if (use_seed ? hw_rdseed(v) : hw_rdrand(v))
++        /* RDSEED's 0 is no answer: the 16- and 32-bit forms of some CPUs give
++           it with the carry set when there is none (AMD-SB-7055; i386 uses
++           the 32-bit form). Of good words that loses none to speak of. */
++        if (use_seed ? (hw_rdseed(v) && *v != 0) : hw_rdrand(v))
+             return 1;
+         hw_pause();
+     }
+-- 
+2.43.0
+
