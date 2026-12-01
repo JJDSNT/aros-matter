@@ -89,3 +89,4 @@ A reserva de `kern_random()` (256 bytes) pode guardar sobra de antes da semeadur
 - 2026-12-01: protótipo local do primeiro uso, comparado com `GetSeededEntropy()`: [pesquisa](../research/2026-12-01-tcp-keys-first-use.md). A reserva passou à [ISSUE-0016](ISSUE-0016.md). Mantenedor: a ausência de renovação em Linux e FreeBSD não basta para dispensá-la aqui.
 - 2026-12-01: [desenho da renovação](../research/2026-12-01-tcp-keys-renewal-design.md), por uso e por estratégia; `tcpsynopt` e uso concorrente do protótipo feitos.
 - 2026-12-01: #2462 (rascunho): chaves por uso, primeiro uso, cookies renovados; efeitos da renovação medidos. [estratégia](../research/2026-12-01-security-hardening-strategy.md).
+- 2026-12-01: sem fonte tardia, o primeiro uso perde o ganho; recomendado ficar com chaves por uso e cookies. [Estratégia](../research/2026-12-01-entropy-final-strategy.md).

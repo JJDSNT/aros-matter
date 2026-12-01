@@ -234,3 +234,4 @@ Regras a seguir: crédito conservador; fonte observável não conta; teste de sa
 - 2026-12-01: D: OpenSSL do contrib tenta os dispositivos com qualquer errno e, sem eles, recusa. ENOSYS mantido provisoriamente ([pesquisa](../research/2026-11-30-entropy-d-and-0012.md)).
 - 2026-12-01: D: OpenSSL 4.0.1 do contrib executado no hosted: com a posixc do protótipo recusa chaves nos quatro casos sem semente; com a de hoje as faz. Requisito de `/dev/urandom` registrado. ENOSYS mantido.
 - 2026-12-01: PRs #2452 (4 commits), #2457 a #2461; contratos, latência e transições da C testados. [estratégia](../research/2026-12-01-security-hardening-strategy.md).
+- 2026-12-01: política de crédito, `GetSeededEntropy()` e recusa em `getentropy()` **retiradas do roadmap** depois da avaliação do Kal; ficam mistura, hosted e fontes. [Estratégia](../research/2026-12-01-entropy-final-strategy.md). Ramos e evidências preservados.
