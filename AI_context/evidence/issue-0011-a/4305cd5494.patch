@@ -1,0 +1,237 @@
+From 4305cd54945a326437e0b0a337e8193143faea42 Mon Sep 17 00:00:00 2001
+From: Jaime Dias <jaimejosediasnt@gmail.com>
+Date: Mon, 30 Nov 2026 21:24:20 -0300
+Subject: [PATCH] entropy.resource: seed material cannot cancel itself
+
+All of it was XORed into the 32 bytes of the key before the key was diffused:
+bytes 32 apart that are alike cancelled each other, as neighbouring samples of
+the software collector may. The key is diffused after each 32 bytes.
+
+The test builds the resource's own source, and has the block function's vector
+of RFC 8439 too.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_017akNWsH5nLQ3NbG6LbJo1x
+---
+ .../debug/test/entropy/cunit-entropy-mix.c    | 97 +++++++++++++++++++
+ developer/debug/test/entropy/mmakefile.src    |  5 +-
+ rom/entropy/entropy_chacha.c                  | 48 ++++++---
+ rom/entropy/entropy_intern.h                  |  4 +-
+ 4 files changed, 134 insertions(+), 20 deletions(-)
+ create mode 100644 developer/debug/test/entropy/cunit-entropy-mix.c
+
+diff --git a/developer/debug/test/entropy/cunit-entropy-mix.c b/developer/debug/test/entropy/cunit-entropy-mix.c
+new file mode 100644
+index 0000000000..6504be131c
+--- /dev/null
++++ b/developer/debug/test/entropy/cunit-entropy-mix.c
+@@ -0,0 +1,97 @@
++/*
++    Copyright (C) 2026, The AROS Development Team. All rights reserved.
++
++    CUnit tests for entropy.resource's mixing: its own source,
++    built into the test and run on a state of the test's own.
++*/
++
++#include "../../../../rom/entropy/entropy_chacha.c"
++
++#include <string.h>
++
++#include <CUnit/Basic.h>
++#include <CUnit/Automated.h>
++
++static struct EntropyBase a, b;
++
++static void fresh(struct EntropyBase *e)
++{
++    ULONG i;
++
++    memset(e, 0, sizeof(*e));
++    for (i = 0; i < ENTROPY_KEYSZ; i++)
++        e->eb_Key[i] = (UBYTE)i;
++}
++
++/* RFC 8439 2.3.2: the block function's test vector. */
++static void testVECTOR(void)
++{
++    static const UBYTE nonce[ENTROPY_NONCESZ] =
++        { 0, 0, 0, 9, 0, 0, 0, 0x4a, 0, 0, 0, 0 };
++    static const UBYTE want[64] = {
++        0x10, 0xf1, 0xe7, 0xe4, 0xd1, 0x3b, 0x59, 0x15, 0x50, 0x0f, 0xdd, 0x1f, 0xa3, 0x20, 0x71, 0xc4,
++        0xc7, 0xd1, 0xf4, 0xc7, 0x33, 0xc0, 0x68, 0x03, 0x04, 0x22, 0xaa, 0x9a, 0xc3, 0xd4, 0x6c, 0x4e,
++        0xd2, 0x82, 0x64, 0x46, 0x07, 0x9f, 0xaa, 0x09, 0x14, 0xc2, 0xd7, 0x05, 0xd9, 0x8b, 0x02, 0xa2,
++        0xb5, 0x12, 0x9c, 0xd1, 0xde, 0x16, 0x4e, 0xb9, 0xcb, 0xd0, 0x83, 0xe8, 0xa2, 0x50, 0x3c, 0x4e };
++    UBYTE out[64];
++
++    fresh(&a);
++    chacha20_block(a.eb_Key, 1, nonce, out);
++    CU_ASSERT(memcmp(out, want, sizeof(want)) == 0);
++}
++
++/* A sample that repeats a state's size further on must not undo itself. */
++static void testCANCEL(void)
++{
++    UBYTE x[2 * ENTROPY_KEYSZ], y[2 * ENTROPY_KEYSZ];
++
++    memset(x, 0x5a, sizeof(x));
++    memset(y, 0xc3, sizeof(y));
++    fresh(&a);
++    fresh(&b);
++    Entropy_CRNG_Reseed(&a, x, sizeof(x));
++    Entropy_CRNG_Reseed(&b, y, sizeof(y));
++    CU_ASSERT(memcmp(a.eb_Key, b.eb_Key, ENTROPY_KEYSZ) != 0);
++}
++
++/* The order of what is mixed in counts. */
++static void testORDER(void)
++{
++    UBYTE x[2 * ENTROPY_KEYSZ], y[2 * ENTROPY_KEYSZ];
++
++    memset(x, 0x5a, ENTROPY_KEYSZ);
++    memset(x + ENTROPY_KEYSZ, 0xc3, ENTROPY_KEYSZ);
++    memcpy(y, x + ENTROPY_KEYSZ, ENTROPY_KEYSZ);
++    memcpy(y + ENTROPY_KEYSZ, x, ENTROPY_KEYSZ);
++    fresh(&a);
++    fresh(&b);
++    Entropy_CRNG_Reseed(&a, x, sizeof(x));
++    Entropy_CRNG_Reseed(&b, y, sizeof(y));
++    CU_ASSERT(memcmp(a.eb_Key, b.eb_Key, ENTROPY_KEYSZ) != 0);
++}
++
++int main(void)
++{
++    CU_pSuite p;
++
++    if (CU_initialize_registry() != CUE_SUCCESS)
++        return CU_get_error();
++    p = CU_add_suite("EntropyMix_Suite", NULL, NULL);
++    if (p == NULL ||
++        !CU_add_test(p, "the block function's vector", testVECTOR) ||
++        !CU_add_test(p, "a repeated sample does not cancel", testCANCEL) ||
++        !CU_add_test(p, "order counts", testORDER))
++    {
++        CU_cleanup_registry();
++        return CU_get_error();
++    }
++    CU_basic_set_mode(CU_BRM_VERBOSE);
++    CU_basic_run_tests();
++    CU_basic_set_mode(CU_BRM_SILENT);
++    CU_automated_package_name_set("EntropyUnitTests");
++    CU_set_output_filename("EntropyMix");
++    CU_automated_enable_junit_xml(CU_TRUE);
++    CU_automated_run_tests();
++    CU_cleanup_registry();
++    return CU_get_error();
++}
+diff --git a/developer/debug/test/entropy/mmakefile.src b/developer/debug/test/entropy/mmakefile.src
+index b7049b12da..3d7b1a6a5e 100644
+--- a/developer/debug/test/entropy/mmakefile.src
++++ b/developer/debug/test/entropy/mmakefile.src
+@@ -4,7 +4,8 @@ include $(SRCDIR)/config/aros.cfg
+ CUNITEXEDIR := $(AROS_TESTS)/cunit/entropy
+ 
+ CUNITENTROPYTESTFILES := \
+-    cunit-entropy
++    cunit-entropy \
++    cunit-entropy-mix
+ 
+ #MM- test : test-entropy
+ #MM- test-quick : test-entropy-quick
+@@ -20,7 +21,7 @@ CUNITENTROPYTESTFILES := \
+ 
+ #MM test-entropy-yes-cunit : includes includes-copy linklibs linklibs-cunit
+ 
+-USER_INCLUDES := -I$(AROS_CONTRIB_INCLUDES)
++USER_INCLUDES := -I$(AROS_CONTRIB_INCLUDES) -I$(SRCDIR)/rom/entropy
+ USER_LDFLAGS := -L$(AROS_CONTRIB_LIB)
+ 
+ %build_progs mmake=test-entropy-yes-cunit \
+diff --git a/rom/entropy/entropy_chacha.c b/rom/entropy/entropy_chacha.c
+index 3fda3460d0..a1981c52f7 100644
+--- a/rom/entropy/entropy_chacha.c
++++ b/rom/entropy/entropy_chacha.c
+@@ -7,9 +7,8 @@
+     block function (D. J. Bernstein, RFC 8439).  Every generated block also
+     overwrites the key with fresh keystream ("fast key erasure"), so output
+     already handed out cannot be reconstructed from the current state, giving
+-    backtracking resistance.  Reseeding folds new entropy into the key by XOR
+-    and then diffuses it, so mixing in seed material can never lower the
+-    quality of the state.
++    backtracking resistance.  Reseeding takes new material into the key, a key's
++    size at a time, each diffused before the next.
+ */
+ 
+ #include <exec/types.h>
+@@ -122,24 +121,41 @@ void Entropy_CRNG_Generate(struct EntropyBase *EntropyBase,
+     Entropy_Wipe(block, sizeof(block));
+ }
+ 
+-void Entropy_CRNG_Reseed(struct EntropyBase *EntropyBase,
+-                         const UBYTE *seed, ULONG len)
++/*
++ * Take data into a 256-bit state, one piece of the state's size at a time,
++ * the state run through the block function after each. A piece cannot cancel
++ * what an earlier one brought, as it could if all were XORed into the state
++ * first: samples a whole state apart are often alike.
++ */
++static void chacha20_absorb(struct EntropyBase *EntropyBase,
++                            UBYTE state[ENTROPY_KEYSZ],
++                            const UBYTE *data, ULONG len)
+ {
+     UBYTE block[64];
+     ULONG i;
+ 
+-    /* XOR-fold the seed into the key: this preserves whatever unpredictability
+-       the key already had while adding the new material. */
+-    for (i = 0; i < len; i++)
+-        EntropyBase->eb_Key[i % ENTROPY_KEYSZ] ^= seed[i];
++    while (len > 0)
++    {
++        ULONG take = (len < ENTROPY_KEYSZ) ? len : ENTROPY_KEYSZ;
+ 
+-    /* Diffuse and rekey so the folded-in bytes are spread across the whole
+-       state before any output is produced. */
+-    chacha20_block(EntropyBase->eb_Key, EntropyBase->eb_Counter,
+-                   EntropyBase->eb_Nonce, block);
+-    chacha20_advance(EntropyBase);
+-    for (i = 0; i < ENTROPY_KEYSZ; i++)
+-        EntropyBase->eb_Key[i] = block[i];
++        for (i = 0; i < take; i++)
++            state[i] ^= data[i];
++
++        chacha20_block(state, EntropyBase->eb_Counter,
++                       EntropyBase->eb_Nonce, block);
++        chacha20_advance(EntropyBase);
++        for (i = 0; i < ENTROPY_KEYSZ; i++)
++            state[i] = block[i];
++
++        data += take;
++        len  -= take;
++    }
+ 
+     Entropy_Wipe(block, sizeof(block));
+ }
++
++void Entropy_CRNG_Reseed(struct EntropyBase *EntropyBase,
++                         const UBYTE *seed, ULONG len)
++{
++    chacha20_absorb(EntropyBase, EntropyBase->eb_Key, seed, len);
++}
+diff --git a/rom/entropy/entropy_intern.h b/rom/entropy/entropy_intern.h
+index 6377be5035..7314fd62fb 100644
+--- a/rom/entropy/entropy_intern.h
++++ b/rom/entropy/entropy_intern.h
+@@ -55,8 +55,8 @@ struct EntropyBase
+ 
+ /* --- CSPRNG core (entropy_chacha.c) ------------------------------------- */
+ 
+-/* Fold len bytes of seed material into the CSPRNG key (never reduces the
+-   existing entropy) and run one diffusion/rekey step. */
++/* Take len bytes of seed material into the CSPRNG key, one key's size at a
++   time, each diffused before the next. */
+ void Entropy_CRNG_Reseed(struct EntropyBase *EntropyBase,
+                          const UBYTE *seed, ULONG len);
+ 
+-- 
+2.43.0
+

@@ -1,0 +1,2 @@
+2000 reseeds of 56 bytes: 440 ms
+2000 generates of 32 bytes: 420 ms

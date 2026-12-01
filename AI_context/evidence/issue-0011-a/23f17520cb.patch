@@ -1,0 +1,365 @@
+From 23f17520cb34d76e43b55b1ffca0d5a3b934ddae Mon Sep 17 00:00:00 2001
+From: Jaime Dias <jaimejosediasnt@gmail.com>
+Date: Mon, 30 Nov 2026 21:24:33 -0300
+Subject: [PATCH] entropy.resource: credit is for the system's own sources, a
+ seed goes in at once
+
+Anybody's AddEntropy() counted towards the tally, and one byte of hardware
+filled it; nothing read it. What the back-end brings goes into a pool, with a
+low estimate of its own, and into the key when it makes 256 bits: doses with
+output in between could be guessed one by one. AddEntropy()'s data is mixed in
+as before, without credit. The three calls are as they were.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_017akNWsH5nLQ3NbG6LbJo1x
+---
+ arch/all-pc/entropy/entropy_hw.c              |  5 ++
+ arch/arm-native/entropy/entropy_hw.c          |  1 +
+ .../debug/test/entropy/cunit-entropy-mix.c    | 59 ++++++++++++++++++-
+ rom/entropy/addentropy.c                      | 15 +----
+ rom/entropy/entropy_chacha.c                  | 18 ++++++
+ rom/entropy/entropy_init.c                    | 39 +++++++-----
+ rom/entropy/entropy_intern.h                  | 32 +++++++---
+ rom/entropy/getentropy.c                      | 13 +---
+ 8 files changed, 133 insertions(+), 49 deletions(-)
+
+diff --git a/arch/all-pc/entropy/entropy_hw.c b/arch/all-pc/entropy/entropy_hw.c
+index 4c2ab2633d..5dfe166614 100644
+--- a/arch/all-pc/entropy/entropy_hw.c
++++ b/arch/all-pc/entropy/entropy_hw.c
+@@ -203,6 +203,11 @@ void Entropy_HW_Init(struct EntropyBase *EntropyBase)
+        resource is told only that some hardware source is active. */
+     EntropyBase->eb_HWData   = (APTR)caps;
+     EntropyBase->eb_HWGather = x86_hw_gather;
++
++    /* One bit of the eight for either, so that a seed takes 256 bytes: RDRAND
++       is a generator of 128 bits' strength, reseeded now and then, and may
++       stand in for RDSEED when that stalls. */
++    EntropyBase->eb_HWBits   = 1;
+     EntropyBase->eb_Flags   |= EIF_HARDWARE;
+ 
+     D(bug("[entropy] hardware source active (flags 0x%08lx)\n",
+diff --git a/arch/arm-native/entropy/entropy_hw.c b/arch/arm-native/entropy/entropy_hw.c
+index ccde1ce2e8..703866031b 100644
+--- a/arch/arm-native/entropy/entropy_hw.c
++++ b/arch/arm-native/entropy/entropy_hw.c
+@@ -160,5 +160,6 @@ void Entropy_HW_Init(struct EntropyBase *EntropyBase)
+ 
+     Entropy_Wipe(probe, sizeof(probe));
+     EntropyBase->eb_HWGather = bcm_rng_gather;
++    EntropyBase->eb_HWBits = 1;         /* raw, and not tested for health */
+     EntropyBase->eb_Flags |= EIF_HARDWARE;
+ }
+diff --git a/developer/debug/test/entropy/cunit-entropy-mix.c b/developer/debug/test/entropy/cunit-entropy-mix.c
+index 6504be131c..b60596e88b 100644
+--- a/developer/debug/test/entropy/cunit-entropy-mix.c
++++ b/developer/debug/test/entropy/cunit-entropy-mix.c
+@@ -1,7 +1,7 @@
+ /*
+     Copyright (C) 2026, The AROS Development Team. All rights reserved.
+ 
+-    CUnit tests for entropy.resource's mixing: its own source,
++    CUnit tests for entropy.resource's mixing and crediting: its own source,
+     built into the test and run on a state of the test's own.
+ */
+ 
+@@ -20,7 +20,7 @@ static void fresh(struct EntropyBase *e)
+ 
+     memset(e, 0, sizeof(*e));
+     for (i = 0; i < ENTROPY_KEYSZ; i++)
+-        e->eb_Key[i] = (UBYTE)i;
++        e->eb_Key[i] = e->eb_Pool[i] = (UBYTE)i;
+ }
+ 
+ /* RFC 8439 2.3.2: the block function's test vector. */
+@@ -70,6 +70,56 @@ static void testORDER(void)
+     CU_ASSERT(memcmp(a.eb_Key, b.eb_Key, ENTROPY_KEYSZ) != 0);
+ }
+ 
++/* Nothing of the pool reaches the key before there is a seed's worth; then all. */
++static void testBATCH(void)
++{
++    UBYTE key[ENTROPY_KEYSZ], x[16];
++
++    memset(x, 0x11, sizeof(x));
++    fresh(&a);
++    memcpy(key, a.eb_Key, sizeof(key));
++    Entropy_Credit(&a, x, sizeof(x), ENTROPY_SEED_BITS - 1);
++    CU_ASSERT(memcmp(key, a.eb_Key, sizeof(key)) == 0);
++    CU_ASSERT(!a.eb_Seeded);
++    Entropy_Credit(&a, x, sizeof(x), 0);
++    CU_ASSERT(!a.eb_Seeded);
++    Entropy_Credit(&a, x, sizeof(x), 1);
++    CU_ASSERT(a.eb_Seeded);
++    CU_ASSERT(a.eb_Bits == 0);
++    CU_ASSERT(memcmp(key, a.eb_Key, sizeof(key)) != 0);
++
++    /* Seeded it stays, and the next seed is gathered from the beginning. */
++    memcpy(key, a.eb_Key, sizeof(key));
++    Entropy_Credit(&a, x, sizeof(x), 8);
++    CU_ASSERT(a.eb_Seeded && a.eb_Bits == 8);
++    CU_ASSERT(memcmp(key, a.eb_Key, sizeof(key)) == 0);
++}
++
++/* An estimate beyond a seed does not wrap. */
++static void testLIMIT(void)
++{
++    UBYTE x[16];
++
++    memset(x, 0x11, sizeof(x));
++    fresh(&a);
++    Entropy_Credit(&a, x, sizeof(x), 100);
++    Entropy_Credit(&a, x, sizeof(x), ~(ULONG)0);
++    CU_ASSERT(a.eb_Seeded && a.eb_Bits == 0);
++}
++
++/* What earns no credit does not seed. */
++static void testNOCREDIT(void)
++{
++    UBYTE x[128];
++    int i;
++
++    memset(x, 0x11, sizeof(x));
++    fresh(&a);
++    for (i = 0; i < 100; i++)
++        Entropy_CRNG_Reseed(&a, x, sizeof(x));
++    CU_ASSERT(!a.eb_Seeded && a.eb_Bits == 0);
++}
++
+ int main(void)
+ {
+     CU_pSuite p;
+@@ -80,7 +130,10 @@ int main(void)
+     if (p == NULL ||
+         !CU_add_test(p, "the block function's vector", testVECTOR) ||
+         !CU_add_test(p, "a repeated sample does not cancel", testCANCEL) ||
+-        !CU_add_test(p, "order counts", testORDER))
++        !CU_add_test(p, "order counts", testORDER) ||
++        !CU_add_test(p, "a seed goes in at once", testBATCH) ||
++        !CU_add_test(p, "credit does not wrap", testLIMIT) ||
++        !CU_add_test(p, "no credit, no seed", testNOCREDIT))
+     {
+         CU_cleanup_registry();
+         return CU_get_error();
+diff --git a/rom/entropy/addentropy.c b/rom/entropy/addentropy.c
+index 1a5aa3676e..f29f296875 100644
+--- a/rom/entropy/addentropy.c
++++ b/rom/entropy/addentropy.c
+@@ -39,9 +39,9 @@
+         data   - pointer to the entropy samples to mix in.
+         length - number of bytes at data.
+         bits   - the caller's (conservative) estimate of how many bits of
+-                 true entropy the samples contain.  Used only to update the
+-                 informational counter reported by GetEntropyInfo(); it does
+-                 not affect how the data is mixed.
++                 true entropy the samples contain.  Not used: the data is
++                 always mixed in, but a caller's estimate earns it no credit
++                 towards the resource being seeded.
+ 
+     RESULT
+         None.
+@@ -71,15 +71,6 @@
+ 
+     Entropy_CRNG_Reseed(EntropyBase, (const UBYTE *)data, length);
+ 
+-    /* Saturating add of the (informational) entropy estimate. */
+-    if (bits)
+-    {
+-        if (EntropyBase->eb_Bits >= ENTROPY_BITS_MAX - bits)
+-            EntropyBase->eb_Bits = ENTROPY_BITS_MAX;
+-        else
+-            EntropyBase->eb_Bits += bits;
+-    }
+-
+     ReleaseSemaphore(&EntropyBase->eb_Lock);
+ 
+     AROS_LIBFUNC_EXIT
+diff --git a/rom/entropy/entropy_chacha.c b/rom/entropy/entropy_chacha.c
+index a1981c52f7..c1d819ddd8 100644
+--- a/rom/entropy/entropy_chacha.c
++++ b/rom/entropy/entropy_chacha.c
+@@ -159,3 +159,21 @@ void Entropy_CRNG_Reseed(struct EntropyBase *EntropyBase,
+ {
+     chacha20_absorb(EntropyBase, EntropyBase->eb_Key, seed, len);
+ }
++
++void Entropy_Credit(struct EntropyBase *EntropyBase,
++                    const UBYTE *data, ULONG len, ULONG bits)
++{
++    chacha20_absorb(EntropyBase, EntropyBase->eb_Pool, data, len);
++
++    if (bits > ENTROPY_SEED_BITS - EntropyBase->eb_Bits)
++        bits = ENTROPY_SEED_BITS - EntropyBase->eb_Bits;
++    EntropyBase->eb_Bits += bits;
++
++    if (EntropyBase->eb_Bits >= ENTROPY_SEED_BITS)
++    {
++        Entropy_CRNG_Reseed(EntropyBase, EntropyBase->eb_Pool, ENTROPY_KEYSZ);
++        Entropy_Wipe(EntropyBase->eb_Pool, ENTROPY_KEYSZ);
++        EntropyBase->eb_Bits = 0;
++        EntropyBase->eb_Seeded = TRUE;
++    }
++}
+diff --git a/rom/entropy/entropy_init.c b/rom/entropy/entropy_init.c
+index da808c21f7..8b895268bc 100644
+--- a/rom/entropy/entropy_init.c
++++ b/rom/entropy/entropy_init.c
+@@ -13,6 +13,22 @@
+ 
+ #include LC_LIBDEFS_FILE
+ 
++BOOL Entropy_CreditHardware(struct EntropyBase *EntropyBase)
++{
++    UBYTE hw[64];
++    ULONG n;
++
++    if (EntropyBase->eb_HWGather == NULL)
++        return FALSE;
++
++    n = EntropyBase->eb_HWGather(EntropyBase, hw, sizeof(hw));
++    if (n)
++        Entropy_Credit(EntropyBase, hw, n, n * EntropyBase->eb_HWBits);
++    Entropy_Wipe(hw, sizeof(hw));
++
++    return n != 0;
++}
++
+ static int Entropy_Init(struct EntropyBase *EntropyBase)
+ {
+     UBYTE seed[128];
+@@ -25,6 +41,9 @@ static int Entropy_Init(struct EntropyBase *EntropyBase)
+     EntropyBase->eb_Bits     = 0;
+     EntropyBase->eb_HWGather = NULL;
+     EntropyBase->eb_HWData   = NULL;
++    EntropyBase->eb_HWBits   = 0;
++    EntropyBase->eb_Seeded   = FALSE;
++    Entropy_Wipe(EntropyBase->eb_Pool, sizeof(EntropyBase->eb_Pool));
+     EntropyBase->eb_Flags    = EIF_SOFTWARE;
+ 
+     /*
+@@ -40,24 +59,14 @@ static int Entropy_Init(struct EntropyBase *EntropyBase)
+ 
+     /*
+      * Let the architecture back-end detect and install a hardware source
+-     * (e.g. x86 RDRAND/RDSEED).  If present, fold a generous hardware sample
+-     * into the state right away so the very first GetEntropy() is already
+-     * strongly seeded.
++     * (e.g. x86 RDRAND/RDSEED).  If present, seed from it right away, so that
++     * the very first GetEntropy() already is.
+      */
+     Entropy_HW_Init(EntropyBase);
+ 
+-    if (EntropyBase->eb_HWGather)
+-    {
+-        UBYTE hw[64];
+-        ULONG hn = EntropyBase->eb_HWGather(EntropyBase, hw, sizeof(hw));
+-
+-        if (hn)
+-        {
+-            Entropy_CRNG_Reseed(EntropyBase, hw, hn);
+-            EntropyBase->eb_Bits = ENTROPY_BITS_MAX;    /* fully seeded */
+-        }
+-        Entropy_Wipe(hw, sizeof(hw));
+-    }
++    for (n = 0; n < ENTROPY_SEED_TRIES && !EntropyBase->eb_Seeded; n++)
++        if (!Entropy_CreditHardware(EntropyBase))
++            break;
+ 
+     Entropy_Wipe(seed, sizeof(seed));
+ 
+diff --git a/rom/entropy/entropy_intern.h b/rom/entropy/entropy_intern.h
+index 7314fd62fb..d5776ebed9 100644
+--- a/rom/entropy/entropy_intern.h
++++ b/rom/entropy/entropy_intern.h
+@@ -17,8 +17,11 @@
+ #define ENTROPY_KEYSZ   32      /* 256-bit key                              */
+ #define ENTROPY_NONCESZ 12      /* 96-bit nonce                             */
+ 
+-/* Upper bound we track for the (purely informational) entropy estimate. */
+-#define ENTROPY_BITS_MAX 4096
++/* Credited bits that make a seed: as many as the key has. */
++#define ENTROPY_SEED_BITS 256
++
++/* How often the back-end is asked for its first seed, at initialisation. */
++#define ENTROPY_SEED_TRIES 16
+ 
+ struct EntropyBase;
+ 
+@@ -45,21 +48,36 @@ struct EntropyBase
+     ULONG                   eb_Counter;     /* ChaCha block counter         */
+ 
+     ULONG                   eb_Sequence;    /* monotonic per-request tick   */
+-    ULONG                   eb_Bits;        /* informational entropy tally  */
++
++    /* What the system's own sources bring, kept apart until it makes a seed. */
++    UBYTE                   eb_Pool[ENTROPY_KEYSZ];
++    ULONG                   eb_Bits;        /* credited to eb_Pool          */
++    BOOL                    eb_Seeded;      /* the key has had such a seed  */
+ 
+     /* Hardware back-end, installed by Entropy_HW_Init() (NULL = software). */
+     entropy_hwfn            eb_HWGather;
+     APTR                    eb_HWData;      /* private to the back-end      */
++    ULONG                   eb_HWBits;      /* credited per byte it brings  */
+     ULONG                   eb_Flags;       /* EIF_* source flags           */
+ };
+ 
+ /* --- CSPRNG core (entropy_chacha.c) ------------------------------------- */
+ 
+-/* Take len bytes of seed material into the CSPRNG key, one key's size at a
+-   time, each diffused before the next. */
++/* Take len bytes of any origin into the CSPRNG key. They earn no credit. */
+ void Entropy_CRNG_Reseed(struct EntropyBase *EntropyBase,
+                          const UBYTE *seed, ULONG len);
+ 
++/* Take len bytes of one of the system's own sources, estimated to bring bits
++   of entropy, into the pool. When the pool has a seed's worth it goes into the
++   key all at once: in small doses, with output in between, each could be
++   guessed on its own. */
++void Entropy_Credit(struct EntropyBase *EntropyBase,
++                    const UBYTE *data, ULONG len, ULONG bits);
++
++/* Ask the back-end once, if there is one, and credit what it brings.
++   FALSE if it brought nothing. */
++BOOL Entropy_CreditHardware(struct EntropyBase *EntropyBase);
++
+ /* Produce len bytes of CSPRNG output into out, advancing (and erasing) the
+    key as it goes so past output cannot be recomputed from the new state. */
+ void Entropy_CRNG_Generate(struct EntropyBase *EntropyBase,
+@@ -77,8 +95,8 @@ ULONG Entropy_GatherSoftware(struct EntropyBase *EntropyBase,
+ 
+ /* Called once at resource init.  The generic implementation installs no
+    hardware source; an architecture override detects CPU/board entropy
+-   hardware (e.g. x86 RDRAND/RDSEED) and, if present, sets eb_HWGather plus
+-   the matching EIF_* bits in eb_Flags. */
++   hardware (e.g. x86 RDRAND/RDSEED) and, if present, sets eb_HWGather, its
++   estimate eb_HWBits and the matching EIF_* bits in eb_Flags. */
+ void Entropy_HW_Init(struct EntropyBase *EntropyBase);
+ 
+ /* --- small shared helper ------------------------------------------------ */
+diff --git a/rom/entropy/getentropy.c b/rom/entropy/getentropy.c
+index b1fe89a3fb..ea4543609a 100644
+--- a/rom/entropy/getentropy.c
++++ b/rom/entropy/getentropy.c
+@@ -79,18 +79,7 @@
+     Entropy_CRNG_Reseed(EntropyBase, seed, n);
+ 
+     /* ...and from the hardware source, when one is installed. */
+-    if (EntropyBase->eb_HWGather)
+-    {
+-        UBYTE hw[64];
+-        ULONG hn = EntropyBase->eb_HWGather(EntropyBase, hw, sizeof(hw));
+-
+-        if (hn)
+-        {
+-            Entropy_CRNG_Reseed(EntropyBase, hw, hn);
+-            EntropyBase->eb_Bits = ENTROPY_BITS_MAX;
+-        }
+-        Entropy_Wipe(hw, sizeof(hw));
+-    }
++    Entropy_CreditHardware(EntropyBase);
+ 
+     Entropy_CRNG_Generate(EntropyBase, (UBYTE *)buffer, length);
+ 
+-- 
+2.43.0
+
