@@ -1,0 +1,27 @@
+
+
+     CUnit - A unit testing framework for C - Version 3.5.5-cunity
+     http://cunit.sourceforge.net/
+
+
+Suite: TIMERS_Suite
+  Test: another task's deadline is the owner's work ...FAILED
+    1. testOWNER:/home/jaime/AROS-b61/developer/debug/test/net/socket/./cunit-net-timers.c:82  - told > 0
+  Test: the timers run on under load ...passed
+
+Run Summary       -      Run    Failed  Inactive   Skipped
+     Suites       :        1         0         0         0
+     Asserts      :       11         1       n/a       n/a
+     Tests        :        2         1         0         0
+
+Elapsed Time: 14.440(s)
+
+
+
+Run Summary       -      Run    Failed  Inactive   Skipped
+     Suites       :        1         0         0         0
+     Asserts      :       11         1       n/a       n/a
+     Tests        :        2         1         0         0
+
+Elapsed Time: 14.440(s)
+

@@ -1,0 +1,36 @@
+From 0f0cf0bb189ed163a39fbe4cc1e018a995e3bc15 Mon Sep 17 00:00:00 2001
+From: Jaime Dias <jaimejosediasnt@gmail.com>
+Date: Mon, 30 Nov 2026 19:42:13 -0300
+Subject: [PATCH] M2
+
+---
+ .../network/stacks/AROSTCP/bsdsocket/kern/amiga_time.c      | 6 ++++--
+ 1 file changed, 4 insertions(+), 2 deletions(-)
+
+diff --git a/workbench/network/stacks/AROSTCP/bsdsocket/kern/amiga_time.c b/workbench/network/stacks/AROSTCP/bsdsocket/kern/amiga_time.c
+index f5dd1436ca..69f0bf4559 100644
+--- a/workbench/network/stacks/AROSTCP/bsdsocket/kern/amiga_time.c
++++ b/workbench/network/stacks/AROSTCP/bsdsocket/kern/amiga_time.c
+@@ -678,7 +678,9 @@ BOOL timer_poll(VOID)
+      * between - taken here but not yet handled - while another task is in
+      * the stack (netperiodic_remove() relies on it).
+      */
+-    spl_t s = splsoftclock();
++    spl_t s;
++    timerReply = (struct timeoutRequest *)GetMsg(timerport);
++    s = splsoftclock();
+ 
+     /*
+      * A deadline before the one the deadline request is out for, asked for
+@@ -691,7 +693,7 @@ BOOL timer_poll(VOID)
+             tcp_timer_bring_forward();
+     }
+ 
+-    if(timerReply = (struct timeoutRequest *)GetMsg(timerport)) {
++    if(timerReply) {
+         int slot = timer_slot(timerReply);
+ 
+         netdiag.tm_replied++;
+-- 
+2.43.0
+

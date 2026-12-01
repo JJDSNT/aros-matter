@@ -1,0 +1,30 @@
+From 61da6b9a02d080bd4184998fed27f1f6741f9287 Mon Sep 17 00:00:00 2001
+From: Jaime Dias <jaimejosediasnt@gmail.com>
+Date: Mon, 30 Nov 2026 19:42:05 -0300
+Subject: [PATCH] M1
+
+---
+ .../network/stacks/AROSTCP/bsdsocket/kern/amiga_time.c      | 6 ++++--
+ 1 file changed, 4 insertions(+), 2 deletions(-)
+
+diff --git a/workbench/network/stacks/AROSTCP/bsdsocket/kern/amiga_time.c b/workbench/network/stacks/AROSTCP/bsdsocket/kern/amiga_time.c
+index 8e762539aa..f5dd1436ca 100644
+--- a/workbench/network/stacks/AROSTCP/bsdsocket/kern/amiga_time.c
++++ b/workbench/network/stacks/AROSTCP/bsdsocket/kern/amiga_time.c
+@@ -293,9 +293,11 @@ tcp_timer_want(u_int32_t at)
+         return;
+     tcp_timer_at = at;          /* a later deadline asks for nothing more */
+     netdiag.dl_want++;
+-    if(FindTask(NULL) == timerport->mp_SigTask) {
++    if(1) {
+         tcp_timer_rearm = FALSE;
+-        tcp_timer_bring_forward();
++        timer_collect(tcpTimer);
++        tcp_timer_set(tcp_timer_at);
++        timer_sendreq(tcpTimer);
+     } else if(!tcp_timer_rearm) {
+         tcp_timer_rearm = TRUE;
+         netdiag.dl_signal++;
+-- 
+2.43.0
+
