@@ -1,0 +1,4 @@
+GetSeededEntropy alone: answer -2, mean 1055.0 us, max 5000.0 us (2000 calls)
+GetEntropy of the other task alone: mean 6.3 us, max 15000.0 us
+GetSeededEntropy, both: answer -2, mean 1320.0 us, max 80000.0 us (2000 calls)
+GetEntropy of the other task, both: mean 503.9 us, max 80000.0 us (5309)

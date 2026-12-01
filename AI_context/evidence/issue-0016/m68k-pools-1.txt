@@ -1,0 +1,8 @@
+no pool: GetEntropy's work, 2 bytes                        640 us
+no pool: the generator alone, 2 bytes                      260 us
+no pool: arc4random_buf's fallback, 2 bytes                273 us
+pool in the stack (its lock), filled by the resource       95 us
+pool in the C runtime (a lock of its own), same            86 us
+pool in the resource (its own lock)                        75 us
+pool in the stack, filled by the fallback                  65 us
+stack's lock taken, then the pool in the resource          156 us

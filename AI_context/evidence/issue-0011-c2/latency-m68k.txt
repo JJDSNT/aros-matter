@@ -1,0 +1,6 @@
+8 gathers, no credit: 3400 us
+512 gathers: 233 ms
+no source: 6000 ns
+seeded, 32 bytes: 600 us
+GetEntropy's work, 2 bytes: 680 us
+the generator alone, 2 bytes: 193 us

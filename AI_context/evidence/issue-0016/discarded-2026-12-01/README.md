@@ -1,0 +1,3 @@
+# Medições descartadas (2026-12-01, 02:37 a 03:03)
+
+Duas séries (A: `omt-`, B: `omu-`) rodaram **ao mesmo tempo**: a segunda foi iniciada supondo, sem conferir por PID, que a primeira tinha morrido. Dois emuladores disputaram `aros0`; um só o abre por vez, e o outro esperou sem rede até o limite (6 execuções sem resultado, todas com a abertura recusada no log; `basem` também). As 6 completas dividiram a CPU com o outro emulador. Encerradas às 03:03, com confirmação de que não sobrou processo. **Não usadas na análise.** As medidas anteriores (base 4844 e 4490, 60 s 4488 e 4447) disputavam CPU com compilações: também descartadas.

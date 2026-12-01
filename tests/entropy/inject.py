@@ -11,7 +11,9 @@ def once(s, a, b):
     assert s.count(a) == 1, (a, s.count(a)); return s.replace(a, b)
 if M == 'zero': X = once(X, '(hw_rdseed(v) && *v != 0)', 'hw_rdseed(v)')
 if M == 'credit': X = once(X, 'seed + (got - seed) / 64', 'got')
-if M == 'topup': X = once(X, 'seeded = 0;', 'seeded = 1;')
+if M == 'topup': X = once(X, 'seeded = use_seed = 0;', 'use_seed = 0; seeded = 1;')
+if M == 'drop': X = once(X, 'if (!hw_word(use_seed, &test) && have_rdrand && !hw_word(0, &test))\n        caps &= ~X86ENT_RDRAND;', 'if (!hw_word(use_seed, &test)) { if (have_rdrand && have_rdseed && hw_word(0, &test)) caps &= ~X86ENT_RDSEED; else caps = 0; }')
+if M == 'again': X = once(X, 'seeded = use_seed = 0;', 'seeded = 0;')
 if M == 'nowarm': B = once(B, '    bcm_rng_write(base, BCM_RNG_STATUS, BCM_RNG_STATUS_WARMUP);\n', '')
 if M == 'order':
     w = '    bcm_rng_write(base, BCM_RNG_STATUS, BCM_RNG_STATUS_WARMUP);\n'
@@ -29,8 +31,8 @@ x86 = '''#include <stdio.h>
 static int has_seed, has_rand, n_seed, n_rand, m_seed, m_rand;
 static unsigned long long st = 88172645463325252ULL;
 static unsigned long long rnd(void){ st ^= st << 13; st ^= st >> 7; st ^= st << 17; return st | 1ULL | 1ULL << 32; }
-/* modes: 0 works, 1 refuses, 2 gives zero as an answer, 3 works one time in four and gives zero the rest, 4 answers 4 words then refuses */
-static int in(int m, int *n, unsigned long long *x){ (*n)++; *x = rnd(); switch (m) { case 1: *x = 0; return 0; case 2: *x = 0; return 1; case 3: if (*n & 3) *x = 0; return 1; case 4: if (*n > 4) { *x = 0; return 0; } return 1; } return 1; }
+/* modes: 0 works, 1 refuses, 2 gives zero as an answer, 3 works one time in four and gives zero the rest, 4 answers 4 words then refuses, 5 refuses 64 times then works */
+static int in(int m, int *n, unsigned long long *x){ (*n)++; *x = rnd(); switch (m) { case 1: *x = 0; return 0; case 2: *x = 0; return 1; case 3: if (*n & 3) *x = 0; return 1; case 5: if (*n <= 64) { *x = 0; return 0; } return 1; case 4: if (*n > 4) { *x = 0; return 0; } return 1; } return 1; }
 static int in_rand(unsigned long long *x){ return in(m_rand, &n_rand, x); }
 static int in_seed(unsigned long long *x){ return in(m_seed, &n_seed, x); }
 #include "core.c"
@@ -46,8 +48,11 @@ int main(void){
  up(0,1,0,0); T(e.eb_Seeded && bytes == 16384);                           /* RDRAND alone: 16 KB */
  up(1,1,1,0); T(e.eb_Seeded && bytes == 16384);                           /* RDSEED refuses: RDRAND's terms */
  up(1,1,2,0); T(e.eb_Seeded && bytes == 16384);                           /* RDSEED gives zeros: the same */
- up(1,0,2,0); T(!e.eb_HWGather && !e.eb_Seeded);                          /* and no RDRAND: none */
- up(1,0,1,0); T(!e.eb_HWGather && !e.eb_Seeded);
+ up(1,0,2,0); T(e.eb_HWGather && !e.eb_Seeded);                           /* and no RDRAND: a source, with nothing */
+ up(1,0,1,0); T(e.eb_HWGather && !e.eb_Seeded);
+ up(1,1,5,0); T(e.eb_Seeded && bytes == 256 && n_rand == 1);              /* RDSEED refuses at the start only: not put aside */
+ up(1,1,1,0); T(n_seed <= 64 * (calls + 1));                              /* asked 64 times a request, not a word */
+ up(0,1,0,1); T(!(e.eb_Flags & EIF_HARDWARE));
  up(0,1,0,1); T(!e.eb_HWGather && !e.eb_Seeded);
  up(1,1,3,0); T(e.eb_Seeded && bytes == 256);                             /* zeros among good words: skipped */
  { UBYTE b[64]; ULONG bits = 0, n, i, z = 0; up(1,1,3,0); n = e.eb_HWGather(&e, b, 64, &bits); for (i = 0; i + sizeof(xword) <= n; i += sizeof(xword)) { xword v; memcpy(&v, b + i, sizeof v); z += v == 0; } T(n == 64 && z == 0); }

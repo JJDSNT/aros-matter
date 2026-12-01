@@ -4,6 +4,10 @@ Atualizado: 2026-11-09
 
 **Mapa dos grupos (onde estamos e o que falta): [research/2026-11-09-roadmap.md](research/2026-11-09-roadmap.md). Bugs: [bugs.md](bugs.md). Acompanhamento de correções/regressão (a cada atualização do upstream): [followup.md](followup.md).**
 
+## Agora (2026-12-01)
+
+**Security hardening: [estratégia, PRs e bloqueios](research/2026-12-01-security-hardening-strategy.md).** Abertos: #2449, #2450, #2451, #2452, #2456 a #2462. Publicado nada do B3.
+
 ## Agora (2026-11-30)
 
 AROSTCP: [#2448](https://github.com/aros-development-team/AROS/pull/2448) mesclado; #2449 (reabertura), #2450 (B29) e [#2451](https://github.com/aros-development-team/AROS/pull/2451) (teste do B32) prontos, desenvolvimento concluído salvo regressões ou apontamentos. **B3: [ISSUE-0015](issues/ISSUE-0015.md)**, em separado, não bloqueia. mDNS: #2364, #2444, #2445 prontos; #2447 draft sobre o #2364 (rebase, m68k, NetServices à mão). Em curso: **0011** (A e B1 em [#2452](https://github.com/aros-development-team/AROS/pull/2452), rascunho; C aguarda os mantenedores; aprovada pelo mantenedor em 2026-11-30, incremental, com recusa de chaves sem entropia); depois 0012, após avaliação de benefícios e custos. B83, B84, B77 registrados. CAMD fora. MCP suspenso.
@@ -42,6 +46,7 @@ Fase de pesquisa (M0). Toolchain validada (ISSUE-0002 concluída). Testes IPv6 n
 | [0011](issues/ISSUE-0011.md) | entropy.resource: contrato de segurança, consumidores e m68k | doing | high | none |
 | [0012](issues/ISSUE-0012.md) | AROSTCP: transição e rotação das chaves do TCP | backlog | medium | none |
 | [0013](issues/ISSUE-0013.md) | AROSTCP: SYN novo não substitui TIME_WAIT recente | backlog | high | none |
+| [0017](issues/ISSUE-0017.md) | CRT: fallback de arc4random() | backlog | medium | none |
 | [0016](issues/ISSUE-0016.md) | AROSTCP: a reserva de kern_random() atravessa a semente | doing | medium | none |
 | [0015](issues/ISSUE-0015.md) | AROSTCP: esgotamento do pool de mbufs (B3) | backlog | high | none |
 | [0001](issues/ISSUE-0001.md) | Matriz de capacidades M0 com evidência | doing | high | M0 |

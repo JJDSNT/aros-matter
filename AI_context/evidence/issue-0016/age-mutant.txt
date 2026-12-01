@@ -1,0 +1,15 @@
+[AGE] tick 0: fill 1 by AROSTCP
+[MARK] go
+[MARK] entgo: flags 7
+[MARK] before-expiry
+[MARK] still-before
+[AGE] tick 120: dropped 136 of fill 1; 41 checks, 0 bad
+[MARK] after-expiry
+[AGE] tick 156: fill 2 by C:tcpone
+[AGE] tick 157: dropped 228 of fill 2; 56 checks, 0 bad
+[MARK] use-it-up
+[AGE] tick 196: fill 3 by C:tcpone
+[AGE] tick 196: fill 4 by C:tcpone
+[MARK] used-up
+[AGE] tick 197: dropped 232 of fill 4; 181 checks, 0 bad
+[MARK] end

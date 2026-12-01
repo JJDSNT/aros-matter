@@ -1,0 +1,2 @@
+[AGE] tick 49: dropped 196 of fill 5536; 483694 checks, 0 bad
+[AGE] tick 55: dropped 28 of fill 6496; 567669 checks, 0 bad

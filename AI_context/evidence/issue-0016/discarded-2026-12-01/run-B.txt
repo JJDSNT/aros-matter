@@ -1,0 +1,6 @@
+1 basem:  ports  0
+1 agem: 4438 datagrams in 25 s;8 of 8 connected; ports 10 1
+1 agem1: 4355 datagrams in 25 s;8 of 8 connected; ports 10 1
+2 basem:  ports  0
+2 agem:  ports  0
+2 agem1: 4254 datagrams in 25 s;8 of 8 connected; ports 10 1

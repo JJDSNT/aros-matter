@@ -1,0 +1,1307 @@
+[Bootstrap] RAM memory block allocated: 0x41fef000 - 0x51fef000 (268435456 bytes)
+[Bootstrap] Entering kernel at 0x40dca000...
+[KRN] Protecting host process stack (0x00007ffd6103d760 - 0x00007ffd61047760)
+Xlib:  extension "XFree86-VidModeExtension" missing on display ":100".
+[AROSTCP] module netconfig loaded from netconfig.atcp.
+[ENT] GetEntropy 256 for AROSTCP, seeded 0
+[KR] 4 bytes of fill 1, 252 left
+[AROSTCP] module transport loaded from transport.prot (module inet needs it).
+[KR] 2 bytes of fill 1, 250 left
+[AROSTCP] module inet loaded from inet.prot.
+[AROSTCP] module inet6 loaded from inet6.prot.
+[tap] unit 0 attached to aros0
+[tap] [0] MTU 1500 (frame buffer 1514 bytes)
+[tap] [0] hardware address: fa:72:f5:01:c0:1d
+[AROSTCP] eth0 is now online.
+[KR] 4 bytes of fill 1, 246 left
+[AROSTCP] eth0: probing 192.168.166.2
+
+[AROSTCP] servicemgr: launched service 'dhcp' (SYS:System/Network/Services/dhcpd)
+[AROSTCP] servicemgr: launched service 'timesync' (SYS:System/Network/Services/timesyncd)
+[AROSTCP] servicemgr: launched service 'mdns' (SYS:System/Network/Services/mdnsd)
+[ENT] GetEntropy 4 for mdns, seeded 0
+[AROSTCP] module netconfig unloaded (netconfig.atcp).
+[KR] 4 bytes of fill 1, 242 left
+[KR] 4 bytes of fill 1, 238 left
+[AROSTCP] module resolver loaded from resolver.atcp.
+[AROSTCP] eth0: probed, no conflict: 192.168.166.2
+
+[KR] 2 bytes of fill 1, 236 left
+[KR] 2 bytes of fill 1, 234 left
+[KR] 2 bytes of fill 1, 232 left
+[KR] 2 bytes of fill 1, 230 left
+[KR] 2 bytes of fill 1, 228 left
+[KR] 2 bytes of fill 1, 226 left
+[KR] 2 bytes of fill 1, 224 left
+[MARK] many
+[KR] 4 bytes of fill 1, 220 left
+[KR] 4 bytes of fill 1, 216 left
+[KR] 4 bytes of fill 1, 212 left
+[KR] 4 bytes of fill 1, 208 left
+[KR] 4 bytes of fill 1, 204 left
+[KR] 4 bytes of fill 1, 200 left
+[KR] 4 bytes of fill 1, 196 left
+[KR] 4 bytes of fill 1, 192 left
+[KR] 4 bytes of fill 1, 188 left
+[KEY] used: ISN
+[SPL] 1 calls, 0 without spl; by use 0 1 0 0 0
+[ENT] GetEntropy 16 for tcpmany, seeded 0
+[KR] 16 bytes past the pool
+[ENT] GetEntropy 16 for tcpmany, seeded 0
+[KR] 16 bytes past the pool
+[KEY] drawn at the first use
+[KR] 2 bytes of fill 1, 186 left
+[KEY] used: a SYN received
+[KR] 2 bytes of fill 1, 184 left
+[KR] 2 bytes of fill 1, 182 left
+[KR] 2 bytes of fill 1, 180 left
+[KR] 2 bytes of fill 1, 178 left
+[KR] 2 bytes of fill 1, 176 left
+[KR] 2 bytes of fill 1, 174 left
+[KR] 2 bytes of fill 1, 172 left
+[KR] 2 bytes of fill 1, 170 left
+[KR] 2 bytes of fill 1, 168 left
+[KR] 4 bytes of fill 1, 164 left
+[KEY] used: ISN
+[KR] 2 bytes of fill 1, 162 left
+[KEY] used: a SYN received
+[KR] 2 bytes of fill 1, 160 left
+[KR] 2 bytes of fill 1, 158 left
+[KR] 2 bytes of fill 1, 156 left
+[KR] 2 bytes of fill 1, 154 left
+[KR] 2 bytes of fill 1, 152 left
+[KR] 2 bytes of fill 1, 150 left
+[KR] 2 bytes of fill 1, 148 left
+[KR] 2 bytes of fill 1, 146 left
+[KR] 2 bytes of fill 1, 144 left
+[KR] 4 bytes of fill 1, 140 left
+[KEY] used: ISN
+[KR] 2 bytes of fill 1, 138 left
+[KEY] used: a SYN received
+[KR] 2 bytes of fill 1, 136 left
+[KR] 2 bytes of fill 1, 134 left
+[KR] 2 bytes of fill 1, 132 left
+[KR] 2 bytes of fill 1, 130 left
+[KR] 2 bytes of fill 1, 128 left
+[KR] 2 bytes of fill 1, 126 left
+[KR] 2 bytes of fill 1, 124 left
+[KR] 2 bytes of fill 1, 122 left
+[KR] 2 bytes of fill 1, 120 left
+[KR] 4 bytes of fill 1, 116 left
+[KEY] used: ISN
+[KR] 2 bytes of fill 1, 114 left
+[KEY] used: a SYN received
+[KR] 2 bytes of fill 1, 112 left
+[KR] 2 bytes of fill 1, 110 left
+[KR] 2 bytes of fill 1, 108 left
+[KR] 2 bytes of fill 1, 106 left
+[KR] 2 bytes of fill 1, 104 left
+[KR] 2 bytes of fill 1, 102 left
+[KR] 2 bytes of fill 1, 100 left
+[KR] 2 bytes of fill 1, 98 left
+[KR] 2 bytes of fill 1, 96 left
+[KR] 4 bytes of fill 1, 92 left
+[KEY] used: ISN
+[KR] 2 bytes of fill 1, 90 left
+[KEY] used: a SYN received
+[KR] 2 bytes of fill 1, 88 left
+[KR] 2 bytes of fill 1, 86 left
+[KR] 2 bytes of fill 1, 84 left
+[KR] 2 bytes of fill 1, 82 left
+[KR] 2 bytes of fill 1, 80 left
+[KR] 2 bytes of fill 1, 78 left
+[KR] 2 bytes of fill 1, 76 left
+[KR] 2 bytes of fill 1, 74 left
+[KR] 2 bytes of fill 1, 72 left
+[KR] 4 bytes of fill 1, 68 left
+[KEY] used: ISN
+[KR] 2 bytes of fill 1, 66 left
+[KEY] used: a SYN received
+[KR] 2 bytes of fill 1, 64 left
+[KR] 2 bytes of fill 1, 62 left
+[KR] 2 bytes of fill 1, 60 left
+[KR] 2 bytes of fill 1, 58 left
+[KR] 2 bytes of fill 1, 56 left
+[KR] 2 bytes of fill 1, 54 left
+[KR] 2 bytes of fill 1, 52 left
+[KR] 2 bytes of fill 1, 50 left
+[KR] 2 bytes of fill 1, 48 left
+[KR] 4 bytes of fill 1, 44 left
+[KEY] used: ISN
+[KR] 2 bytes of fill 1, 42 left
+[KEY] used: a SYN received
+[KR] 2 bytes of fill 1, 40 left
+[KR] 2 bytes of fill 1, 38 left
+[KR] 2 bytes of fill 1, 36 left
+[KR] 2 bytes of fill 1, 34 left
+[KR] 2 bytes of fill 1, 32 left
+[KR] 2 bytes of fill 1, 30 left
+[KR] 2 bytes of fill 1, 28 left
+[KR] 2 bytes of fill 1, 26 left
+[KR] 2 bytes of fill 1, 24 left
+[KR] 4 bytes of fill 1, 20 left
+[KEY] used: ISN
+[KR] 2 bytes of fill 1, 18 left
+[KEY] used: a SYN received
+[KR] 2 bytes of fill 1, 16 left
+[KR] 2 bytes of fill 1, 14 left
+[KR] 2 bytes of fill 1, 12 left
+[KR] 2 bytes of fill 1, 10 left
+[KR] 2 bytes of fill 1, 8 left
+[KR] 2 bytes of fill 1, 6 left
+[KR] 2 bytes of fill 1, 4 left
+[KR] 2 bytes of fill 1, 2 left
+[KR] 2 bytes of fill 1, 0 left
+[ENT] GetEntropy 256 for tcpmany, seeded 0
+[KR] 4 bytes of fill 2, 252 left
+[KR] 4 bytes of fill 2, 248 left
+[KR] 4 bytes of fill 2, 244 left
+[KR] 4 bytes of fill 2, 240 left
+[KR] 4 bytes of fill 2, 236 left
+[KR] 4 bytes of fill 2, 232 left
+[KR] 4 bytes of fill 2, 228 left
+[KR] 4 bytes of fill 2, 224 left
+[KR] 4 bytes of fill 2, 220 left
+[KEY] used: ISN
+[KR] 2 bytes of fill 2, 218 left
+[KEY] used: a SYN received
+[KR] 2 bytes of fill 2, 216 left
+[KR] 2 bytes of fill 2, 214 left
+[KR] 2 bytes of fill 2, 212 left
+[KR] 2 bytes of fill 2, 210 left
+[KR] 2 bytes of fill 2, 208 left
+[KR] 2 bytes of fill 2, 206 left
+[KR] 2 bytes of fill 2, 204 left
+[KR] 2 bytes of fill 2, 202 left
+[KR] 2 bytes of fill 2, 200 left
+[KR] 4 bytes of fill 2, 196 left
+[KEY] used: ISN
+[SPL] 65 calls, 0 without spl; by use 0 10 18 18 19
+[KR] 2 bytes of fill 2, 194 left
+[KEY] used: a SYN received
+[KR] 2 bytes of fill 2, 192 left
+[KR] 2 bytes of fill 2, 190 left
+[KR] 2 bytes of fill 2, 188 left
+[KR] 2 bytes of fill 2, 186 left
+[KR] 2 bytes of fill 2, 184 left
+[KR] 2 bytes of fill 2, 182 left
+[KR] 2 bytes of fill 2, 180 left
+[KR] 2 bytes of fill 2, 178 left
+[KR] 2 bytes of fill 2, 176 left
+[KR] 4 bytes of fill 2, 172 left
+[KEY] used: ISN
+[KR] 2 bytes of fill 2, 170 left
+[KEY] used: a SYN received
+[KR] 2 bytes of fill 2, 168 left
+[KR] 2 bytes of fill 2, 166 left
+[KR] 2 bytes of fill 2, 164 left
+[KR] 2 bytes of fill 2, 162 left
+[KR] 2 bytes of fill 2, 160 left
+[KR] 2 bytes of fill 2, 158 left
+[KR] 2 bytes of fill 2, 156 left
+[KR] 2 bytes of fill 2, 154 left
+[KR] 2 bytes of fill 2, 152 left
+[KR] 4 bytes of fill 2, 148 left
+[KEY] used: ISN
+[KR] 2 bytes of fill 2, 146 left
+[KEY] used: a SYN received
+[KR] 2 bytes of fill 2, 144 left
+[KR] 2 bytes of fill 2, 142 left
+[KR] 2 bytes of fill 2, 140 left
+[KR] 2 bytes of fill 2, 138 left
+[KR] 2 bytes of fill 2, 136 left
+[KR] 2 bytes of fill 2, 134 left
+[KR] 2 bytes of fill 2, 132 left
+[KR] 2 bytes of fill 2, 130 left
+[KR] 2 bytes of fill 2, 128 left
+[KR] 4 bytes of fill 2, 124 left
+[KEY] used: ISN
+[KR] 2 bytes of fill 2, 122 left
+[KEY] used: a SYN received
+[KR] 2 bytes of fill 2, 120 left
+[KR] 2 bytes of fill 2, 118 left
+[KR] 2 bytes of fill 2, 116 left
+[KR] 2 bytes of fill 2, 114 left
+[KR] 2 bytes of fill 2, 112 left
+[KR] 2 bytes of fill 2, 110 left
+[KR] 2 bytes of fill 2, 108 left
+[KR] 2 bytes of fill 2, 106 left
+[KR] 2 bytes of fill 2, 104 left
+[KR] 4 bytes of fill 2, 100 left
+[KEY] used: ISN
+[KR] 2 bytes of fill 2, 98 left
+[KEY] used: a SYN received
+[KR] 2 bytes of fill 2, 96 left
+[KR] 2 bytes of fill 2, 94 left
+[KR] 2 bytes of fill 2, 92 left
+[KR] 2 bytes of fill 2, 90 left
+[KR] 2 bytes of fill 2, 88 left
+[KR] 2 bytes of fill 2, 86 left
+[KR] 2 bytes of fill 2, 84 left
+[KR] 2 bytes of fill 2, 82 left
+[KR] 2 bytes of fill 2, 80 left
+[KR] 4 bytes of fill 2, 76 left
+[KEY] used: ISN
+[KR] 2 bytes of fill 2, 74 left
+[KEY] used: a SYN received
+[KR] 2 bytes of fill 2, 72 left
+[KR] 2 bytes of fill 2, 70 left
+[KR] 2 bytes of fill 2, 68 left
+[KR] 2 bytes of fill 2, 66 left
+[KR] 2 bytes of fill 2, 64 left
+[KR] 2 bytes of fill 2, 62 left
+[KR] 2 bytes of fill 2, 60 left
+[KR] 2 bytes of fill 2, 58 left
+[KR] 2 bytes of fill 2, 56 left
+[KR] 4 bytes of fill 2, 52 left
+[KEY] used: ISN
+[KR] 2 bytes of fill 2, 50 left
+[KEY] used: a SYN received
+[KR] 2 bytes of fill 2, 48 left
+[KR] 2 bytes of fill 2, 46 left
+[KR] 2 bytes of fill 2, 44 left
+[KR] 2 bytes of fill 2, 42 left
+[KR] 2 bytes of fill 2, 40 left
+[KR] 2 bytes of fill 2, 38 left
+[KR] 2 bytes of fill 2, 36 left
+[KR] 2 bytes of fill 2, 34 left
+[KR] 2 bytes of fill 2, 32 left
+[MARK] end
+[KR] 4 bytes of fill 2, 28 left
+[KR] 4 bytes of fill 2, 24 left
+[KEY] used: ISN
+[KR] 2 bytes of fill 2, 22 left
+[KEY] used: a SYN received
+[KR] 2 bytes of fill 2, 20 left
+[KR] 2 bytes of fill 2, 18 left
+[KR] 2 bytes of fill 2, 16 left
+[KR] 2 bytes of fill 2, 14 left
+[KR] 2 bytes of fill 2, 12 left
+[KR] 2 bytes of fill 2, 10 left
+[KR] 2 bytes of fill 2, 8 left
+[KR] 2 bytes of fill 2, 6 left
+[KR] 2 bytes of fill 2, 4 left
+[KR] 4 bytes of fill 2, 0 left
+[ENT] GetEntropy 256 for SYS:Developer/Debug/Tests/cunit/net/socket/cunit-net-tcp, seeded 0
+[KR] 4 bytes of fill 3, 252 left
+[KEY] used: ISN
+[KR] 2 bytes of fill 3, 250 left
+[KEY] used: a SYN received
+[KR] 2 bytes of fill 3, 248 left
+[KR] 2 bytes of fill 3, 246 left
+[KR] 2 bytes of fill 3, 244 left
+[KR] 2 bytes of fill 3, 242 left
+[KR] 2 bytes of fill 3, 240 left
+[KR] 2 bytes of fill 3, 238 left
+[KR] 2 bytes of fill 3, 236 left
+[KR] 2 bytes of fill 3, 234 left
+[KR] 2 bytes of fill 3, 232 left
+[KR] 4 bytes of fill 3, 228 left
+[KR] 4 bytes of fill 3, 224 left
+[KEY] used: ISN
+[KR] 2 bytes of fill 3, 222 left
+[SPL] 129 calls, 0 without spl; by use 0 19 36 37 37
+[KEY] used: a SYN received
+[KR] 2 bytes of fill 3, 220 left
+[KR] 2 bytes of fill 3, 218 left
+[KR] 2 bytes of fill 3, 216 left
+[KR] 2 bytes of fill 3, 214 left
+[KR] 2 bytes of fill 3, 212 left
+[KR] 2 bytes of fill 3, 210 left
+[KR] 2 bytes of fill 3, 208 left
+[KR] 2 bytes of fill 3, 206 left
+[KR] 2 bytes of fill 3, 204 left
+[KR] 4 bytes of fill 3, 200 left
+[KR] 4 bytes of fill 3, 196 left
+[KEY] used: ISN
+[KR] 2 bytes of fill 3, 194 left
+[KEY] used: a SYN received
+[KR] 2 bytes of fill 3, 192 left
+[KR] 2 bytes of fill 3, 190 left
+[KR] 2 bytes of fill 3, 188 left
+[KR] 2 bytes of fill 3, 186 left
+[KR] 2 bytes of fill 3, 184 left
+[KR] 2 bytes of fill 3, 182 left
+[KR] 2 bytes of fill 3, 180 left
+[KR] 2 bytes of fill 3, 178 left
+[KR] 2 bytes of fill 3, 176 left
+[KR] 2 bytes of fill 3, 174 left
+[KR] 2 bytes of fill 3, 172 left
+[KR] 2 bytes of fill 3, 170 left
+[KR] 4 bytes of fill 3, 166 left
+[KR] 4 bytes of fill 3, 162 left
+[KEY] used: ISN
+[KR] 2 bytes of fill 3, 160 left
+[KEY] used: a SYN received
+[KR] 2 bytes of fill 3, 158 left
+[KR] 2 bytes of fill 3, 156 left
+[KR] 2 bytes of fill 3, 154 left
+[KR] 2 bytes of fill 3, 152 left
+[KR] 2 bytes of fill 3, 150 left
+[KR] 2 bytes of fill 3, 148 left
+[KR] 2 bytes of fill 3, 146 left
+[KR] 2 bytes of fill 3, 144 left
+[KR] 2 bytes of fill 3, 142 left
+[KR] 2 bytes of fill 3, 140 left
+[KR] 2 bytes of fill 3, 138 left
+[KR] 2 bytes of fill 3, 136 left
+[KR] 2 bytes of fill 3, 134 left
+[KR] 2 bytes of fill 3, 132 left
+[KR] 2 bytes of fill 3, 130 left
+[KR] 2 bytes of fill 3, 128 left
+[KR] 2 bytes of fill 3, 126 left
+[KR] 2 bytes of fill 3, 124 left
+[KR] 2 bytes of fill 3, 122 left
+[KR] 2 bytes of fill 3, 120 left
+[KR] 2 bytes of fill 3, 118 left
+[KR] 2 bytes of fill 3, 116 left
+[KR] 2 bytes of fill 3, 114 left
+[KR] 2 bytes of fill 3, 112 left
+[KR] 2 bytes of fill 3, 110 left
+[KR] 2 bytes of fill 3, 108 left
+[KR] 2 bytes of fill 3, 106 left
+[KR] 2 bytes of fill 3, 104 left
+[KR] 2 bytes of fill 3, 102 left
+[KR] 2 bytes of fill 3, 100 left
+[KR] 2 bytes of fill 3, 98 left
+[KR] 2 bytes of fill 3, 96 left
+[KR] 2 bytes of fill 3, 94 left
+[KR] 2 bytes of fill 3, 92 left
+[KR] 2 bytes of fill 3, 90 left
+[KR] 2 bytes of fill 3, 88 left
+[KR] 2 bytes of fill 3, 86 left
+[KR] 2 bytes of fill 3, 84 left
+[KR] 2 bytes of fill 3, 82 left
+[KR] 2 bytes of fill 3, 80 left
+[KR] 2 bytes of fill 3, 78 left
+[KR] 2 bytes of fill 3, 76 left
+[KR] 2 bytes of fill 3, 74 left
+[KR] 2 bytes of fill 3, 72 left
+[KR] 2 bytes of fill 3, 70 left
+[KR] 2 bytes of fill 3, 68 left
+[KR] 2 bytes of fill 3, 66 left
+[KR] 2 bytes of fill 3, 64 left
+[KR] 2 bytes of fill 3, 62 left
+[KR] 2 bytes of fill 3, 60 left
+[KR] 2 bytes of fill 3, 58 left
+[KR] 2 bytes of fill 3, 56 left
+[KR] 2 bytes of fill 3, 54 left
+[KR] 2 bytes of fill 3, 52 left
+[KR] 2 bytes of fill 3, 50 left
+[KR] 2 bytes of fill 3, 48 left
+[KR] 2 bytes of fill 3, 46 left
+[KR] 2 bytes of fill 3, 44 left
+[KR] 2 bytes of fill 3, 42 left
+[KR] 2 bytes of fill 3, 40 left
+[KR] 2 bytes of fill 3, 38 left
+[KR] 2 bytes of fill 3, 36 left
+[KR] 2 bytes of fill 3, 34 left
+[KR] 2 bytes of fill 3, 32 left
+[KR] 2 bytes of fill 3, 30 left
+[KR] 2 bytes of fill 3, 28 left
+[KR] 2 bytes of fill 3, 26 left
+[KR] 2 bytes of fill 3, 24 left
+[KR] 2 bytes of fill 3, 22 left
+[KR] 2 bytes of fill 3, 20 left
+[KR] 2 bytes of fill 3, 18 left
+[KR] 2 bytes of fill 3, 16 left
+[KR] 2 bytes of fill 3, 14 left
+[KR] 2 bytes of fill 3, 12 left
+[KR] 2 bytes of fill 3, 10 left
+[KR] 2 bytes of fill 3, 8 left
+[KR] 2 bytes of fill 3, 6 left
+[KR] 2 bytes of fill 3, 4 left
+[KR] 2 bytes of fill 3, 2 left
+[KR] 2 bytes of fill 3, 0 left
+[ENT] GetEntropy 256 for bsdsocket.library, seeded 0
+[KR] 2 bytes of fill 4, 254 left
+[KR] 2 bytes of fill 4, 252 left
+[KR] 2 bytes of fill 4, 250 left
+[KR] 2 bytes of fill 4, 248 left
+[KR] 2 bytes of fill 4, 246 left
+[KR] 2 bytes of fill 4, 244 left
+[KR] 2 bytes of fill 4, 242 left
+[KR] 2 bytes of fill 4, 240 left
+[KR] 2 bytes of fill 4, 238 left
+[KR] 2 bytes of fill 4, 236 left
+[KR] 2 bytes of fill 4, 234 left
+[KR] 2 bytes of fill 4, 232 left
+[KR] 2 bytes of fill 4, 230 left
+[KR] 2 bytes of fill 4, 228 left
+[KR] 2 bytes of fill 4, 226 left
+[KR] 2 bytes of fill 4, 224 left
+[KR] 2 bytes of fill 4, 222 left
+[KR] 2 bytes of fill 4, 220 left
+[KR] 2 bytes of fill 4, 218 left
+[KR] 2 bytes of fill 4, 216 left
+[KR] 2 bytes of fill 4, 214 left
+[KR] 2 bytes of fill 4, 212 left
+[KR] 2 bytes of fill 4, 210 left
+[KR] 2 bytes of fill 4, 208 left
+[KR] 2 bytes of fill 4, 206 left
+[KR] 2 bytes of fill 4, 204 left
+[KR] 2 bytes of fill 4, 202 left
+[KR] 2 bytes of fill 4, 200 left
+[KR] 2 bytes of fill 4, 198 left
+[KR] 2 bytes of fill 4, 196 left
+[KR] 2 bytes of fill 4, 194 left
+[KR] 2 bytes of fill 4, 192 left
+[KR] 2 bytes of fill 4, 190 left
+[KR] 2 bytes of fill 4, 188 left
+[KR] 2 bytes of fill 4, 186 left
+[KR] 2 bytes of fill 4, 184 left
+[KR] 2 bytes of fill 4, 182 left
+[KR] 2 bytes of fill 4, 180 left
+[KR] 2 bytes of fill 4, 178 left
+[KR] 2 bytes of fill 4, 176 left
+[KR] 2 bytes of fill 4, 174 left
+[KR] 2 bytes of fill 4, 172 left
+[KR] 2 bytes of fill 4, 170 left
+[KR] 2 bytes of fill 4, 168 left
+[KR] 2 bytes of fill 4, 166 left
+[KR] 2 bytes of fill 4, 164 left
+[KR] 2 bytes of fill 4, 162 left
+[KR] 2 bytes of fill 4, 160 left
+[KR] 2 bytes of fill 4, 158 left
+[KR] 2 bytes of fill 4, 156 left
+[KR] 2 bytes of fill 4, 154 left
+[KR] 2 bytes of fill 4, 152 left
+[KR] 2 bytes of fill 4, 150 left
+[KR] 2 bytes of fill 4, 148 left
+[KR] 2 bytes of fill 4, 146 left
+[KR] 2 bytes of fill 4, 144 left
+[KR] 2 bytes of fill 4, 142 left
+[KR] 2 bytes of fill 4, 140 left
+[KR] 2 bytes of fill 4, 138 left
+[KR] 2 bytes of fill 4, 136 left
+[KR] 2 bytes of fill 4, 134 left
+[KR] 2 bytes of fill 4, 132 left
+[KR] 2 bytes of fill 4, 130 left
+[KR] 2 bytes of fill 4, 128 left
+[KR] 2 bytes of fill 4, 126 left
+[KR] 2 bytes of fill 4, 124 left
+[KR] 2 bytes of fill 4, 122 left
+[KR] 2 bytes of fill 4, 120 left
+[KR] 2 bytes of fill 4, 118 left
+[KR] 2 bytes of fill 4, 116 left
+[KR] 2 bytes of fill 4, 114 left
+[KR] 2 bytes of fill 4, 112 left
+[KR] 2 bytes of fill 4, 110 left
+[KR] 2 bytes of fill 4, 108 left
+[KR] 2 bytes of fill 4, 106 left
+[KR] 2 bytes of fill 4, 104 left
+[KR] 2 bytes of fill 4, 102 left
+[KR] 2 bytes of fill 4, 100 left
+[KR] 2 bytes of fill 4, 98 left
+[KR] 2 bytes of fill 4, 96 left
+[KR] 2 bytes of fill 4, 94 left
+[KR] 2 bytes of fill 4, 92 left
+[KR] 2 bytes of fill 4, 90 left
+[KR] 2 bytes of fill 4, 88 left
+[KR] 2 bytes of fill 4, 86 left
+[KR] 2 bytes of fill 4, 84 left
+[KR] 2 bytes of fill 4, 82 left
+[KR] 2 bytes of fill 4, 80 left
+[KR] 2 bytes of fill 4, 78 left
+[KR] 2 bytes of fill 4, 76 left
+[KR] 2 bytes of fill 4, 74 left
+[KR] 2 bytes of fill 4, 72 left
+[KR] 2 bytes of fill 4, 70 left
+[KR] 2 bytes of fill 4, 68 left
+[KR] 2 bytes of fill 4, 66 left
+[KR] 2 bytes of fill 4, 64 left
+[KR] 2 bytes of fill 4, 62 left
+[KR] 2 bytes of fill 4, 60 left
+[KR] 2 bytes of fill 4, 58 left
+[KR] 2 bytes of fill 4, 56 left
+[KR] 2 bytes of fill 4, 54 left
+[KR] 2 bytes of fill 4, 52 left
+[KR] 2 bytes of fill 4, 50 left
+[KR] 2 bytes of fill 4, 48 left
+[KR] 2 bytes of fill 4, 46 left
+[KR] 2 bytes of fill 4, 44 left
+[KR] 2 bytes of fill 4, 42 left
+[KR] 2 bytes of fill 4, 40 left
+[KR] 2 bytes of fill 4, 38 left
+[KR] 2 bytes of fill 4, 36 left
+[KR] 2 bytes of fill 4, 34 left
+[KR] 2 bytes of fill 4, 32 left
+[KR] 2 bytes of fill 4, 30 left
+[KR] 2 bytes of fill 4, 28 left
+[KR] 2 bytes of fill 4, 26 left
+[KR] 2 bytes of fill 4, 24 left
+[KR] 2 bytes of fill 4, 22 left
+[KR] 2 bytes of fill 4, 20 left
+[KR] 2 bytes of fill 4, 18 left
+[KR] 2 bytes of fill 4, 16 left
+[KR] 2 bytes of fill 4, 14 left
+[KR] 2 bytes of fill 4, 12 left
+[KR] 2 bytes of fill 4, 10 left
+[KR] 2 bytes of fill 4, 8 left
+[KR] 2 bytes of fill 4, 6 left
+[KR] 2 bytes of fill 4, 4 left
+[KR] 2 bytes of fill 4, 2 left
+[KR] 2 bytes of fill 4, 0 left
+[ENT] GetEntropy 256 for bsdsocket.library, seeded 0
+[KR] 2 bytes of fill 5, 254 left
+[KR] 2 bytes of fill 5, 252 left
+[KR] 2 bytes of fill 5, 250 left
+[KR] 2 bytes of fill 5, 248 left
+[KR] 2 bytes of fill 5, 246 left
+[KR] 2 bytes of fill 5, 244 left
+[KR] 2 bytes of fill 5, 242 left
+[KR] 2 bytes of fill 5, 240 left
+[KR] 2 bytes of fill 5, 238 left
+[KR] 2 bytes of fill 5, 236 left
+[KR] 2 bytes of fill 5, 234 left
+[KR] 2 bytes of fill 5, 232 left
+[KR] 2 bytes of fill 5, 230 left
+[KR] 2 bytes of fill 5, 228 left
+[KR] 2 bytes of fill 5, 226 left
+[KR] 2 bytes of fill 5, 224 left
+[KR] 2 bytes of fill 5, 222 left
+[KR] 2 bytes of fill 5, 220 left
+[KR] 2 bytes of fill 5, 218 left
+[KR] 2 bytes of fill 5, 216 left
+[KR] 2 bytes of fill 5, 214 left
+[KR] 2 bytes of fill 5, 212 left
+[KR] 2 bytes of fill 5, 210 left
+[KR] 2 bytes of fill 5, 208 left
+[KR] 2 bytes of fill 5, 206 left
+[KR] 2 bytes of fill 5, 204 left
+[KR] 2 bytes of fill 5, 202 left
+[KR] 2 bytes of fill 5, 200 left
+[KR] 2 bytes of fill 5, 198 left
+[KR] 2 bytes of fill 5, 196 left
+[KR] 2 bytes of fill 5, 194 left
+[KR] 2 bytes of fill 5, 192 left
+[KR] 2 bytes of fill 5, 190 left
+[KR] 2 bytes of fill 5, 188 left
+[KR] 2 bytes of fill 5, 186 left
+[KR] 2 bytes of fill 5, 184 left
+[KR] 2 bytes of fill 5, 182 left
+[KR] 2 bytes of fill 5, 180 left
+[KR] 2 bytes of fill 5, 178 left
+[KR] 2 bytes of fill 5, 176 left
+[KR] 2 bytes of fill 5, 174 left
+[KR] 2 bytes of fill 5, 172 left
+[KR] 2 bytes of fill 5, 170 left
+[KR] 2 bytes of fill 5, 168 left
+[KR] 2 bytes of fill 5, 166 left
+[KR] 2 bytes of fill 5, 164 left
+[KR] 2 bytes of fill 5, 162 left
+[KR] 2 bytes of fill 5, 160 left
+[KR] 2 bytes of fill 5, 158 left
+[KR] 2 bytes of fill 5, 156 left
+[KR] 2 bytes of fill 5, 154 left
+[KR] 2 bytes of fill 5, 152 left
+[KR] 2 bytes of fill 5, 150 left
+[KR] 2 bytes of fill 5, 148 left
+[KR] 2 bytes of fill 5, 146 left
+[KR] 2 bytes of fill 5, 144 left
+[KR] 2 bytes of fill 5, 142 left
+[KR] 2 bytes of fill 5, 140 left
+[KR] 2 bytes of fill 5, 138 left
+[KR] 2 bytes of fill 5, 136 left
+[KR] 2 bytes of fill 5, 134 left
+[KR] 2 bytes of fill 5, 132 left
+[KR] 2 bytes of fill 5, 130 left
+[KR] 2 bytes of fill 5, 128 left
+[KR] 2 bytes of fill 5, 126 left
+[KR] 2 bytes of fill 5, 124 left
+[KR] 2 bytes of fill 5, 122 left
+[KR] 2 bytes of fill 5, 120 left
+[KR] 2 bytes of fill 5, 118 left
+[KR] 2 bytes of fill 5, 116 left
+[KR] 2 bytes of fill 5, 114 left
+[KR] 2 bytes of fill 5, 112 left
+[KR] 2 bytes of fill 5, 110 left
+[KR] 2 bytes of fill 5, 108 left
+[KR] 2 bytes of fill 5, 106 left
+[KR] 2 bytes of fill 5, 104 left
+[KR] 2 bytes of fill 5, 102 left
+[KR] 2 bytes of fill 5, 100 left
+[KR] 2 bytes of fill 5, 98 left
+[KR] 2 bytes of fill 5, 96 left
+[KR] 2 bytes of fill 5, 94 left
+[KR] 2 bytes of fill 5, 92 left
+[KR] 4 bytes of fill 5, 88 left
+[KR] 4 bytes of fill 5, 84 left
+[KEY] used: ISN
+[KR] 2 bytes of fill 5, 82 left
+[KR] 4 bytes of fill 5, 78 left
+[KEY] used: ISN
+[KR] 2 bytes of fill 5, 76 left
+[KR] 4 bytes of fill 5, 72 left
+[KEY] used: ISN
+[KR] 2 bytes of fill 5, 70 left
+[KR] 4 bytes of fill 5, 66 left
+[KEY] used: ISN
+[KR] 2 bytes of fill 5, 64 left
+[KR] 4 bytes of fill 5, 60 left
+[KEY] used: ISN
+[KR] 2 bytes of fill 5, 58 left
+[KR] 4 bytes of fill 5, 54 left
+[KEY] used: ISN
+[KR] 2 bytes of fill 5, 52 left
+[KR] 4 bytes of fill 5, 48 left
+[KEY] used: ISN
+[KR] 2 bytes of fill 5, 46 left
+[KR] 4 bytes of fill 5, 42 left
+[KEY] used: ISN
+[KR] 2 bytes of fill 5, 40 left
+[KEY] used: a SYN received
+[KR] 2 bytes of fill 5, 38 left
+[KEY] used: a SYN received
+[KR] 2 bytes of fill 5, 36 left
+[KEY] used: a SYN received
+[KR] 2 bytes of fill 5, 34 left
+[KEY] used: a SYN received
+[KR] 2 bytes of fill 5, 32 left
+[KEY] used: a SYN received
+[KR] 2 bytes of fill 5, 30 left
+[KEY] used: a SYN received
+[KR] 2 bytes of fill 5, 28 left
+[KEY] used: a SYN received
+[KR] 2 bytes of fill 5, 26 left
+[KEY] used: a SYN received
+[KR] 2 bytes of fill 5, 24 left
+[KR] 2 bytes of fill 5, 22 left
+[KR] 2 bytes of fill 5, 20 left
+[KR] 2 bytes of fill 5, 18 left
+[KR] 2 bytes of fill 5, 16 left
+[KR] 2 bytes of fill 5, 14 left
+[KR] 2 bytes of fill 5, 12 left
+[KR] 2 bytes of fill 5, 10 left
+[KR] 2 bytes of fill 5, 8 left
+[KR] 2 bytes of fill 5, 6 left
+[KR] 2 bytes of fill 5, 4 left
+[SPL] 193 calls, 0 without spl; by use 0 29 53 53 58
+[KR] 2 bytes of fill 5, 2 left
+[KR] 2 bytes of fill 5, 0 left
+[ENT] GetEntropy 256 for bsdsocket.library, seeded 0
+[KR] 2 bytes of fill 6, 254 left
+[KR] 2 bytes of fill 6, 252 left
+[KR] 2 bytes of fill 6, 250 left
+[KR] 2 bytes of fill 6, 248 left
+[KR] 2 bytes of fill 6, 246 left
+[KR] 2 bytes of fill 6, 244 left
+[KR] 2 bytes of fill 6, 242 left
+[KR] 2 bytes of fill 6, 240 left
+[KR] 2 bytes of fill 6, 238 left
+[KR] 2 bytes of fill 6, 236 left
+[KR] 2 bytes of fill 6, 234 left
+[KR] 2 bytes of fill 6, 232 left
+[KR] 2 bytes of fill 6, 230 left
+[KR] 2 bytes of fill 6, 228 left
+[KR] 2 bytes of fill 6, 226 left
+[KR] 2 bytes of fill 6, 224 left
+[KR] 2 bytes of fill 6, 222 left
+[KR] 2 bytes of fill 6, 220 left
+[KR] 2 bytes of fill 6, 218 left
+[KR] 2 bytes of fill 6, 216 left
+[KR] 2 bytes of fill 6, 214 left
+[KR] 2 bytes of fill 6, 212 left
+[KR] 2 bytes of fill 6, 210 left
+[KR] 2 bytes of fill 6, 208 left
+[KR] 2 bytes of fill 6, 206 left
+[KR] 2 bytes of fill 6, 204 left
+[KR] 2 bytes of fill 6, 202 left
+[KR] 2 bytes of fill 6, 200 left
+[KR] 2 bytes of fill 6, 198 left
+[KR] 2 bytes of fill 6, 196 left
+[KR] 2 bytes of fill 6, 194 left
+[KR] 2 bytes of fill 6, 192 left
+[KR] 2 bytes of fill 6, 190 left
+[KR] 2 bytes of fill 6, 188 left
+[KR] 2 bytes of fill 6, 186 left
+[KR] 2 bytes of fill 6, 184 left
+[KR] 2 bytes of fill 6, 182 left
+[KR] 2 bytes of fill 6, 180 left
+[KR] 4 bytes of fill 6, 176 left
+[KR] 4 bytes of fill 6, 172 left
+[KEY] used: ISN
+[KR] 2 bytes of fill 6, 170 left
+[KEY] used: a SYN received
+[KR] 2 bytes of fill 6, 168 left
+[KR] 2 bytes of fill 6, 166 left
+[KR] 2 bytes of fill 6, 164 left
+[KR] 2 bytes of fill 6, 162 left
+[KR] 2 bytes of fill 6, 160 left
+[KR] 2 bytes of fill 6, 158 left
+[KR] 2 bytes of fill 6, 156 left
+[KR] 2 bytes of fill 6, 154 left
+[KR] 2 bytes of fill 6, 152 left
+[KR] 2 bytes of fill 6, 150 left
+[KR] 4 bytes of fill 6, 146 left
+[KR] 4 bytes of fill 6, 142 left
+[KEY] used: ISN
+[KR] 2 bytes of fill 6, 140 left
+[KR] 2 bytes of fill 6, 138 left
+[KR] 4 bytes of fill 6, 134 left
+[KR] 4 bytes of fill 6, 130 left
+[KEY] used: ISN
+[KR] 2 bytes of fill 6, 128 left
+[KEY] used: a SYN received
+[KR] 2 bytes of fill 6, 126 left
+[KR] 2 bytes of fill 6, 124 left
+[KR] 2 bytes of fill 6, 122 left
+[KR] 2 bytes of fill 6, 120 left
+[KR] 2 bytes of fill 6, 118 left
+[KR] 2 bytes of fill 6, 116 left
+[KR] 2 bytes of fill 6, 114 left
+[KR] 2 bytes of fill 6, 112 left
+[KR] 2 bytes of fill 6, 110 left
+[KR] 4 bytes of fill 6, 106 left
+[KR] 4 bytes of fill 6, 102 left
+[KEY] used: ISN
+[KR] 2 bytes of fill 6, 100 left
+[KEY] used: a SYN received
+[KR] 2 bytes of fill 6, 98 left
+[KR] 2 bytes of fill 6, 96 left
+[KR] 2 bytes of fill 6, 94 left
+[KR] 2 bytes of fill 6, 92 left
+[KR] 2 bytes of fill 6, 90 left
+[KR] 4 bytes of fill 6, 86 left
+[KR] 4 bytes of fill 6, 82 left
+[KEY] used: ISN
+[KEY] used: a SYN received
+[KR] 4 bytes of fill 6, 78 left
+[KR] 4 bytes of fill 6, 74 left
+[KEY] used: ISN
+[KR] 2 bytes of fill 6, 72 left
+[KEY] used: a SYN received
+[KR] 2 bytes of fill 6, 70 left
+[KR] 2 bytes of fill 6, 68 left
+[KR] 2 bytes of fill 6, 66 left
+[KR] 2 bytes of fill 6, 64 left
+[KR] 2 bytes of fill 6, 62 left
+[KR] 2 bytes of fill 6, 60 left
+[KR] 2 bytes of fill 6, 58 left
+[KR] 2 bytes of fill 6, 56 left
+[KR] 4 bytes of fill 6, 52 left
+[KR] 4 bytes of fill 6, 48 left
+[KEY] used: ISN
+[KEY] used: a SYN received
+[Wanderer:VolumeList]: IconWindowVolumeList__HandleFSUpdate(NotifyMessage @ 0000000043ecc280 -> 'EMU:')
+[Wanderer:VolumeList]: IconWindowVolumeList__HandleFSUpdate(NotifyMessage @ 0000000043ecc180 -> 'EMU:')
+[KR] 4 bytes of fill 6, 44 left
+[KR] 4 bytes of fill 6, 40 left
+[KEY] used: ISN
+[KR] 2 bytes of fill 6, 38 left
+[KEY] used: a SYN received
+[KR] 2 bytes of fill 6, 36 left
+[KR] 2 bytes of fill 6, 34 left
+[KR] 2 bytes of fill 6, 32 left
+[KR] 2 bytes of fill 6, 30 left
+[KR] 2 bytes of fill 6, 28 left
+[KR] 4 bytes of fill 6, 24 left
+[KR] 4 bytes of fill 6, 20 left
+[KEY] used: ISN
+[KR] 2 bytes of fill 6, 18 left
+[KR] 2 bytes of fill 6, 16 left
+[KR] 2 bytes of fill 6, 14 left
+[SPL] 257 calls, 0 without spl; by use 0 38 72 73 74
+[KEY] used: a SYN received
+[KR] 2 bytes of fill 6, 12 left
+[KR] 2 bytes of fill 6, 10 left
+[KR] 2 bytes of fill 6, 8 left
+[KR] 2 bytes of fill 6, 6 left
+[KR] 2 bytes of fill 6, 4 left
+[KR] 2 bytes of fill 6, 2 left
+[KR] 2 bytes of fill 6, 0 left
+[ENT] GetEntropy 256 for SYS:Developer/Debug/Tests/cunit/net/socket/cunit-net-tcp, seeded 0
+[KR] 4 bytes of fill 7, 252 left
+[KR] 4 bytes of fill 7, 248 left
+[KEY] used: ISN
+[KR] 2 bytes of fill 7, 246 left
+[KR] 2 bytes of fill 7, 244 left
+[KR] 2 bytes of fill 7, 242 left
+[KEY] used: a SYN received
+[KR] 2 bytes of fill 7, 240 left
+[KR] 2 bytes of fill 7, 238 left
+[KR] 2 bytes of fill 7, 236 left
+[KR] 2 bytes of fill 7, 234 left
+[KR] 2 bytes of fill 7, 232 left
+[KR] 2 bytes of fill 7, 230 left
+[KR] 2 bytes of fill 7, 228 left
+[KR] 2 bytes of fill 7, 226 left
+[KR] 2 bytes of fill 7, 224 left
+[KR] 2 bytes of fill 7, 222 left
+[KR] 4 bytes of fill 7, 218 left
+[KR] 4 bytes of fill 7, 214 left
+[KEY] used: ISN
+[KR] 2 bytes of fill 7, 212 left
+[KR] 2 bytes of fill 7, 210 left
+[KR] 2 bytes of fill 7, 208 left
+[KEY] used: a SYN received
+[KR] 2 bytes of fill 7, 206 left
+[KR] 2 bytes of fill 7, 204 left
+[KR] 2 bytes of fill 7, 202 left
+[KR] 2 bytes of fill 7, 200 left
+[KR] 2 bytes of fill 7, 198 left
+[KR] 2 bytes of fill 7, 196 left
+[KR] 2 bytes of fill 7, 194 left
+[KR] 2 bytes of fill 7, 192 left
+[KR] 2 bytes of fill 7, 190 left
+[KR] 2 bytes of fill 7, 188 left
+[KR] 2 bytes of fill 7, 186 left
+[KR] 2 bytes of fill 7, 184 left
+[KR] 2 bytes of fill 7, 182 left
+[KR] 2 bytes of fill 7, 180 left
+[KR] 2 bytes of fill 7, 178 left
+[KR] 2 bytes of fill 7, 176 left
+[KR] 2 bytes of fill 7, 174 left
+[KR] 2 bytes of fill 7, 172 left
+[KR] 2 bytes of fill 7, 170 left
+[KR] 2 bytes of fill 7, 168 left
+[KR] 2 bytes of fill 7, 166 left
+[KR] 2 bytes of fill 7, 164 left
+[KR] 2 bytes of fill 7, 162 left
+[KR] 2 bytes of fill 7, 160 left
+[KR] 2 bytes of fill 7, 158 left
+[KR] 2 bytes of fill 7, 156 left
+[KR] 2 bytes of fill 7, 154 left
+[KR] 2 bytes of fill 7, 152 left
+[KR] 2 bytes of fill 7, 150 left
+[KR] 2 bytes of fill 7, 148 left
+[KR] 2 bytes of fill 7, 146 left
+[KR] 2 bytes of fill 7, 144 left
+[KR] 2 bytes of fill 7, 142 left
+[KR] 2 bytes of fill 7, 140 left
+[KR] 2 bytes of fill 7, 138 left
+[KR] 2 bytes of fill 7, 136 left
+[KR] 2 bytes of fill 7, 134 left
+[KR] 2 bytes of fill 7, 132 left
+[KR] 2 bytes of fill 7, 130 left
+[KR] 2 bytes of fill 7, 128 left
+[KR] 2 bytes of fill 7, 126 left
+[KR] 2 bytes of fill 7, 124 left
+[KR] 2 bytes of fill 7, 122 left
+[KR] 2 bytes of fill 7, 120 left
+[KR] 2 bytes of fill 7, 118 left
+[KR] 2 bytes of fill 7, 116 left
+[KR] 2 bytes of fill 7, 114 left
+[KR] 2 bytes of fill 7, 112 left
+[KR] 2 bytes of fill 7, 110 left
+[KR] 2 bytes of fill 7, 108 left
+[KR] 2 bytes of fill 7, 106 left
+[KR] 2 bytes of fill 7, 104 left
+[KR] 2 bytes of fill 7, 102 left
+[KR] 2 bytes of fill 7, 100 left
+[KR] 2 bytes of fill 7, 98 left
+[KR] 2 bytes of fill 7, 96 left
+[KR] 2 bytes of fill 7, 94 left
+[KR] 2 bytes of fill 7, 92 left
+[KR] 2 bytes of fill 7, 90 left
+[KR] 2 bytes of fill 7, 88 left
+[KR] 2 bytes of fill 7, 86 left
+[KR] 2 bytes of fill 7, 84 left
+[KR] 2 bytes of fill 7, 82 left
+[KR] 2 bytes of fill 7, 80 left
+[KR] 2 bytes of fill 7, 78 left
+[KR] 2 bytes of fill 7, 76 left
+[KR] 2 bytes of fill 7, 74 left
+[KR] 2 bytes of fill 7, 72 left
+[KR] 2 bytes of fill 7, 70 left
+[KR] 2 bytes of fill 7, 68 left
+[KR] 2 bytes of fill 7, 66 left
+[KR] 2 bytes of fill 7, 64 left
+[KR] 2 bytes of fill 7, 62 left
+[KR] 2 bytes of fill 7, 60 left
+[KR] 2 bytes of fill 7, 58 left
+[KR] 2 bytes of fill 7, 56 left
+[KR] 2 bytes of fill 7, 54 left
+[KR] 2 bytes of fill 7, 52 left
+[KR] 2 bytes of fill 7, 50 left
+[KR] 2 bytes of fill 7, 48 left
+[KR] 2 bytes of fill 7, 46 left
+[KR] 2 bytes of fill 7, 44 left
+[KR] 2 bytes of fill 7, 42 left
+[KR] 2 bytes of fill 7, 40 left
+[KR] 2 bytes of fill 7, 38 left
+[KR] 2 bytes of fill 7, 36 left
+[KR] 2 bytes of fill 7, 34 left
+[KR] 2 bytes of fill 7, 32 left
+[KR] 2 bytes of fill 7, 30 left
+[KR] 2 bytes of fill 7, 28 left
+[KR] 2 bytes of fill 7, 26 left
+[KR] 2 bytes of fill 7, 24 left
+[KR] 2 bytes of fill 7, 22 left
+[KR] 2 bytes of fill 7, 20 left
+[KR] 2 bytes of fill 7, 18 left
+[KR] 2 bytes of fill 7, 16 left
+[KR] 2 bytes of fill 7, 14 left
+[KR] 2 bytes of fill 7, 12 left
+[KR] 2 bytes of fill 7, 10 left
+[KR] 2 bytes of fill 7, 8 left
+[KR] 2 bytes of fill 7, 6 left
+[KR] 2 bytes of fill 7, 4 left
+[KR] 2 bytes of fill 7, 2 left
+[KR] 2 bytes of fill 7, 0 left
+[ENT] GetEntropy 256 for bsdsocket.library, seeded 0
+[KR] 2 bytes of fill 8, 254 left
+[KR] 2 bytes of fill 8, 252 left
+[KR] 2 bytes of fill 8, 250 left
+[KR] 2 bytes of fill 8, 248 left
+[KR] 2 bytes of fill 8, 246 left
+[KR] 2 bytes of fill 8, 244 left
+[KR] 2 bytes of fill 8, 242 left
+[KR] 2 bytes of fill 8, 240 left
+[KR] 2 bytes of fill 8, 238 left
+[KR] 2 bytes of fill 8, 236 left
+[KR] 2 bytes of fill 8, 234 left
+[KR] 2 bytes of fill 8, 232 left
+[KR] 2 bytes of fill 8, 230 left
+[KR] 2 bytes of fill 8, 228 left
+[KR] 2 bytes of fill 8, 226 left
+[KR] 2 bytes of fill 8, 224 left
+[KR] 2 bytes of fill 8, 222 left
+[KR] 2 bytes of fill 8, 220 left
+[KR] 2 bytes of fill 8, 218 left
+[KR] 2 bytes of fill 8, 216 left
+[KR] 2 bytes of fill 8, 214 left
+[KR] 2 bytes of fill 8, 212 left
+[KR] 2 bytes of fill 8, 210 left
+[KR] 2 bytes of fill 8, 208 left
+[KR] 2 bytes of fill 8, 206 left
+[KR] 2 bytes of fill 8, 204 left
+[KR] 2 bytes of fill 8, 202 left
+[KR] 2 bytes of fill 8, 200 left
+[KR] 2 bytes of fill 8, 198 left
+[KR] 2 bytes of fill 8, 196 left
+[KR] 2 bytes of fill 8, 194 left
+[KR] 2 bytes of fill 8, 192 left
+[KR] 2 bytes of fill 8, 190 left
+[KR] 2 bytes of fill 8, 188 left
+[KR] 2 bytes of fill 8, 186 left
+[KR] 2 bytes of fill 8, 184 left
+[KR] 2 bytes of fill 8, 182 left
+[KR] 2 bytes of fill 8, 180 left
+[KR] 2 bytes of fill 8, 178 left
+[KR] 2 bytes of fill 8, 176 left
+[KR] 2 bytes of fill 8, 174 left
+[KR] 2 bytes of fill 8, 172 left
+[KR] 2 bytes of fill 8, 170 left
+[KR] 2 bytes of fill 8, 168 left
+[KR] 2 bytes of fill 8, 166 left
+[KR] 2 bytes of fill 8, 164 left
+[KR] 2 bytes of fill 8, 162 left
+[KR] 2 bytes of fill 8, 160 left
+[KR] 2 bytes of fill 8, 158 left
+[KR] 2 bytes of fill 8, 156 left
+[KR] 2 bytes of fill 8, 154 left
+[KR] 2 bytes of fill 8, 152 left
+[KR] 2 bytes of fill 8, 150 left
+[KR] 2 bytes of fill 8, 148 left
+[KR] 2 bytes of fill 8, 146 left
+[KR] 2 bytes of fill 8, 144 left
+[KR] 2 bytes of fill 8, 142 left
+[KR] 2 bytes of fill 8, 140 left
+[KR] 2 bytes of fill 8, 138 left
+[KR] 2 bytes of fill 8, 136 left
+[KR] 2 bytes of fill 8, 134 left
+[KR] 2 bytes of fill 8, 132 left
+[KR] 2 bytes of fill 8, 130 left
+[KR] 2 bytes of fill 8, 128 left
+[KR] 2 bytes of fill 8, 126 left
+[KR] 2 bytes of fill 8, 124 left
+[KR] 2 bytes of fill 8, 122 left
+[KR] 2 bytes of fill 8, 120 left
+[KR] 2 bytes of fill 8, 118 left
+[KR] 2 bytes of fill 8, 116 left
+[KR] 2 bytes of fill 8, 114 left
+[KR] 2 bytes of fill 8, 112 left
+[KR] 2 bytes of fill 8, 110 left
+[KR] 2 bytes of fill 8, 108 left
+[KR] 2 bytes of fill 8, 106 left
+[KR] 2 bytes of fill 8, 104 left
+[KR] 2 bytes of fill 8, 102 left
+[KR] 2 bytes of fill 8, 100 left
+[KR] 2 bytes of fill 8, 98 left
+[KR] 2 bytes of fill 8, 96 left
+[KR] 2 bytes of fill 8, 94 left
+[KR] 2 bytes of fill 8, 92 left
+[KR] 2 bytes of fill 8, 90 left
+[KR] 2 bytes of fill 8, 88 left
+[KR] 2 bytes of fill 8, 86 left
+[KR] 2 bytes of fill 8, 84 left
+[KR] 2 bytes of fill 8, 82 left
+[KR] 2 bytes of fill 8, 80 left
+[KR] 2 bytes of fill 8, 78 left
+[KR] 2 bytes of fill 8, 76 left
+[KR] 2 bytes of fill 8, 74 left
+[KR] 2 bytes of fill 8, 72 left
+[KR] 2 bytes of fill 8, 70 left
+[KR] 2 bytes of fill 8, 68 left
+[KR] 2 bytes of fill 8, 66 left
+[KR] 2 bytes of fill 8, 64 left
+[KR] 2 bytes of fill 8, 62 left
+[KR] 2 bytes of fill 8, 60 left
+[KR] 2 bytes of fill 8, 58 left
+[KR] 2 bytes of fill 8, 56 left
+[KR] 2 bytes of fill 8, 54 left
+[KR] 2 bytes of fill 8, 52 left
+[KR] 2 bytes of fill 8, 50 left
+[KR] 2 bytes of fill 8, 48 left
+[KR] 2 bytes of fill 8, 46 left
+[KR] 2 bytes of fill 8, 44 left
+[KR] 2 bytes of fill 8, 42 left
+[KR] 2 bytes of fill 8, 40 left
+[KR] 2 bytes of fill 8, 38 left
+[KR] 2 bytes of fill 8, 36 left
+[KR] 2 bytes of fill 8, 34 left
+[KR] 2 bytes of fill 8, 32 left
+[KR] 2 bytes of fill 8, 30 left
+[KR] 2 bytes of fill 8, 28 left
+[KR] 2 bytes of fill 8, 26 left
+[KR] 2 bytes of fill 8, 24 left
+[KR] 2 bytes of fill 8, 22 left
+[KR] 2 bytes of fill 8, 20 left
+[KR] 2 bytes of fill 8, 18 left
+[KR] 2 bytes of fill 8, 16 left
+[KR] 2 bytes of fill 8, 14 left
+[KR] 2 bytes of fill 8, 12 left
+[KR] 2 bytes of fill 8, 10 left
+[KR] 2 bytes of fill 8, 8 left
+[KR] 2 bytes of fill 8, 6 left
+[KR] 2 bytes of fill 8, 4 left
+[KR] 2 bytes of fill 8, 2 left
+[KR] 2 bytes of fill 8, 0 left
+[ENT] GetEntropy 256 for bsdsocket.library, seeded 0
+[KR] 2 bytes of fill 9, 254 left
+[KR] 2 bytes of fill 9, 252 left
+[KR] 2 bytes of fill 9, 250 left
+[KR] 2 bytes of fill 9, 248 left
+[KR] 2 bytes of fill 9, 246 left
+[KR] 2 bytes of fill 9, 244 left
+[KR] 2 bytes of fill 9, 242 left
+[KR] 2 bytes of fill 9, 240 left
+[KR] 2 bytes of fill 9, 238 left
+[KR] 2 bytes of fill 9, 236 left
+[KR] 2 bytes of fill 9, 234 left
+[KR] 2 bytes of fill 9, 232 left
+[KR] 2 bytes of fill 9, 230 left
+[KR] 2 bytes of fill 9, 228 left
+[KR] 2 bytes of fill 9, 226 left
+[KR] 2 bytes of fill 9, 224 left
+[KR] 2 bytes of fill 9, 222 left
+[KR] 2 bytes of fill 9, 220 left
+[KR] 2 bytes of fill 9, 218 left
+[KR] 2 bytes of fill 9, 216 left
+[KR] 2 bytes of fill 9, 214 left
+[KR] 2 bytes of fill 9, 212 left
+[KR] 2 bytes of fill 9, 210 left
+[KR] 2 bytes of fill 9, 208 left
+[KR] 2 bytes of fill 9, 206 left
+[KR] 2 bytes of fill 9, 204 left
+[KR] 2 bytes of fill 9, 202 left
+[KR] 2 bytes of fill 9, 200 left
+[KR] 2 bytes of fill 9, 198 left
+[KR] 2 bytes of fill 9, 196 left
+[KR] 2 bytes of fill 9, 194 left
+[KR] 2 bytes of fill 9, 192 left
+[KR] 2 bytes of fill 9, 190 left
+[KR] 2 bytes of fill 9, 188 left
+[KR] 2 bytes of fill 9, 186 left
+[KR] 2 bytes of fill 9, 184 left
+[KR] 2 bytes of fill 9, 182 left
+[KR] 2 bytes of fill 9, 180 left
+[KR] 2 bytes of fill 9, 178 left
+[KR] 2 bytes of fill 9, 176 left
+[KR] 2 bytes of fill 9, 174 left
+[KR] 2 bytes of fill 9, 172 left
+[KR] 2 bytes of fill 9, 170 left
+[KR] 2 bytes of fill 9, 168 left
+[KR] 2 bytes of fill 9, 166 left
+[KR] 2 bytes of fill 9, 164 left
+[KR] 2 bytes of fill 9, 162 left
+[KR] 2 bytes of fill 9, 160 left
+[KR] 2 bytes of fill 9, 158 left
+[KR] 2 bytes of fill 9, 156 left
+[KR] 2 bytes of fill 9, 154 left
+[KR] 2 bytes of fill 9, 152 left
+[KR] 2 bytes of fill 9, 150 left
+[KR] 2 bytes of fill 9, 148 left
+[KR] 2 bytes of fill 9, 146 left
+[KR] 2 bytes of fill 9, 144 left
+[KR] 2 bytes of fill 9, 142 left
+[KR] 4 bytes of fill 9, 138 left
+[KR] 4 bytes of fill 9, 134 left
+[KEY] used: ISN
+[KR] 2 bytes of fill 9, 132 left
+[KR] 4 bytes of fill 9, 128 left
+[KEY] used: ISN
+[KR] 2 bytes of fill 9, 126 left
+[KR] 4 bytes of fill 9, 122 left
+[KEY] used: ISN
+[KR] 2 bytes of fill 9, 120 left
+[KR] 4 bytes of fill 9, 116 left
+[KEY] used: ISN
+[KR] 2 bytes of fill 9, 114 left
+[KR] 4 bytes of fill 9, 110 left
+[KEY] used: ISN
+[KR] 2 bytes of fill 9, 108 left
+[KR] 4 bytes of fill 9, 104 left
+[KEY] used: ISN
+[KR] 2 bytes of fill 9, 102 left
+[KR] 4 bytes of fill 9, 98 left
+[KEY] used: ISN
+[KR] 2 bytes of fill 9, 96 left
+[KR] 4 bytes of fill 9, 92 left
+[KEY] used: ISN
+[KR] 2 bytes of fill 9, 90 left
+[KR] 2 bytes of fill 9, 88 left
+[KR] 2 bytes of fill 9, 86 left
+[KEY] used: a SYN received
+[KR] 2 bytes of fill 9, 84 left
+[KEY] used: a SYN received
+[KR] 2 bytes of fill 9, 82 left
+[KEY] used: a SYN received
+[KR] 2 bytes of fill 9, 80 left
+[KEY] used: a SYN received
+[KR] 2 bytes of fill 9, 78 left
+[KEY] used: a SYN received
+[KR] 2 bytes of fill 9, 76 left
+[KEY] used: a SYN received
+[KR] 2 bytes of fill 9, 74 left
+[KEY] used: a SYN received
+[KR] 2 bytes of fill 9, 72 left
+[KEY] used: a SYN received
+[KR] 2 bytes of fill 9, 70 left
+[KR] 2 bytes of fill 9, 68 left
+[KR] 2 bytes of fill 9, 66 left
+[KR] 2 bytes of fill 9, 64 left
+[KR] 2 bytes of fill 9, 62 left
+[KR] 2 bytes of fill 9, 60 left
+[KR] 2 bytes of fill 9, 58 left
+[KR] 2 bytes of fill 9, 56 left
+[KR] 2 bytes of fill 9, 54 left
+[KR] 2 bytes of fill 9, 52 left
+[KR] 2 bytes of fill 9, 50 left
+[KR] 2 bytes of fill 9, 48 left
+[KR] 2 bytes of fill 9, 46 left
+[SPL] 321 calls, 0 without spl; by use 0 48 89 89 95
+[KR] 2 bytes of fill 9, 44 left
+[KR] 2 bytes of fill 9, 42 left
+[KR] 2 bytes of fill 9, 40 left
+[KR] 2 bytes of fill 9, 38 left
+[KR] 2 bytes of fill 9, 36 left
+[KR] 2 bytes of fill 9, 34 left
+[KR] 2 bytes of fill 9, 32 left
+[KR] 2 bytes of fill 9, 30 left
+[KR] 2 bytes of fill 9, 28 left
+[KR] 2 bytes of fill 9, 26 left
+[KR] 2 bytes of fill 9, 24 left
+[KR] 2 bytes of fill 9, 22 left
+[KR] 2 bytes of fill 9, 20 left
+[KR] 2 bytes of fill 9, 18 left
+[KR] 2 bytes of fill 9, 16 left
+[KR] 2 bytes of fill 9, 14 left
+[KR] 2 bytes of fill 9, 12 left
+[KR] 2 bytes of fill 9, 10 left
+[KR] 2 bytes of fill 9, 8 left
+[KR] 2 bytes of fill 9, 6 left
+[KR] 2 bytes of fill 9, 4 left
+[KR] 2 bytes of fill 9, 2 left
+[KR] 2 bytes of fill 9, 0 left
+[ENT] GetEntropy 256 for SYS:Developer/Debug/Tests/cunit/net/socket/cunit-net-tcp, seeded 0
+[KR] 2 bytes of fill 10, 254 left
+[KR] 4 bytes of fill 10, 250 left
+[KEY] used: ISN
+[KR] 2 bytes of fill 10, 248 left
+[KR] 2 bytes of fill 10, 246 left
+[KR] 2 bytes of fill 10, 244 left
+[KR] 2 bytes of fill 10, 242 left
+[KR] 2 bytes of fill 10, 240 left
+[KR] 2 bytes of fill 10, 238 left
+[KR] 2 bytes of fill 10, 236 left
+[KR] 2 bytes of fill 10, 234 left
+[KR] 2 bytes of fill 10, 232 left
+[KR] 2 bytes of fill 10, 230 left
+[KR] 2 bytes of fill 10, 228 left
+[KR] 2 bytes of fill 10, 226 left
+[KR] 2 bytes of fill 10, 224 left
+[KR] 2 bytes of fill 10, 222 left
+[KR] 2 bytes of fill 10, 220 left
+[KR] 2 bytes of fill 10, 218 left
+[KR] 2 bytes of fill 10, 216 left
+[KEY] used: a SYN received
+[KR] 2 bytes of fill 10, 214 left
+[KR] 2 bytes of fill 10, 212 left
+[KR] 2 bytes of fill 10, 210 left
+[KR] 2 bytes of fill 10, 208 left
+[KR] 2 bytes of fill 10, 206 left
+[KR] 2 bytes of fill 10, 204 left
+[KR] 2 bytes of fill 10, 202 left
+[KR] 2 bytes of fill 10, 200 left
+[KR] 2 bytes of fill 10, 198 left
+[KR] 2 bytes of fill 10, 196 left
+[KR] 2 bytes of fill 10, 194 left
+[KR] 2 bytes of fill 10, 192 left
+[KR] 2 bytes of fill 10, 190 left
+[KR] 2 bytes of fill 10, 188 left
+[KR] 2 bytes of fill 10, 186 left
+[KR] 2 bytes of fill 10, 184 left
+[KR] 2 bytes of fill 10, 182 left
+[KR] 2 bytes of fill 10, 180 left
+[KR] 2 bytes of fill 10, 178 left
+[KR] 2 bytes of fill 10, 176 left
+[KR] 2 bytes of fill 10, 174 left
+[KR] 2 bytes of fill 10, 172 left
+[KR] 2 bytes of fill 10, 170 left
+[KR] 2 bytes of fill 10, 168 left
+[KR] 2 bytes of fill 10, 166 left
+[KR] 4 bytes of fill 10, 162 left
+[KR] 4 bytes of fill 10, 158 left
+[KEY] used: ISN
+[KR] 2 bytes of fill 10, 156 left
+[KR] 2 bytes of fill 10, 154 left
+[KR] 2 bytes of fill 10, 152 left
+[KR] 4 bytes of fill 10, 148 left
+[KR] 4 bytes of fill 10, 144 left
+[KEY] used: ISN
+[KR] 2 bytes of fill 10, 142 left
+[KEY] used: a SYN received
+[KR] 2 bytes of fill 10, 140 left
+[KR] 2 bytes of fill 10, 138 left
+[KR] 2 bytes of fill 10, 136 left
+[KR] 2 bytes of fill 10, 134 left
+[KR] 2 bytes of fill 10, 132 left
+[KR] 4 bytes of fill 10, 128 left
+[KR] 4 bytes of fill 10, 124 left
+[KEY] used: ISN
+[KR] 2 bytes of fill 10, 122 left
+[KR] 2 bytes of fill 10, 120 left
+[KR] 2 bytes of fill 10, 118 left
+[KEY] used: a SYN received
+[KR] 2 bytes of fill 10, 116 left
+[KR] 2 bytes of fill 10, 114 left
+[KR] 2 bytes of fill 10, 112 left
+[KR] 2 bytes of fill 10, 110 left
+[KR] 2 bytes of fill 10, 108 left
+[KR] 2 bytes of fill 10, 106 left
+[KR] 2 bytes of fill 10, 104 left
+[KR] 4 bytes of fill 10, 100 left
+[KR] 4 bytes of fill 10, 96 left
+[KEY] used: ISN
+[KEY] used: a SYN received
+[KR] 4 bytes of fill 10, 92 left
+[KR] 4 bytes of fill 10, 88 left
+[KEY] used: ISN
+[KR] 2 bytes of fill 10, 86 left
+[KEY] used: a SYN received
+[KR] 2 bytes of fill 10, 84 left
+[KR] 2 bytes of fill 10, 82 left
+[KR] 2 bytes of fill 10, 80 left
+[KR] 2 bytes of fill 10, 78 left
+[KR] 2 bytes of fill 10, 76 left
+[KR] 2 bytes of fill 10, 74 left
+[KR] 2 bytes of fill 10, 72 left
+[KR] 4 bytes of fill 10, 68 left
+[KR] 4 bytes of fill 10, 64 left
+[KEY] used: ISN
+[KR] 2 bytes of fill 10, 62 left
+[KEY] used: a SYN received
+[Wanderer:VolumeList]: IconWindowVolumeList__HandleFSUpdate(NotifyMessage @ 0000000043128950 -> 'EMU:')
+[Wanderer:VolumeList]: IconWindowVolumeList__HandleFSUpdate(NotifyMessage @ 00000000431289b0 -> 'EMU:')

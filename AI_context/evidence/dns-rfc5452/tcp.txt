@@ -1,0 +1,3 @@
+good.tcp.test.: 88 (100 ms)
+bad.tcp.test.: 0 (80 ms)
+good2.tcp.test.: 88 (80 ms)

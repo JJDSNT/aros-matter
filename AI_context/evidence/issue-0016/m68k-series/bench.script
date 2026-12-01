@@ -1,0 +1,7 @@
+Copy C:acore SYS:System/Network/AROSTCP/C/AROSTCP CLONE QUIET
+List SYS:System/Network/AROSTCP/C/AROSTCP >SYS:out/l.log
+Delete >NIL: SYS:System/Network/AROSTCP/db/services.d/timesync QUIET
+Execute SYS:System/Network/AROSTCP/S/startnet
+Wait 15
+C:drawmany >SYS:out/d1.log
+C:drawmany >SYS:out/d2.log
