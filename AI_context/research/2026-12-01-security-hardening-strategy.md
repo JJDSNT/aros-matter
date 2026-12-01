@@ -1,5 +1,7 @@
 # Security hardening do AROS: estratégia de publicação e estado
 
+> Publicação e agrupamento: ver a [reorganização](2026-12-01-pr-reorganization.md) (2026-12-01).
+
 2026-12-01. Cinco grupos são referência, não PRs. Nada aqui é validação em hardware físico: hosted x86_64 (um núcleo), m68k emulado (Amiberry), injeção no Linux, QEMU raspi3b (lógica) e leitura.
 
 ## PRs

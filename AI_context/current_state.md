@@ -6,7 +6,7 @@ Atualizado: 2026-11-09
 
 ## Agora (2026-12-01)
 
-**Security hardening: [estratégia, PRs e bloqueios](research/2026-12-01-security-hardening-strategy.md).** Abertos: #2449, #2450, #2451, #2452, #2456 a #2462. Publicado nada do B3.
+**Security hardening: [estratégia, PRs e bloqueios](research/2026-12-01-security-hardening-strategy.md).** **Reorganização dos PRs: [proposta](research/2026-12-01-pr-reorganization.md), a aprovar; drafts deixam de ser o padrão.** Abertos: #2449, #2450, #2451, #2452, #2456 a #2462. Publicado nada do B3.
 
 ## Agora (2026-11-30)
 
