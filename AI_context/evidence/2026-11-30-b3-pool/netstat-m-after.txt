@@ -1,0 +1,10 @@
+3267 mbufs in use:
+	1599 mbufs allocated to data
+	1664 mbufs allocated to packet headers
+	4 mbufs allocated to interface addresses
+1599/1600 mbuf clusters in use
+4016 Kbytes allocated to network (99% in use)
+4046 Kbytes taken from the system for mbufs and clusters
+0 requests for memory denied
+0 requests for memory delayed
+5 calls to protocol drain routines

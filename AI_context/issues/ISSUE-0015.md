@@ -1,0 +1,87 @@
+---
+id: ISSUE-0015
+title: "AROSTCP: esgotamento do pool de mbufs sem recuperação observada (B3)"
+status: backlog
+priority: high
+type: bug
+owner: jaime
+milestone: none
+area: network
+created_at: 2026-11-30
+updated_at: 2026-11-30
+tags: [upstream, arostcp, mbuf, tcp, robustness]
+blockers: []
+depends_on: []
+upstream_refs: [workbench/network/stacks/AROSTCP/bsdsocket/kern/uipc_mbuf.c, workbench/network/stacks/AROSTCP/bsdsocket/netinet/tcp_subr.c]
+related_files: [AI_context/bugs.md, AI_context/evidence/2026-11-30-b3-pool]
+---
+
+# Por quê
+
+Com o pool de mbufs esgotado, a rede inteira deixa de servir, e não só as conexões que o ocuparam. Não bloqueia as outras intervenções no AROSTCP (mantenedor, 2026-11-30); a investigação é separada.
+
+# O quê
+
+Isolar a causa e entender a ausência de recuperação, para então decidir se há correção e qual. **Fora:** implementar antes disso; B29 e B92 (configuração do pool).
+
+# O que se sabe
+
+**Pelo código** (2026-11-10, detalhe no B3 de [bugs.md](../bugs.md)): `tcp_drain()` é vazio; `m_reclaim()` só roda na falta de mbuf, a falta de cluster não chama nada; as filas de remontagem têm limite por conexão, não global; os buffers padrão não entram no orçamento do autosizing. O FreeBSD limita a remontagem globalmente a 1/16 do pool (do relatório da sessão; conferir na versão usada).
+
+**Medido** (2026-11-30, hosted x86_64, imagem de antes do #2448, pool de 4 MB, uma execução):
+
+| | antes | depois |
+|---|---|---|
+| clusters em uso | 256/256 | 1599/1600 |
+| memória da rede | 642 KB (100%) | 4016 KB (99%) |
+| tirado do sistema | 1026 KB | 4046 KB |
+| pedidos recusados / adiados | 0 / 0 | 0 / 0 |
+| chamadas a rotinas de drenagem | 0 | 5 |
+
+- Do relatório da sessão: com o pool assim, nenhuma conexão nova funcionou e o ping se perdeu; depois de fechadas as conexões, seguia 99% ocupado 4 s mais tarde.
+- A condição envolvia dados fora de ordem em várias conexões. **Isso não mostra que as filas de remontagem sejam a causa**: não houve controle.
+- As drenagens foram chamadas (5) e o contador de pedidos recusados ficou em 0: não explicado.
+- No esgotamento medido antes (auditoria), os clusters estavam em buffers não lidos, com a remontagem vazia.
+
+# Questões abertas
+
+1. É próprio da remontagem, ou também com dados em ordem que a aplicação não lê?
+2. Volta sozinho com o tempo? Quanto? O que guarda os mbufs depois que as conexões acabam (quem é o dono de cada um)?
+3. Por que conexões novas e ICMP param: falta de mbuf, de cluster, ou reserva de recepção do driver?
+4. Por que o contador de recusas fica em 0?
+5. Outras arquiteturas e pools (m68k) dão o mesmo?
+
+# Alternativas (nenhuma escolhida)
+
+| Alternativa | Ajuda se | A conferir |
+|---|---|---|
+| `tcp_drain()` de verdade | os mbufs estão na remontagem | dados já anunciados por SACK podem ser descartados? (RFC 2018 §8); chamar também na falta de cluster |
+| limite global das filas de remontagem | idem, por prevenção | fração do pool; tratar quem perde o buraco |
+| contabilidade geral dos buffers | a causa é geral | autosizing, limite por socket e global (pressão de memória do Linux, mencionada sem verificação) |
+| reserva para o essencial | recepção e controle morrem junto | custo no m68k |
+
+# Passos de validação
+
+- [ ] controle: com e sem dados fora de ordem, mesma ocupação
+- [ ] recuperação ao longo de minutos, com o estado dos contadores
+- [ ] dono de cada mbuf retido
+- [ ] FreeBSD e Linux: versão e trecho citados
+- [ ] hosted e m68k
+
+# Critério de sucesso / falha
+
+- Sucesso se: a causa está isolada com controle, e a decisão (corrigir ou não, e como) decorre dela.
+- Falha se: uma correção for proposta sem responder às questões 1 e 2.
+
+# Evidências
+
+- [evidence/2026-11-30-b3-pool](../evidence/2026-11-30-b3-pool): contadores antes e depois.
+- Os programas de reprodução ficam **só locais** até haver correção: o repositório é público e o defeito não está corrigido no upstream.
+
+# Decisões tomadas
+
+- 2026-11-30 (mantenedor): tratar em separado, sem bloquear o resto do AROSTCP.
+
+# Log
+
+- 2026-11-30: criada. As investigações de duas sessões foram interrompidas antes das questões 1 e 2.
