@@ -1,7 +1,7 @@
 ---
 id: ISSUE-0011
 title: "entropy.resource: contrato de segurança, consumidores e m68k"
-status: doing
+status: done
 priority: high
 type: research
 owner: jaime
@@ -235,3 +235,4 @@ Regras a seguir: crédito conservador; fonte observável não conta; teste de sa
 - 2026-12-01: D: OpenSSL 4.0.1 do contrib executado no hosted: com a posixc do protótipo recusa chaves nos quatro casos sem semente; com a de hoje as faz. Requisito de `/dev/urandom` registrado. ENOSYS mantido.
 - 2026-12-01: PRs #2452 (4 commits), #2457 a #2461; contratos, latência e transições da C testados. [estratégia](../research/2026-12-01-security-hardening-strategy.md).
 - 2026-12-01: política de crédito, `GetSeededEntropy()` e recusa em `getentropy()` **retiradas do roadmap** depois da avaliação do Kal; ficam mistura, hosted e fontes. [Estratégia](../research/2026-12-01-entropy-final-strategy.md). Ramos e evidências preservados.
+- 2026-12-01: **encerrada por decisão arquitetural** do Kal ([registro](../research/2026-12-01-entropy-decision.md)): semear é do consumidor. Ficam só mistura, hosted, RDSEED e Broadcom. Consumidores diretos: limitação conhecida.

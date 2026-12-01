@@ -67,3 +67,4 @@ Se o recurso entrar na ROM m68k (só depois da ISSUE-0011, etapas B a D), o fall
 
 - 2026-12-01: criada, separada da ISSUE-0016.
 - 2026-12-01: fallback por chamada, m68k emulado: 273 e 540 us para 2 bytes; é o que impede retirar a reserva da pilha (ISSUE-0016). [estratégia](../research/2026-12-01-security-hardening-strategy.md).
+- 2026-12-01: **suspensa** até se saber se a decisão do Kal a abrange; a falha de `arc4random_uniform()` no m68k fica como evidência ([registro](../research/2026-12-01-entropy-decision.md)).

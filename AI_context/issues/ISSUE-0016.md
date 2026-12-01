@@ -110,3 +110,4 @@ Medido com a pilha (m68k emulado, sem recurso): em cargas seguidas de 256 bytes 
 - 2026-12-01: protótipo do descarte por prazo, sincronização revista, interface interna da CRT, e a repetição no fallback.
 - 2026-12-01: série limpa do m68k, comparação das quatro formas e recomendação (recurso, com a ressalva do m68k). [estratégia](../research/2026-12-01-security-hardening-strategy.md). A conclusão "dentro do ruído" anterior foi retirada; a nova vale para a série limpa.
 - 2026-12-01: reavaliada sem semeamento: recomendado não alterar; S1 a S3 documentadas. [Estratégia](../research/2026-12-01-entropy-final-strategy.md).
+- 2026-12-01: **suspensa** até se saber se a decisão do Kal a abrange ([registro](../research/2026-12-01-entropy-decision.md)).
