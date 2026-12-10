@@ -8,6 +8,10 @@ Atualizado: 2026-11-09
 
 Os bloqueios observados no port do ONNX Runtime vieram da combinação de gerações diferentes de SDK e bibliotecas de uma toolchain local. A [ISSUE-0018](issues/ISSUE-0018.md) registra a incompatibilidade de layout e o encerramento do PR de cache. A [ISSUE-0019](issues/ISSUE-0019.md) identifica a correção do unwind já presente na master e registra a reconstrução local do GCC e seus runtimes. A toolchain pareada passou nos testes independentes de pthread, join, exceções, relançamento e RAII. [Qualificação](evidence/sdk-cxx/fresh-toolchain.txt)
 
+## Manutenção dos SDKs e das toolchains
+
+O par para aplicações hosted x86_64 está ativo em `~/aros-sdk/hosted-x86_64/current`. A geração isolada de pthread passou com os binários centrais e o Developer da build. O link e o boot de uma imagem íntegra ainda são necessários para migrar as 25 configurações hosted. Os candidatos m68k e AArch64 continuam em qualificação. O port do ONNX Runtime permanece pausado durante a regularização. [Política](../docs/toolchain-policy.md) · [Inventário e evidências](evidence/sdk-maintenance/README.md)
+
 ## Agora (2026-12-01)
 
 **CAMD 43 (#2101) e DNS-SD 2 (#2447): frentes ATIVAS no roadmap.** PRs fechados em 2026-12-01 a pedido do Kal, a reabrir quando #1972 e #2364 entrarem e os bloqueios caírem; não é abandono nem encerramento. **[Preservação e retomada](research/2026-12-01-camd43-dnssd2-preservation.md): hashes, `archive/*` do fork, bundles locais; ler antes de mexer, rebasear ou fechar (#1972, #2101, #2364, #2447).**

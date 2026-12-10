@@ -6,6 +6,8 @@ The x86_64 spinlock layout change in b2b5f84417 provides a concrete example. On 
 
 The pipeline YAML parses and the new key covers the files changed by b2b5f84417. Azure pipeline execution is pending. This change leaves the spinlock and pthread layouts intact.
 
+Historical submission. The maintainer closed this PR after confirming the bench used locally built SDKs and an outdated local toolchain. The Azure experiment was independent of the observed failure. [Incident record](../../issues/ISSUE-0018.md)
+
 Submitted as [AROS PR #2633](https://github.com/aros-development-team/AROS/pull/2633). [Local regression matrix](cache-fingerprints.txt) · [Archive provenance](cache-provenance.txt)
 
 The owner confirmed that the affected SDK came from local builds and closed this PR. The cache proposal is historical and outside the current qualification.
