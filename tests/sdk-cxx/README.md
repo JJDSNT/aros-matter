@@ -2,6 +2,19 @@
 
 Os dois executáveis usam a CRT padrão. A única dependência extra do teste de condition variable é a libpthread. O teste de unwind também pode ser compilado em Linux como controle funcional.
 
+## Checagem do par antes de um build hosted
+
+Mantenha um par validado por alvo e revisão, com o compilador, as bibliotecas de runtime e o SDK `Developer` da imagem identificados em conjunto. Use caminhos explícitos na configuração de builds novos. Revalide se trocar a imagem, o SDK, o compilador ou os arquivos de runtime. Mantenha as versões antigas disponíveis para reproduzir builds já qualificados.
+
+```sh
+python3 tests/sdk-cxx/check-pair.py /path/to/x86_64-aros-g++ \
+  /path/to/writable/AROS /path/to/evidence
+```
+
+A checagem falha se houver escrita além do objeto C++, falha após join ou falha no unwind entre funções. Ela só grava `qualified-pair.json` após as três etapas passarem. Esse arquivo registra caminhos e SHA-256 dos artefatos selecionados. Use o mesmo executável e o mesmo `Developer` ao compilar a aplicação. Um sysroot selecionado corretamente pode coexistir com arquivos de runtime antigos no prefixo do compilador.
+
+Na bancada, o par antigo falhou no primeiro controle, com escrita de 768 bytes para um objeto de 264. O par recompilado passou todos os controles. [Evidência da qualificação](../../AI_context/evidence/sdk-cxx/fresh-toolchain.txt)
+
 ## Preparação
 
 Use um GCC 10.5.0 `x86_64-aros` e uma cópia gravável da imagem hosted x86_64. O SDK de referência vem do AROS `cf305037adbc34dbe47cc1777f2a560eda58232d`. Os candidatos de correção estão fixados no AROS upstream `79f9976d5b1ae5303d9dc292329456253b0acae1`. [Resultados e hashes](../../AI_context/evidence/sdk-cxx/results.txt)
