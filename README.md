@@ -41,3 +41,5 @@ Operational tracker (issues, findings, current state): [AI_context/](AI_context/
 - [Matter SDK (connectedhomeip)](https://github.com/project-chip/connectedhomeip)
 - [AROS upstream](https://github.com/aros-development-team/AROS)
 - [AROS Prism](https://github.com/JJDSNT/aros-prism)
+
+[Política de manutenção de toolchains e SDKs AROS](docs/toolchain-policy.md)
