@@ -1,0 +1,61 @@
+Hosted x86_64 application profile
+Toolchain source 79f9976d5b1ae5303d9dc292329456253b0acae1
+Guest and Developer source cf305037adbc34dbe47cc1777f2a560eda58232d
+Upstream master observed 381f6a489d912f4339ab2a2be5a318dfec4af018
+
+Controls run with env -i and explicit central g++. Scratch guest Developer resolves to central Developer.
+
+pthread_cond=264 cpp_cond=264 cpp_align=8 constructor_extent=264
+constructor bounds passed
+joined
+destruction passed
+before exception chain
+value=17 destruction-and-catch-order=LMCR
+cross-function unwind, rethrow and RAII passed
+pthread init/destroy passed
+
+Xvfb repeat of unwind/RAII linked with g++ -v -Wl,-t passed. Bootstrap log:
+[Bootstrap] RAM memory block allocated: 0x40032000 - 0x50032000 (268435456 bytes)
+[Bootstrap] Entering kernel at 0x50032000...
+[KRN] Protecting host process stack (0x00007ffdc620fda0 - 0x00007ffdc6219da0)
+
+SHA-256 and resolved link inputs (paths relative to the central pair):
+76f99b4ad987b3206fec95e22ce10e7db155cefa9475c1b714479f5334688f7d  gcc/x86_64-aros/bin/collect-aros
+74215e21e65cef85288eb14c7d0bd70329dd4822da8fd0c0ede7a8ebbf98dedc  guest/boot/linux/AROSBootstrap
+f9438592a573f1f0b9a2299acaaa6bdefbf699e3f0ae87a8dbdac11014bf081c  gcc/lib/gcc/x86_64-aros/10.5.0/libgcc.a
+f0b31131ffe1a97fb25e4f0199e5d2e27a1f13b042bfef383d649e9443969e48  gcc/lib/gcc/x86_64-aros/10.5.0/libstdc++.a
+7bcfa463e9af1322b88101295ff1ef1d7c614281bea7ae960f246ce8b9728ad1  guest/Developer/lib/cxx-startup.o
+1ad4f69f09cda0cf283426fc3b8c09c3f36643386f12f68546f0a7fcdf7a1dc4  guest/Developer/lib/libamiga.a
+ec20540092848a57e854f0b4053f1470c9b961777903cb33378b5e1e3a2f087e  guest/Developer/lib/libaros.a
+ef90ed19d7897baa3fa850947da9ab14417fecf6e654fb78accc3a5e30c52825  guest/Developer/lib/libarossupport.a
+005be217b2824255fdb349697b2888473e054ada72e14dc748535f795fac8f86  guest/Developer/lib/libasl.a
+1e7ddc2d61a4b9f8643247bbbb697018a8520add8323b613d929ff21ad909554  guest/Developer/lib/libautoinit.a
+2b95b1f1f6287189b65ba42511059bcc228ff2489892df0bcb0e43bdb77df7a6  guest/Developer/lib/libcodesets.a
+1a8b04f66d24b94ae8cd2ccaa39d32f6800ddb2d3152809f5902500f31ad9836  guest/Developer/lib/libcommodities.a
+5e429a743f746c52e0a12e7456112855b8e49c99a1830dd87f6355e984dac8a9  guest/Developer/lib/libcybergraphics.a
+a72f5459fd03ac3ebda71fb6546ab52434d0e0b5cfd2681280a6c833088dd58b  guest/Developer/lib/libdatatypes.a
+41cb382a3274719378dae4041496f42b2fc69479a90a1434fb55918c502e611d  guest/Developer/lib/libdiskfont.a
+f763487b5090d20d0582e626fae2bed7ae1492cf8276da5eff82d0d2a5c16cbc  guest/Developer/lib/libdos.a
+7172209c2f7d384e23c0ebe47476ac19e0931a5da84bceca86b0df8c1fe3fd94  guest/Developer/lib/libexec.a
+b997e4a937c466ef12d83d4ff7f1834b7832914ab5d452d424bb0dfcd3425330  guest/Developer/lib/libexpansion.a
+66714c0761054bedd4d6bf5bc35639de45e1f4a7b22df6c76738ea48c92f643a  guest/Developer/lib/libgadtools.a
+d7367a830f2204193e6963b33b909b4ee8ee1250a3795a1a6a23f3eeee474e4c  guest/Developer/lib/libgraphics.a
+a7fe1148fbf7696d41956bba83f49935acbfa068ea545ba9cabc7ffbcdea51d4  guest/Developer/lib/libicon.a
+8b6a278c20b18716f9a9da22a50cb7d12805d93159fb8fb67debf6cbf0099b4b  guest/Developer/lib/libiffparse.a
+101539bbdd65f554e5714ec224555523394251a3037befcfab82ed5cc61f1e41  guest/Developer/lib/libintuition.a
+8d0bcc0842dbce8c7e18d2d8db0ffdeb13220c8a42aaec91cb039d50812fcc27  guest/Developer/lib/libkeymap.a
+c81f509bbecb26d5ba9e0d35715477abbcecbae5022315a470b324f370ef448a  guest/Developer/lib/liblayers.a
+f9afa409bfe6791f2464ab2ee60a9f8cca496dd8d0531359c264dc1f50e543ec  guest/Developer/lib/liblibinit.a
+7fe65822eb83ab2fcb50f0b23ebff91eeece20964ffcb408a6fa9e00d895dd59  guest/Developer/lib/liblocale.a
+c06a39251dbde5b8881792e15e6a8551298a3b0c6ffd74f5226145fbd55bed96  guest/Developer/lib/libm.a
+efc70f3ec9a9a9ad57654dc5aa95f33185115b1bb7418208cb3ee24189b4a7ec  guest/Developer/lib/libmui.a
+d9779ffab24e3ad3993192bc919ffc144a7c2b7d25553d4128dda45c99976008  guest/Developer/lib/libmuimaster.a
+98d41a2cd3373acb43e8534c10402a0498ea3e02f019b0558c7e107344ee9612  guest/Developer/lib/liboop.a
+1c7d1fbc4f9fadb52ec802b866a4bc1b3794b2e707c21394b2a91c457431f0f4  guest/Developer/lib/libpartition.a
+fa5e5fc96f689bdc5f29330e7575a4f0989d78a193dc043c94939b6df185e36d  guest/Developer/lib/libposixc.a
+5bdbcea330cd6c3af5cc01a9b21be04876c553f5e37f486061a2ffaab1a427b5  guest/Developer/lib/libpthread.a
+572fd8b198d37ef7d45e0bdbd41cc086254de4c77b251b058b51295cebe76077  guest/Developer/lib/libstdc.a
+813b8f37447d3ce22d2d84a97aafce9fdfaad667dc779251e5f461b28d33b52a  guest/Developer/lib/libstdcio.a
+4912700fd308cd1951f5fbdd9052d2e767d20f9699d320e62d78886e2dd0c7da  guest/Developer/lib/libutility.a
+b325d845569699442d4acd20b044955a6e556d3265017e4ce679ef68293963b9  guest/Developer/lib/libworkbench.a
+3a98e5b55d4510740f19cd2fbef1c01efb5833535acfff72cf1340756c2843b3  guest/Developer/lib/startup.o

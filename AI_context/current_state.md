@@ -10,7 +10,7 @@ Os bloqueios observados no port do ONNX Runtime vieram da combinação de geraç
 
 ## Manutenção dos SDKs e das toolchains
 
-O par para aplicações hosted x86_64 está ativo em `~/aros-sdk/hosted-x86_64/current`. A geração isolada de pthread passou com os binários centrais e o Developer da build. O link e o boot de uma imagem íntegra ainda são necessários para migrar as 25 configurações hosted. Os candidatos m68k e AArch64 continuam em qualificação. O port do ONNX Runtime permanece pausado durante a regularização. [Política](../docs/toolchain-policy.md) · [Inventário e evidências](evidence/sdk-maintenance/README.md)
+O par para aplicações hosted x86_64 está ativo em `~/aros-sdk/hosted-x86_64/current`, com nova evidência de link pelo collect-aros central, boot em Xvfb e execução nativa de pthread, join, exceções e RAII. A geração isolada de pthread passou com os binários centrais e o Developer da build. O link e o boot de uma imagem íntegra ainda são necessários para migrar as 25 configurações hosted. Os candidatos m68k e AArch64 continuam em qualificação. O port do ONNX Runtime permanece pausado durante a regularização. [Política](../docs/toolchain-policy.md) · [Inventário e evidências](evidence/sdk-maintenance/README.md)
 
 ## Agora (2026-12-01)
 
