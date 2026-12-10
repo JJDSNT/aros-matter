@@ -1,0 +1,13 @@
+Base: 79f9976d5b1ae5303d9dc292329456253b0acae1
+Candidate: 8ed6a6f33437ab4a83d399e006a7ad703449a1b8
+New SDK segment: 626 tracked files
+compiler/include/aros/types/spinlock_s.h: old=False new=True
+compiler/include/exec/semaphores.h: old=False new=True
+compiler/pthread/pthread.h: old=False new=True
+arch/x86_64-all/include/aros/cpu.h: old=False new=True
+config/config.h.in: old=False new=True
+configure.in: old=False new=True
+tools/crosstools/gnu/gcc-10.5.0-aros.diff: old=True new=True
+tools/collect-aros/collect-aros.c: old=True new=True
+README.md: old=False new=False
+PASS: old/new fingerprint mutation matrix

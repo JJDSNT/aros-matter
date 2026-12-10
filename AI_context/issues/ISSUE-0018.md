@@ -1,7 +1,7 @@
 ---
 id: ISSUE-0018
 title: "Incompatibilidade do layout pthread na libstdc++ x86_64"
-status: review
+status: upstream-review
 type: bug
 area: sdk
 updated_at: 2026-12-10
@@ -17,7 +17,9 @@ O controle pthread direto passa. Uma cópia da libstdc++ com `condition_variable
 
 # Correção candidata
 
-O `upstream/master` confirmado em `79f9976d5b1ae5303d9dc292329456253b0acae1` restaura a toolchain pelo cache do Azure usando os arquivos de `tools/crosstools` e `tools/collect-aros` na chave. O commit que mudou o layout altera somente cabeçalhos fora desses caminhos. O patch inclui cabeçalhos públicos, cabeçalhos específicos da arquitetura, o cabeçalho pthread e insumos de configuração. Revalidamos a aplicação sobre o HEAD e analisamos o YAML resultante e os caminhos históricos. A execução no Azure e uma campanha com um SDK inteiramente reconstruído continuam pendentes. A análise não demonstra que o arquivo local veio desse cache. [Patch](../evidence/sdk-cxx/toolchain-cache-sdk-headers.patch) · [Proposta de PR](../evidence/sdk-cxx/toolchain-cache-pr.md) · [Semântica de chaves Cache@2](https://learn.microsoft.com/en-us/azure/devops/pipelines/release/caching)
+O `upstream/master` confirmado em `79f9976d5b1ae5303d9dc292329456253b0acae1` restaura a toolchain pelo cache do Azure usando os arquivos de `tools/crosstools` e `tools/collect-aros` na chave. O commit que mudou o layout altera somente cabeçalhos fora desses caminhos. O patch inclui cabeçalhos públicos, cabeçalhos específicos da arquitetura, o cabeçalho pthread e insumos de configuração. Revalidamos a aplicação sobre o HEAD e analisamos o YAML resultante e os caminhos históricos. A matriz local usou os arquivos reais do HEAD e o cálculo de fingerprints por conteúdo. Alterar cada um dos seis insumos de cabeçalhos/configuração invalidou a chave candidata e preservou a anterior. Alterações em GCC e collect-aros continuaram a invalidar ambas. O README preservou as duas. O Azure Cache@2 ainda precisa executar restore/save no pipeline upstream. [PR #2633](https://github.com/aros-development-team/AROS/pull/2633) · [Matriz](../evidence/sdk-cxx/cache-fingerprints.txt) · [Semântica Cache@2](https://learn.microsoft.com/en-us/azure/devops/pipelines/release/caching)
+
+Os metadados do driver e do membro de unwind apontam para a build hosted local do aros-midihub. O membro de condition variable ficou sem caminho de compilação em DWARF. O vínculo com um artefato do Azure continua sem comprovação. [Procedência](../evidence/sdk-cxx/cache-provenance.txt)
 
 # Reprodução e vínculo
 

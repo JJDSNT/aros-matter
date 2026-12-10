@@ -1,0 +1,26 @@
+Artifact provenance controls / hosted x86_64
+
+Stock libstdc++.a SHA-256
+5ea6fd239181b716d5dc58e431a095d9a24b8459df23eb2dcfd05fee9e3e49f7
+Installed as crosstools/lib/gcc/x86_64-aros/10.5.0/libstdc++.a
+under the local aros-midihub hosted build. Its condition_variable.o
+has no DWARF producer path. The bounded search of other local hosted
+build prefixes found no matching candidate from which to trace a copy.
+
+Stock libgcc.a SHA-256
+fe25f3b615aa9f7d098cdd0f95a6e1e7d43821f25b306b4a76a8ada9fb5cd3d1
+Its unwind-dw2.o contains DWARF paths to both the GCC source and SDK
+under the same aros-midihub hosted build. The retained GCC AROS patch
+has git blob 3da9ea3ee638cd46bc37a412acc4684e9fbc6207, matching
+ce48c45504, and still adds the reg-size guard. The driver configure
+record also names this local compiler prefix and its local sysroot.
+
+The 768/264 binary incompatibility is proven. These observations do
+not identify a specific Azure run or prove that Azure supplied the
+libstdc++ member. The old workflow separately allowed cache reuse
+across the header-only changes in b2b5f84417.
+
+PR 2633 is open on master at 8ed6a6f33437ab4a83d399e006a7ad703449a1b8.
+Source line endings, Windows filename check, Codacy and mergefreeze
+were successful when queried. Azure Cache@2 restore/save was not run
+locally and was not present in the reported GitHub checks.
