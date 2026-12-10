@@ -1,7 +1,7 @@
 ---
 id: ISSUE-0018
 title: "Incompatibilidade do layout pthread na libstdc++ x86_64"
-status: upstream-review
+status: closed-local-sdk
 type: bug
 area: sdk
 updated_at: 2026-12-10
@@ -15,11 +15,13 @@ A mudança de agosto de 2026 troca alinhamento de 128 bytes por preenchimento ex
 
 O controle pthread direto passa. Uma cópia da libstdc++ com `condition_variable.o` recompilado com o Developer atual escreve 264 bytes, completa o join e destrói os objetos. Isso isola o problema na composição do SDK. A origem exata do arquivo antigo na bancada permanece sem cadeia de procedência. A alteração do spinlock resolve um problema real de alinhamento e deve ser preservada. A recompilação de um membro serve como controle, pois outras classes C++ podem embutir tipos pthread e semáforos. Uma correção de distribuição exige reconstruir o conjunto pareado.
 
-# Correção candidata
+# Encerramento na bancada
 
-O `upstream/master` confirmado em `79f9976d5b1ae5303d9dc292329456253b0acae1` restaura a toolchain pelo cache do Azure usando os arquivos de `tools/crosstools` e `tools/collect-aros` na chave. O commit que mudou o layout altera somente cabeçalhos fora desses caminhos. O patch inclui cabeçalhos públicos, cabeçalhos específicos da arquitetura, o cabeçalho pthread e insumos de configuração. Revalidamos a aplicação sobre o HEAD e analisamos o YAML resultante e os caminhos históricos. A matriz local usou os arquivos reais do HEAD e o cálculo de fingerprints por conteúdo. Alterar cada um dos seis insumos de cabeçalhos/configuração invalidou a chave candidata e preservou a anterior. Alterações em GCC e collect-aros continuaram a invalidar ambas. O README preservou as duas. O Azure Cache@2 ainda precisa executar restore/save no pipeline upstream. [PR #2633](https://github.com/aros-development-team/AROS/pull/2633) · [Matriz](../evidence/sdk-cxx/cache-fingerprints.txt) · [Semântica Cache@2](https://learn.microsoft.com/en-us/azure/devops/pipelines/release/caching)
+O mantenedor confirmou que os SDKs desta bancada vieram de builds locais. A falha foi causada pela combinação local de um sysroot recente com os arquivos de runtime de uma toolchain antiga. Os metadados do driver e do membro de unwind apontam para o build hosted local do aros-midihub. O membro de condition variable não contém um caminho de compilação em DWARF que permita remontar isoladamente sua origem.
 
-Os metadados do driver e do membro de unwind apontam para a build hosted local do aros-midihub. O membro de condition variable ficou sem caminho de compilação em DWARF. O vínculo com um artefato do Azure continua sem comprovação. [Procedência](../evidence/sdk-cxx/cache-provenance.txt)
+A experiência de invalidação de cache foi independente do incidente local. O mantenedor fechou o PR e retirou essa intervenção do escopo. A matriz permanece como registro do experimento. [PR #2633 encerrado](https://github.com/aros-development-team/AROS/pull/2633) · [Procedência](../evidence/sdk-cxx/cache-provenance.txt) · [Matriz histórica](../evidence/sdk-cxx/cache-fingerprints.txt)
+
+A imagem e o Developer do guest são de 2026-12-05. O GCC e as bibliotecas usados inicialmente têm timestamps de 2026-09-30. Com a toolchain recompilada para o Developer do guest, a extensão escrita pelo construtor foi de 264 bytes para um objeto de 264. Inicialização e destruição por pthread, notificação, join e destruição C++ passaram. [Qualificação com toolchain recompilada](../evidence/sdk-cxx/fresh-toolchain.txt)
 
 # Reprodução e vínculo
 

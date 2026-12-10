@@ -29,15 +29,20 @@ Use uma inicialização por diagnóstico. A reprodução com arquivos antigos de
 
 Com os fontes GCC 10.5.0 do SDK, compile o membro `libstdc++-v3/src/c++11/condition_variable.cc` com o mesmo sysroot, `-std=gnu++17 -O2 -Wa,-mrelax-relocations=no`. O hash do fonte usado é `f284c5a33f6047add38bc2e527e1e7ff44ef156a52f4535db70bfdf050f04cb7`. Atualize uma **cópia** de `$("$prefix-g++" -print-file-name=libstdc++.a)` com `"$prefix-ar" rcs <cópia> condition_variable.o`. Use `-B<diretório-da-cópia>/` na compilação do executável. A extensão de escrita deve ser 264 e o modo threads deve terminar com `destruction passed`.
 
-Para o unwind, aplique o [patch de AROS](../../AI_context/evidence/sdk-cxx/gcc10-x86_64-dwarf-regsizes.patch) à árvore upstream e o hunk `libgcc/unwind-dw2.c` resultante ao fonte GCC 10.5.0. Seu SHA-256 original é `e5b73674a48894003880b751e22c378f6e49e740e7a20d0a81b74e2191929072`. Para o controle localizado, copie `libgcc/config/no-unwind.h` e `libgcc/gthr-single.h` para um diretório de configuração com os nomes `md-unwind-support.h` e `gthr-default.h`. Nesse diretório crie `tconfig.h` e `libgcc_tm.h` vazios. Compile `unwind-dw2.c` usando estas opções:
+## Reconstrução atual
+
+O candidato histórico de unwind foi retirado. Nos fontes GNU GCC 10.5.0, a inicialização já é incondicional. A master AROS removeu o patch que introduzia a condição. Use o script abaixo para reproduzir o build limpo e instalar o compilador C/C++, a libgcc e a libstdc++ em um prefixo novo.
 
 ```sh
-"$prefix-gcc" --sysroot="$guest/Developer" -O2 -fno-pic -fno-pie \
-  -Wa,-mrelax-relocations=no -fexceptions -fasynchronous-unwind-tables \
-  -DIN_GCC -DIN_LIBGCC2 -D__GCC_FLOAT_NOT_NEEDED -DUSED_FOR_TARGET -fbuilding-libgcc \
-  -I"$config" -I"$("$prefix-gcc" -print-file-name=plugin)/include" \
-  -I"$gcc_source/libgcc" -I"$gcc_source/include" -c "$gcc_source/libgcc/unwind-dw2.c" \
-  -o "$work/unwind-dw2.o"
+sh tests/sdk-cxx/rebuild-gcc.sh /path/to/AROS /path/to/gcc-10.5.0.tar.xz \
+  "$guest/Developer" /path/to/bootstrap-crosstools /path/to/new-work-dir
+prefix=/path/to/new-work-dir/install/bin/x86_64-aros
+"$prefix-g++" -print-file-name=libgcc.a
+"$prefix-g++" -print-file-name=libstdc++.a
 ```
 
-Substitua este membro em uma cópia de `$("$prefix-gcc" -print-file-name=libgcc.a)` com `"$prefix-ar" rcs` e use `-B<diretório-da-cópia>/` para linkar a prova, preservando o startup padrão. Os fontes GCC mantêm suas licenças originais e a GCC Runtime Library Exception. Os controles usam somente o SDK e seus arquivos de runtime.
+Forneça os binutils x86_64-aros, collect-aros e as dependências host GMP, MPFR, MPC e ISL no prefixo de bootstrap. Essas ferramentas permitem compilar a nova toolchain e o script gera os seus próprios runtimes de destino. Os fontes GCC e os runtimes mantêm as respectivas licenças e a GCC Runtime Library Exception. [Distribuição GNU GCC 10.5.0](https://ftp.gnu.org/gnu/gcc/gcc-10.5.0/)
+
+Na qualificação, GNU Binutils 2.32 também foi recompilado com o diff fixado do AROS e as opções `--target=x86_64-aros --with-sysroot=<Developer> --disable-werror --disable-nls --enable-separate-code=no`. O collect-aros da mesma revisão foi compilado no host em modo `_CROSS_`, com `env.h` apontando para os novos executáveis de Binutils e com `AROS_LIB=<Developer>/lib`. Os links de teste usaram essas ferramentas recompiladas. [Distribuição GNU Binutils 2.32](https://ftp.gnu.org/gnu/binutils/) · [Hashes e resultados](../../AI_context/evidence/sdk-cxx/fresh-toolchain.txt)
+
+Repita os controles com o prefixo recém-gerado e compile `unwind-chain.cpp` da mesma forma que `unwind.cpp`. A marca positiva é `cross-function unwind, rethrow and RAII passed`, com valor 17 e ordem `LMCR`. Os executáveis usam o caminho normal de link do driver.

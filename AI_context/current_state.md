@@ -6,7 +6,7 @@ Atualizado: 2026-11-09
 
 ## SDK C++ hosted x86_64 (2026-12-10)
 
-Dois bloqueios observados no port do ONNX Runtime foram isolados em executáveis C++ independentes. A [ISSUE-0018](issues/ISSUE-0018.md) documenta a incompatibilidade entre o layout histórico da libstdc++ e o SDK atual, com uma correção candidata na chave de cache do Azure. A [ISSUE-0019](issues/ISSUE-0019.md) documenta a inicialização DWARF ausente no GCC 10.5 e a correção candidata validada na libgcc. Os patches e propostas de PR estão separados e baseados no HEAD upstream confirmado.
+Os bloqueios observados no port do ONNX Runtime vieram da combinação de gerações diferentes de SDK e bibliotecas de uma toolchain local. A [ISSUE-0018](issues/ISSUE-0018.md) registra a incompatibilidade de layout e o encerramento do PR de cache. A [ISSUE-0019](issues/ISSUE-0019.md) identifica a correção do unwind já presente na master e registra a reconstrução local do GCC e seus runtimes. A toolchain pareada passou nos testes independentes de pthread, join, exceções, relançamento e RAII. [Qualificação](evidence/sdk-cxx/fresh-toolchain.txt)
 
 ## Agora (2026-12-01)
 

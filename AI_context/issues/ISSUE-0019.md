@@ -1,7 +1,7 @@
 ---
 id: ISSUE-0019
 title: "Inicialização da tabela de registradores DWARF no GCC 10.5 x86_64"
-status: review
+status: closed-upstream-fixed
 type: bug
 area: toolchain
 updated_at: 2026-12-10
@@ -9,13 +9,13 @@ updated_at: 2026-12-10
 
 # Diagnóstico
 
-O executável C++ independente imprime a marca pré-throw com a libgcc original e deixa de alcançar o catch tipado e a destruição RAII. A versão anterior do controle atingiu o limite de boot. O fechamento da shell pode variar, por isso o critério de sucesso é a marca positiva da captura acompanhada do destructor.
+O executável independente reproduziu a falha com a libgcc antiga da bancada. O SDK do guest e a toolchain cruzada vinham de gerações diferentes de builds locais. O membro `unwind-dw2.o` da libgcc antiga contém caminhos DWARF para os fontes e o sysroot locais do aros-midihub. O patch GCC preservado nessa build tem o blob `3da9ea3ee638cd46bc37a412acc4684e9fbc6207`, igual ao de `ce48c45504`.
 
-No GCC 10.5.0, `init_dwarf_reg_size_table` só chama o builtin quando `MD_FALLBACK_FRAME_STATE_FOR` está definido. Na configuração AROS x86_64 usada, a macro está ausente. O unwinder regular ainda precisa das larguras para interpretar as colunas DWARF. O patch do GCC 10.5.0 no HEAD de AROS `79f9976d5b1ae5303d9dc292329456253b0acae1` adapta registro de FDE e startup, porém não altera `unwind-dw2.c`. O defeito acontece com um executável comum, mesmo com a CRT e as seções de exceção registradas pelo startup. Ajustar o objeto de libgcc resolve o caso executado sem trocar a CRT, o kernel ou libstdc++.
+O pacote GNU GCC 10.5.0 já inicializa a tabela de tamanhos dos registradores DWARF sem condicionar a chamada ao fallback. O patch antigo de AROS adicionava a condição e a deixava falsa para x86_64. Em 2026-09-13, o AROS removeu essa condição da sua adaptação do GCC 10.5.0. O HEAD upstream `79f9976d5b1ae5303d9dc292329456253b0acae1` contém essa correção, assim como a revisão de origem do SDK do guest. O candidato preparado no incremento anterior foi descartado ao verificar a aplicação contra a distribuição GNU íntegra. [Correção já integrada](https://github.com/aros-development-team/AROS/commit/52bab89955adf86e6dabf16c5e3c0668439877d8)
 
-# Correção candidata
+# Qualificação
 
-No patch da toolchain GCC 10.5.0, a inicialização permanece habilitada nos alvos que já usam o fallback e passa a ser habilitada no AROS x86_64. A regressão inseriu exclusivamente o membro recompilado em uma cópia da libgcc e selecionou a cópia pelo caminho normal de busca do driver. O programa então capturou a exceção tipada e confirmou a destruição RAII. A build integral da toolchain, as demais versões, arquiteturas e o registro de frames em bibliotecas carregadas precisam de qualificação própria. Aplicações C++ que dependem de exceções e limpeza de pilha podem ser afetadas. [Patch](../evidence/sdk-cxx/gcc10-x86_64-dwarf-regsizes.patch) · [Proposta de PR](../evidence/sdk-cxx/gcc10-unwind-pr.md)
+A comparação histórica com um membro recompilado foi um controle causal. A qualificação reconstruiu o GCC C/C++, a libgcc e a libstdc++ a partir da fonte íntegra e do patch AROS já corrigido em upstream. Os links dos testes usaram também binutils e collect-aros recompilados. O GCC selecionou as bibliotecas recém-geradas pelo caminho padrão. No guest, passaram a captura tipada, a propagação entre funções, o relançamento e a sequência de destruição RAII `LMCR`. A toolchain antiga parou antes de alcançar o catch no mesmo caso. [Qualificação](../evidence/sdk-cxx/fresh-toolchain.txt) Nenhum PR de unwind é necessário para a correção já integrada.
 
 # Reprodução e vínculo
 

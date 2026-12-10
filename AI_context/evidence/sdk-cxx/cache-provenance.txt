@@ -24,3 +24,6 @@ PR 2633 is open on master at 8ed6a6f33437ab4a83d399e006a7ad703449a1b8.
 Source line endings, Windows filename check, Codacy and mergefreeze
 were successful when queried. Azure Cache@2 restore/save was not run
 locally and was not present in the reported GitHub checks.
+
+The maintainer confirmed that the SDKs in this bench are local builds and
+closed PR 2633. The local incident was not an Azure cache incident.

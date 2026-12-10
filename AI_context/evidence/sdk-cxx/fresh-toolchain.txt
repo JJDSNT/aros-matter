@@ -1,0 +1,66 @@
+Fresh local hosted x86_64 qualification, 2026-12-10
+
+AROS master at both remote checks: 79f9976d5b1ae5303d9dc292329456253b0acae1
+Hosted guest source: cf305037adbc34dbe47cc1777f2a560eda58232d (2026-12-05)
+Guest Developer pthread header and archive filesystem timestamps: 2026-12-05
+Previous local x86_64-aros-g++, libgcc.a and libstdc++.a timestamps: 2026-09-30
+Previous AROS GCC patch Git blob: 3da9ea3ee638cd46bc37a412acc4684e9fbc6207
+Original patch removed upstream by 52bab89955adf86e6dabf16c5e3c0668439877d8 (2026-09-13)
+Current guest and master have identical tracked pthread, semaphore, CPU and spinlock headers.
+
+GNU GCC 10.5.0 source SHA-256
+25109543fdf46f397c347b5d8b7a2c7e5694a5a51cce4b9c6e1ea8a71ca307c1
+AROS master GCC patch SHA-256
+bf28b86c5d61c79a17a29213cc8f81e9b77c0d5c31d2c475593896b59d9ca664
+Unwind source after the master patch, unchanged from the GNU release
+85d055d087c6024db2510d87e4ac886f9bfffd20d4f97c0236abf93f734afaad
+GNU Binutils 2.32 source SHA-256
+de38b15c902eb2725eac6af21183a5f34ea4634cb0bcef19612b50e5ed31072d
+AROS master Binutils patch SHA-256
+6f4896dc6f0b89023dc094865744a7db2b6745a4d9ee5738b5936f9a82ffd7e5
+
+Completed all-gcc, all-target-libgcc and all-target-libstdc++-v3 from clean source.
+Completed all and install for AROS Binutils 2.32 from clean source.
+Built collect-aros from the same master. Test links used the rebuilt tools.
+The GCC driver's two runtime archive paths are inside the new isolated prefix.
+No unwind or condition-variable replacement object was passed to these links.
+
+Rebuilt libgcc.a SHA-256
+f9438592a573f1f0b9a2299acaaa6bdefbf699e3f0ae87a8dbdac11014bf081c
+Rebuilt libstdc++.a SHA-256
+f0b31131ffe1a97fb25e4f0199e5d2e27a1f13b042bfef383d649e9443969e48
+Rebuilt GNU as SHA-256
+43ae9df011fefb1bf8b5b2188b99ac4514982e20b373d63ace22ffce67f25a68
+Rebuilt GNU ld SHA-256
+866cc1f1a3ca5b420efe99da5219178ca66ba9d65aafd02c168a8c14d43603d3
+Rebuilt collect-aros SHA-256
+0c49af8cc428e27449c478697994dfa70c227d4c886fc3bea4a2b833b8c319f7
+
+=== Linux propagation control ===
+before exception chain
+value=17 destruction-and-catch-order=LMCR
+cross-function unwind, rethrow and RAII passed
+
+=== Old local GCC propagation control ===
+before exception chain
+guest timeout
+
+=== Rebuilt constructor ===
+pthread_cond=264 cpp_cond=264 cpp_align=8 constructor_extent=264
+constructor bounds passed
+
+=== Rebuilt native pthread control ===
+pthread init/destroy passed
+
+=== Rebuilt C++ join and destruction ===
+joined
+destruction passed
+
+=== Rebuilt typed catch and RAII ===
+before throw
+typed catch and RAII passed
+
+=== Rebuilt propagation and rethrow ===
+before exception chain
+value=17 destruction-and-catch-order=LMCR
+cross-function unwind, rethrow and RAII passed
