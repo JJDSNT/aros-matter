@@ -4,6 +4,10 @@ Atualizado: 2026-11-09
 
 **Mapa dos grupos (onde estamos e o que falta): [research/2026-11-09-roadmap.md](research/2026-11-09-roadmap.md). Bugs: [bugs.md](bugs.md). Acompanhamento de correções/regressão (a cada atualização do upstream): [followup.md](followup.md).**
 
+## SDK C++ hosted x86_64 (2026-12-10)
+
+Dois bloqueios observados no port do ONNX Runtime foram isolados em executáveis C++ independentes. A [ISSUE-0018](issues/ISSUE-0018.md) documenta a incompatibilidade entre o layout histórico da libstdc++ e o SDK atual, com uma correção candidata na chave de cache do Azure. A [ISSUE-0019](issues/ISSUE-0019.md) documenta a inicialização DWARF ausente no GCC 10.5 e a correção candidata validada na libgcc. Os patches e propostas de PR estão separados e baseados no HEAD upstream confirmado.
+
 ## Agora (2026-12-01)
 
 **CAMD 43 (#2101) e DNS-SD 2 (#2447): frentes ATIVAS no roadmap.** PRs fechados em 2026-12-01 a pedido do Kal, a reabrir quando #1972 e #2364 entrarem e os bloqueios caírem; não é abandono nem encerramento. **[Preservação e retomada](research/2026-12-01-camd43-dnssd2-preservation.md): hashes, `archive/*` do fork, bundles locais; ler antes de mexer, rebasear ou fechar (#1972, #2101, #2364, #2447).**

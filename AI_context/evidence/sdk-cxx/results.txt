@@ -1,0 +1,43 @@
+AROS upstream HEAD confirmed by ls-remote: 79f9976d5b1ae5303d9dc292329456253b0acae1
+Guest Developer revision: cf305037adbc34dbe47cc1777f2a560eda58232d
+Cross compiler: x86_64-aros GCC 10.5.0
+Installed libstdc++.a SHA-256: 5ea6fd239181b716d5dc58e431a095d9a24b8459df23eb2dcfd05fee9e3e49f7
+Installed libgcc.a SHA-256: fe25f3b615aa9f7d098cdd0f95a6e1e7d43821f25b306b4a76a8ada9fb5cd3d1
+Guest libpthread.a SHA-256: 5bdbcea330cd6c3af5cc01a9b21be04876c553f5e37f486061a2ffaab1a427b5
+
+sizeof(pthread_cond_t), sizeof(pthread_mutex_t)
+Compiler default SDK: 264, 248
+Explicit guest SDK: 264, 248
+Same guest SDK with pre-b2b5f84417 spinlock and x86_64 CPU headers: 768, 768
+
+Stock C++ constructor:
+pthread_cond=264 cpp_cond=264 cpp_align=8 constructor_extent=768
+Stock C pthread:
+pthread init/destroy passed
+Rebuilt condition_variable.o in copied libstdc++:
+pthread_cond=264 cpp_cond=264 cpp_align=8 constructor_extent=264
+constructor bounds passed
+joined
+destruction passed
+
+Stock libgcc:
+before throw
+Exact x86_64 AROS GCC patch, replacement unwinder member in copied libgcc:
+before throw
+typed catch and RAII passed
+
+Both independent patches applied with fuzz 0 to files from the upstream HEAD.
+Pipeline YAML parsed. Old key paths are unchanged by b2b5f84417.
+New key covers all three headers changed by that commit.
+The embedded GCC hunk matches the tested compiler-source patch.
+
+Standalone stock threads control printed joined and destruction passed, then
+trapped at RIP zero. The constructor canary independently proves the overflow.
+Linux controls passed constructor bounds, wait/notify/join/destruction and
+typed exception with RAII cleanup.
+
+Independent local review commits (no PR submitted)
+8ed6a6f33437ab4a83d399e006a7ad703449a1b8 sdk-toolchain-cache
+359e84c93ece19ddd52ca5f11cc0368c4212d044 gcc10-x86_64-dwarf
+Each commit has upstream HEAD as its parent. Apply the matching patch to
+recreate each review branch from that base.
