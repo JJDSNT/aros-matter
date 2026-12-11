@@ -49,3 +49,13 @@ usou `signalexception.c` e `exceptioncontext.c` de
 `developer/debug/test/exec/signalexception` na mesma revisão AROS,
 além de `condition constructor`, `condition threads` e
 `unwind-chain` do conjunto central de aplicações.
+
+
+## Controle das condições de fallback
+
+Execute `python3 tests/hosted-xstate/check-fallback.py CAMINHO_DO_CHECKOUT_AROS`
+no Linux. O controle extrai a seleção e o parser da branch revisada do
+PR #2659 e usa CPUID, XCR0 e quadros de sinal simulados. Verifica
+capacidade legada para a folha ausente, XCR0 incompatível, tamanhos
+inválidos e ausência de XSAVE. Também verifica um quadro XSAVE de
+832 bytes e rejeita um trailer corrompido no modo estendido.

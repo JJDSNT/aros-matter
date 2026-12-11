@@ -1,0 +1,12 @@
+kernel_sha256=84901a3ae51b1fc7740cd770d89925ae09c32926c181991b0a56bbaaee50a911
+no XSAVE capacity=512 kernel_init=pass probe=pass
+missing XSAVE leaf capacity=512 kernel_init=pass probe=pass
+incompatible XCR0 capacity=512 kernel_init=pass probe=pass
+small XSAVE buffer capacity=512 kernel_init=pass probe=pass
+oversized XSAVE buffer capacity=512 kernel_init=pass probe=pass
+XSAVE and corrupt trailer capacity=832 kernel_init=pass probe=pass
+cpuid1_ecx=fedab223 xcr0=00000000:00000007
+expected=1,2,3,4 observed=1,2,3,4
+lower_preserved=1 upper_preserved=1 upper_from_peer=0
+SIGNAL EXCEPTION TEST: 0 failures
+EXCEPTION CONTEXT TEST: 0 failures, 100 callbacks, 50000000 comparisons

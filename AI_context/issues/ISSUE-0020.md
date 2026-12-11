@@ -44,3 +44,22 @@ qualificação executada. [Reprodução](../../tests/hosted-xstate/) ·
 ### Submissão
 
 [AROS PR #2659](https://github.com/aros-development-team/AROS/pull/2659). A qualificação executada cobre o quadro padrão de 832 bytes, máscara 0x7. O ensaio opcional sem XSAVE parou no carregamento do TCG, antes do boot. Nenhum resultado adicional é atribuído a essa bancada.
+
+
+### Revisão upstream
+
+A revisão foi incorporada ao único commit `93de5ef0c3a4`. A seleção da
+capacidade preserva o caminho FXSAVE quando a folha CPUID está ausente,
+XCR0 é incompatível ou o tamanho XSAVE está fora do intervalo. A
+sondagem usa a parte legada nessa condição. As macros de contexto
+chamam diretamente `linux_TransferFPState()`.
+[Observações do mantenedor](https://github.com/aros-development-team/AROS/pull/2659#issuecomment-7622900961)
+
+O controle Linux com CPUID e XCR0 simulados verificou a admissão legada,
+a sondagem de quadros e a rejeição de um trailer XSAVE corrompido no
+modo estendido. Na imagem existente, o kernel revisado preservou
+os 256 bits de YMM15. Os testes de exceção e contexto do Exec deram
+zero falhas. O ensaio simulado cobre os ramos de fallback. O boot
+em host FXSAVE físico continua sem evidência.
+[Resultados](../evidence/hosted-xstate/review-2659.log) ·
+[Controle de fallback](../../tests/hosted-xstate/check-fallback.py)
