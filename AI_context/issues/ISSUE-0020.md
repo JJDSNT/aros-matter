@@ -1,7 +1,7 @@
 ---
 id: ISSUE-0020
 title: "Perda do estado XSAVE na troca de tarefas do AROS Linux hosted x86_64"
-status: qualified-hosted-branch
+status: upstream-pr-open
 type: bug
 area: kernel
 updated_at: 2026-12-11
@@ -40,3 +40,7 @@ ajustes do GCC e collect-aros ficaram nos arquivos gerados da
 bancada. Hosts sem XSAVE, AVX-512, PKRU e AMX continuam sem
 qualificação executada. [Reprodução](../../tests/hosted-xstate/) ·
 [Descrição para submissão](../evidence/hosted-xstate/pr-description.md)
+
+### Submissão
+
+[AROS PR #2659](https://github.com/aros-development-team/AROS/pull/2659). A qualificação executada cobre o quadro padrão de 832 bytes, máscara 0x7. O ensaio opcional sem XSAVE parou no carregamento do TCG, antes do boot. Nenhum resultado adicional é atribuído a essa bancada.
