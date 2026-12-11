@@ -1,0 +1,13 @@
+[Bootstrap] RAM memory block allocated: 0x401a6000 - 0x601a6000 (536870912 bytes)
+[Bootstrap] Entering kernel at 0x601a6000...
+[KRN] Protecting host process stack (0x00007fffefd04070 - 0x00007fffefd0e070)
+Xlib:  extension "XFree86-VidModeExtension" missing on display ":99".
+SIGNAL EXCEPTION TEST: 0 failures
+EXCEPTION CONTEXT TEST: 0 failures, 100 callbacks, 50000000 comparisons
+pthread_cond=264 cpp_cond=264 cpp_align=8 constructor_extent=264
+constructor bounds passed
+joined
+destruction passed
+before exception chain
+value=17 destruction-and-catch-order=LMCR
+cross-function unwind, rethrow and RAII passed

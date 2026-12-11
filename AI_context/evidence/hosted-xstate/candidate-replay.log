@@ -1,0 +1,60 @@
+bfe5a30eb49d0b8f652c765fedd061d0d997a6b9004a00845cc97c07451af42b  /home/jaime/aros-xstate-build/bin/linux-x86_64/AROS/boot/linux/kernel
+6c4378282ec5691b3bd74c9ad44ea0f6d089292b273e605d898976490d8cbf02  /home/jaime/aros-xstate-build/qualification/guest/C/ort-native-probe
+af264f31d01beacff5673770eea32cd533bdcd9515baed096c3ddc2a5656685f  /home/jaime/aros-xstate-build/qualification/guest/jvscribe.ort
+cpuid1_ecx=fedab223 xcr0=00000000:00000007
+expected=1,2,3,4 observed=1,2,3,4
+lower_preserved=1 upper_preserved=1 upper_from_peer=0
+guest_memory_before free=516456352 largest=492823824
+setup_wall_seconds=4.020007
+guest_memory_loaded free=419010336 largest=320080656
+guest_memory_after_run free=419010336 largest=320080656
+feature_frames=94 allocated_score_frames=22 valid_score_frames=22 inference_wall_seconds=0.144940 short_buffer_atomic=pass
+guest_memory_released free=514920224 largest=330341456
+guest_memory_before free=516456240 largest=492823824
+setup_wall_seconds=3.314980
+guest_memory_loaded free=419010352 largest=320080656
+guest_memory_after_run free=419010352 largest=320080656
+feature_frames=320 allocated_score_frames=78 valid_score_frames=78 inference_wall_seconds=0.345030 short_buffer_atomic=pass
+guest_memory_released free=514920240 largest=330341456
+cpuid1_ecx=fedab223 xcr0=00000000:00000007
+expected=1,2,3,4 observed=1,2,3,4
+lower_preserved=1 upper_preserved=1 upper_from_peer=0
+guest_memory_before free=516456352 largest=492823824
+setup_wall_seconds=3.629984
+guest_memory_loaded free=419079968 largest=319572768
+guest_memory_after_run free=419079968 largest=319572768
+feature_frames=94 allocated_score_frames=22 valid_score_frames=22 inference_wall_seconds=0.124980 short_buffer_atomic=pass
+guest_memory_released free=514780960 largest=330341456
+guest_memory_before free=516456240 largest=492823824
+setup_wall_seconds=3.424972
+guest_memory_loaded free=419079984 largest=319572768
+guest_memory_after_run free=419079984 largest=319572768
+feature_frames=320 allocated_score_frames=78 valid_score_frames=78 inference_wall_seconds=0.365097 short_buffer_atomic=pass
+guest_memory_released free=514850608 largest=330341456
+cpuid1_ecx=fedab223 xcr0=00000000:00000007
+expected=1,2,3,4 observed=1,2,3,4
+lower_preserved=1 upper_preserved=1 upper_from_peer=0
+guest_memory_before free=516456352 largest=492823824
+setup_wall_seconds=3.269959
+guest_memory_loaded free=419219216 largest=320621376
+guest_memory_after_run free=419219216 largest=320621376
+feature_frames=94 allocated_score_frames=22 valid_score_frames=22 inference_wall_seconds=0.115059 short_buffer_atomic=pass
+guest_memory_released free=514920224 largest=330341456
+guest_memory_before free=516456240 largest=492823824
+setup_wall_seconds=2.855056
+guest_memory_loaded free=419219232 largest=320621376
+guest_memory_after_run free=419219232 largest=320621376
+feature_frames=320 allocated_score_frames=78 valid_score_frames=78 inference_wall_seconds=0.330027 short_buffer_atomic=pass
+guest_memory_released free=514920240 largest=330341456
+sample=a reference=native_features feature_max_abs=4.196167e-05 score_max_abs=7.6293945e-06 argmax_mismatches=0 transcript='olá mundo' linux_setup_wall_seconds=2.140571 linux_setup_cpu_seconds=2.049216 linux_inference_wall_seconds=0.081046 linux_inference_cpu_seconds=0.079615 linux_peak_rss_kib=190028
+sample=a reference=linux_features feature_max_abs=4.196167e-05 score_max_abs=1.4224211 argmax_mismatches=0 transcript='olá mundo' linux_setup_wall_seconds=2.140571 linux_setup_cpu_seconds=2.049216 linux_inference_wall_seconds=0.076791 linux_inference_cpu_seconds=0.075438 linux_peak_rss_kib=190028
+sample=b reference=native_features feature_max_abs=0.00029277802 score_max_abs=0.8259201 argmax_mismatches=0 transcript='a voz do arus pode ser usada por diferentes aplicações' linux_setup_wall_seconds=2.204645 linux_setup_cpu_seconds=2.164675 linux_inference_wall_seconds=0.344123 linux_inference_cpu_seconds=0.337932 linux_peak_rss_kib=217676
+sample=b reference=linux_features feature_max_abs=0.00029277802 score_max_abs=0.90709686 argmax_mismatches=0 transcript='a voz do arus pode ser usada por diferentes aplicações' linux_setup_wall_seconds=2.204645 linux_setup_cpu_seconds=2.164675 linux_inference_wall_seconds=0.268547 linux_inference_cpu_seconds=0.263802 linux_peak_rss_kib=217952
+61737a4fa63c8fafd178514895a62e41b30ac37fd56ecdc1e540bcc060c5f48a  /home/jaime/aros-xstate-build/qualification/guest/a-1.scores
+61737a4fa63c8fafd178514895a62e41b30ac37fd56ecdc1e540bcc060c5f48a  /home/jaime/aros-xstate-build/qualification/guest/a-2.scores
+61737a4fa63c8fafd178514895a62e41b30ac37fd56ecdc1e540bcc060c5f48a  /home/jaime/aros-xstate-build/qualification/guest/a-3.scores
+61737a4fa63c8fafd178514895a62e41b30ac37fd56ecdc1e540bcc060c5f48a  /home/jaime/aros-xstate-build/qualification/guest/a.scores
+02f85d736fc06db5f8ff9f8c6ee1734ae72d9dedfe71f9dfceef8eb8366c959d  /home/jaime/aros-xstate-build/qualification/guest/b-1.scores
+02f85d736fc06db5f8ff9f8c6ee1734ae72d9dedfe71f9dfceef8eb8366c959d  /home/jaime/aros-xstate-build/qualification/guest/b-2.scores
+02f85d736fc06db5f8ff9f8c6ee1734ae72d9dedfe71f9dfceef8eb8366c959d  /home/jaime/aros-xstate-build/qualification/guest/b-3.scores
+02f85d736fc06db5f8ff9f8c6ee1734ae72d9dedfe71f9dfceef8eb8366c959d  /home/jaime/aros-xstate-build/qualification/guest/b.scores

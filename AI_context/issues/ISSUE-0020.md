@@ -1,0 +1,42 @@
+---
+id: ISSUE-0020
+title: "Perda do estado XSAVE na troca de tarefas do AROS Linux hosted x86_64"
+status: qualified-hosted-branch
+type: bug
+area: kernel
+updated_at: 2026-12-11
+---
+
+O adaptador de sinais copia 512 bytes de FXSAVE por tarefa. O Linux entrega também o estado estendido, mas o escalonador do AROS descarta a metade superior dos registradores YMM. O controle independente guarda uma sentinela em YMM15 através da preempção e reproduz a perda apenas no AROS Linux hosted x86_64. A análise foi verificada na imagem de origem `cf305037ad` e no upstream `4c877d0553`. [Adaptador upstream](https://github.com/aros-development-team/AROS/blob/4c877d05537cdaa6e67235884427b771916d8756/arch/all-linux/kernel/cpu_x86_64.h#L199-L219)
+
+O JVscribe é uma aplicação afetada. Com o dispatch normal do ONNX Runtime, scores e transcrição variaram entre boots com modelo e entradas fixos. O defeito é independente do runtime, do modelo e do projeto de inferência.
+
+O candidato fica na branch AROS `linux-x86_64-signal-xstate`. A aceitação requer o controle de registradores, regressões pertinentes da inicialização e repetição do JVscribe usando dispatch automático. A qualificação passou no perfil descrito abaixo.
+
+[Controles independentes](../../tests/hosted-xstate/) · [Evidências da causa](../evidence/hosted-xstate/)
+
+## Correção e qualificação
+
+Commit local AROS `10ec7065694c338c1db32a17a8361e7f74d3f694`, sobre
+`4c877d05537cdaa6e67235884427b771916d8756`. Linux hosted x86_64
+sob WSL2 com quadro XSAVE padrão, máscara `0x7`. O controle YMM15
+preservou os 256 bits nos três boots com o kernel candidato. Os
+controles upstream de exceção assíncrona do Exec reportaram zero
+falhas e 100 callbacks no teste de contexto. Os controles pthread,
+unwind, relançamento e RAII passaram.
+
+O executável JVscribe reproduziu os dois PCM com dispatch automático
+e sem recompilação do runtime. O hash dos scores de cada amostra se
+repetiu nos três boots. Os 22 e 78 quadros válidos, as decisões CTC
+por quadro e as transcrições coincidiram com a referência Linux. Os
+scores nativos e Linux são métricas distintas da repetição bit a bit
+entre boots nativos. [Replay](../evidence/hosted-xstate/candidate-replay.log) · [Regressões](../evidence/hosted-xstate/candidate-regressions.log)
+
+A bancada usou o kernel reconstruído com os módulos da imagem
+central qualificada. O link de boot selecionou a CRT estática com
+`-nostartfiles -nostdc` após o depurador mostrar um stub de
+stdc.library sendo chamado durante a inicialização. Os demais
+ajustes do GCC e collect-aros ficaram nos arquivos gerados da
+bancada. Hosts sem XSAVE, AVX-512, PKRU e AMX continuam sem
+qualificação executada. [Reprodução](../../tests/hosted-xstate/) ·
+[Descrição para submissão](../evidence/hosted-xstate/pr-description.md)

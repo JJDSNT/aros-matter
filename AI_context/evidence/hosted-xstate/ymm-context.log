@@ -1,0 +1,9 @@
+Linux pthreads pinned to the same CPU
+cpuid1_ecx=fedab223 xcr0=00000000:00000007
+expected=1,2,3,4 observed=1,2,3,4
+lower_preserved=1 upper_preserved=1 upper_from_peer=0
+
+AROS hosted x86_64 Exec tasks
+cpuid1_ecx=fedab223 xcr0=00000000:00000007
+expected=1,2,3,4 observed=1,2,0,0
+lower_preserved=1 upper_preserved=0 upper_from_peer=0
