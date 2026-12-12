@@ -1,0 +1,7 @@
+btnamerace: 100 name changes, 0 radio rounds
+btnamerace: 200 name changes, 0 radio rounds
+btnamerace: 300 name changes, 0 radio rounds
+[... progress lines every 100 changes trimmed ...]
+btnamerace: 194200 name changes, 29 radio rounds
+btnamerace: 194300 name changes, 29 radio rounds
+btnamerace: done, 194300 name changes over 30 radio rounds
