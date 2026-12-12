@@ -1,0 +1,11 @@
+btname: HOSTNAME was '(none)', prefs' name ''
+ok    no name, no host name: AROS                        'AROS'
+ok    host name: taken whole                             'alpha.arosnet'
+FAIL  a Shell's local HOSTNAME is not taken              'shell-local', expected 'alpha.arosnet'
+FAIL  prefs' name set: the running radio has it          'shell-local', expected 'Custom name'
+FAIL  prefs' name changed: the running radio has it      'shell-local', expected 'Other name'
+FAIL  prefs' name cleared: the default again             'shell-local', expected 'alpha.arosnet'
+ok    BHA_LocalName names the radio                      'Own radio'
+FAIL  then a prefs' name change names it                 'Own radio', expected 'Custom name'
+ok    radio re-added: prefs' name                        'Custom name'
+btname: 4 passed, 5 failed

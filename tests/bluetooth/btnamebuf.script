@@ -1,0 +1,3 @@
+; btnamebuf: where the radio name is kept
+btnamebuf >SYS:out/btnamebuf.txt
+BTErrorLog NOFLUSH >SYS:out/btlog.txt

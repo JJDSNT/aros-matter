@@ -1,0 +1,6 @@
+ok    name set                                         'First name' at 0000000042008690
+FAIL  same pointer after a longer name                 0000000042008690 -> 00000000419499c0
+FAIL  the old pointer shows the new name               no
+ok    a 300-byte name is cut to HCI's 248              247 bytes
+info  memory over add/remove                           40 cycles, 102400 bytes lost, 2560 per cycle
+btnamebuf: 2 passed, 2 failed
