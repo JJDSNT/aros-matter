@@ -1,6 +1,6 @@
 # Inventário e estado da regularização de toolchains
 
-A master upstream foi conferida em `381f6a489d912f4339ab2a2be5a318dfec4af018`. Entre a base da toolchain `79f9976d5b1ae5303d9dc292329456253b0acae1` e esse HEAD, as mudanças foram de boot ESP32P4 e remoção de linhas de autoria. Os pares só são promovidos depois de qualificados para o target e para o uso declarado. [Política permanente](../../../docs/toolchain-policy.md)
+A master upstream foi conferida em `381f6a489d912f4339ab2a2be5a318dfec4af018`. Entre a base da toolchain `79f9976d5b1ae5303d9dc292329456253b0acae1` e esse HEAD, as mudanças foram de boot ESP32P4 e remoção de linhas de autoria. Os pares só são promovidos depois de qualificados para o target e para o uso declarado. Política permanente (`~/aros-sdk/POLICY.md`)
 
 | Target | Configurações encontradas | Disposição |
 |---|---:|---|

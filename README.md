@@ -42,4 +42,4 @@ Operational tracker (issues, findings, current state): [AI_context/](AI_context/
 - [AROS upstream](https://github.com/aros-development-team/AROS)
 - [AROS Prism](https://github.com/JJDSNT/aros-prism)
 
-[Política de manutenção de toolchains e SDKs AROS](docs/toolchain-policy.md)
+Política de toolchains e SDKs AROS: `~/aros-sdk/POLICY.md` (pasta central, com o fluxo `WORKFLOW.md` e o registro `WORKSPACES.md`)

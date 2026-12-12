@@ -22,7 +22,7 @@ Para cada worktree, build e prefixo, gerar uma tabela com:
 
 1. A branch foi mesclada na upstream ou o PR está fechado. Nenhum commit exclusivo se perde: ou está mesclado, ou está preservado em `archive/*` ou em um bundle.
 2. As evidências do trabalho já estão no aros-matter.
-3. Nenhuma build usa o diretório como prefixo ou fonte. Um prefixo só sai depois que seus consumidores migrarem para o par central qualificado ([política](../../docs/toolchain-policy.md)).
+3. Nenhuma build usa o diretório como prefixo ou fonte. Um prefixo só sai depois que seus consumidores migrarem para o par central qualificado (política (`~/aros-sdk/POLICY.md`)).
 4. Pastas `*-codex` pertencem ao trabalho paralelo do Codex e só saem com confirmação específica.
 5. **A lista final, com os tamanhos, é mostrada ao usuário antes de qualquer remoção.**
 
