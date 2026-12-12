@@ -4,6 +4,10 @@ Atualizado: 2026-11-09
 
 **Mapa dos grupos (onde estamos e o que falta): [research/2026-11-09-roadmap.md](research/2026-11-09-roadmap.md). Bugs: [bugs.md](bugs.md). Acompanhamento de correções/regressão (a cada atualização do upstream): [followup.md](followup.md).**
 
+## Bluetooth: nome local segue o hostname (2026-12-12)
+
+Branch `bluetooth-hostname-name` em `~/AROS-btname` (base `37ec9a91d0`), bugs B93–B96 em [bugs.md](bugs.md). O par de imagem hosted está sendo gerado em `~/aros-sdk/hosted-x86_64/2026-12-12-37ec9a91d0-image` e ainda falta qualificá-lo. Testes em `tests/bluetooth/`. **Depois de abrir o PR: [auditoria do disco e fluxo econômico](research/2026-12-12-disk-audit-lean-workflow.md)** (plano aprovado).
+
 ## SDK C++ hosted x86_64 (2026-12-10)
 
 Os bloqueios observados no port do ONNX Runtime vieram da combinação de gerações diferentes de SDK e bibliotecas de uma toolchain local. A [ISSUE-0018](issues/ISSUE-0018.md) registra a incompatibilidade de layout e o encerramento do PR de cache. A [ISSUE-0019](issues/ISSUE-0019.md) identifica a correção do unwind já presente na master e registra a reconstrução local do GCC e seus runtimes. A toolchain pareada passou nos testes independentes de pthread, join, exceções, relançamento e RAII. [Qualificação](evidence/sdk-cxx/fresh-toolchain.txt)

@@ -1,3 +1,5 @@
 # Development instructions
 
 Follow the [AROS toolchain and SDK policy](docs/toolchain-policy.md). Select the qualified central installation for the architecture, target and build use. Preserve source revisions, checksums, build recipes and qualification evidence in the repository. Remove superseded local copies only after their replacement is qualified and consumers have migrated.
+
+Follow the [agent workflow](docs/agent-workflow.md); Claude and Codex both work here. Before creating, switching, building in, testing with or deleting any AROS worktree, build directory, image or shared host resource (TAP interfaces, fixed ports), read and update the [workspace registry](AI_context/workspaces.md). Work only in directories your agent owns; never switch branches or run make in another agent's tree. Central toolchain pairs and reference images are read-only. Build incrementally: one base worktree and build per agent and target, a branch per task, only the changed module's targets, tests on a copy of the reference image.
