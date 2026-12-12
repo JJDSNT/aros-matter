@@ -1,6 +1,6 @@
 # Registro de espaços de trabalho
 
-Regras: [docs/agent-workflow.md](../docs/agent-workflow.md). Atualize este registro **antes** de criar, trocar de branch, compilar, testar ou apagar. Dono: `claude`, `codex` ou `usuário`. Um diretório fora desta lista não tem dono conhecido: não use nem apague sem perguntar ao usuário.
+Registro **de toda a máquina**, para todos os repositórios e diretórios do AROS, não só o aros-matter. Regras: [docs/agent-workflow.md](../docs/agent-workflow.md). Atualize este registro **antes** de criar, trocar de branch, compilar, testar ou apagar. Dono: `claude`, `codex` ou `usuário`. Um diretório fora desta lista não tem dono conhecido: não use nem apague sem perguntar ao usuário.
 
 Atualizado: 2026-12-12 (Claude).
 

@@ -1,6 +1,6 @@
 # Fluxo de trabalho dos agentes (Claude e Codex)
 
-Vale para todo agente que trabalha no AROS a partir deste repositório. Objetivos: não refazer builds grandes sem necessidade e evitar que o trabalho de um agente contamine o do outro. Toolchain e SDK seguem a [política de toolchains](toolchain-policy.md).
+Vale para todo agente (Claude, Codex) e para **todo trabalho de AROS nesta máquina**, não só para o aros-matter. Isso inclui a árvore do AROS e as worktrees (`~/AROS*`), as builds (`~/aros-build-*`), os pares centrais (`~/aros-sdk`), as imagens hosted e os repositórios ligados ao AROS: aros-midihub, aros-mcp, aros-websockets, aros-inference, aros-agents, aros-pestinha, aros-bluzing e os demais. As instruções globais dos agentes (`~/.claude/CLAUDE.md` e `~/.codex/AGENTS.md`) apontam para este documento, que fica versionado aqui junto com o registro. Objetivos: não refazer builds grandes sem necessidade e evitar que o trabalho de um agente contamine o do outro. Toolchain e SDK seguem a [política de toolchains](toolchain-policy.md).
 
 ## Registro de espaços de trabalho
 
