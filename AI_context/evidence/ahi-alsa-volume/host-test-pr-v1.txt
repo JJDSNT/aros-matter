@@ -1,0 +1,21 @@
+FAIL maximum: range [0, 100], mixer 100 -> 0xb53c
+FAIL minimum: range [0, 100], mixer 0 -> 0x10000
+FAIL LinToLog(query) is not the mixer's step: range [0, 100], mixer 0 -> 0x10000
+FAIL falls as the mixer rises: range [0, 100], mixer 4 -> 0x0
+FAIL maximum: range [0, 65536], mixer 65536 -> 0xb53c
+FAIL minimum: range [0, 65536], mixer 0 -> 0x10000
+FAIL LinToLog(query) is not the mixer's step: range [0, 65536], mixer 0 -> 0x10000
+FAIL falls as the mixer rises: range [0, 65536], mixer 2048 -> 0x0
+FAIL maximum: range [10, 74], mixer 74 -> 0xb53c
+FAIL minimum: range [10, 74], mixer 10 -> 0x3
+FAIL LinToLog(query) is not the mixer's step: range [10, 74], mixer 10 -> 0x3
+FAIL maximum: range [-50, 0], mixer 0 -> 0x0
+FAIL LinToLog(query) is not the mixer's step: range [-50, 0], mixer -48 -> 0x0
+FAIL maximum: range [-10239, 400], mixer 400 -> 0xb53c
+FAIL minimum: range [-10239, 400], mixer -10239 -> 0x10000
+FAIL LinToLog(query) is not the mixer's step: range [-10239, 400], mixer -10239 -> 0x10000
+FAIL falls as the mixer rises: range [-10239, 400], mixer 13 -> 0x0
+FAIL maximum: range [-100, -20], mixer -20 -> 0x0
+FAIL LinToLog(query) is not the mixer's step: range [-100, -20], mixer -97 -> 0x0
+FAIL empty range: range [5, 5], mixer 5 -> 0xb53c
+alsa-volume: FAILED
