@@ -65,3 +65,18 @@ Estes dois itens já usam o fluxo novo: o par central, a build base e uma build 
    - alinhar a mesma conta no setter comentado de `AHIC_OutputVolume`, que também ignora o mínimo;
    - reproduzir o caso literal do Kal, uma faixa que não começa em 0, antes de responder (memória review-exact-case-clean-build).
 2. [#2451](https://github.com/aros-development-team/AROS/pull/2451) (cunit-net-timers, `review/arostcp-timers-test`): rebase. O GitHub o marca como CONFLICTING em 2026-12-12, então o rebase é necessário (memória rebase-only-when-needed).
+
+## Resultado da fase 1 (2026-12-12)
+
+O inventário completo está em [evidence/disk-audit/2026-12-12-inventory.tsv](../evidence/disk-audit/2026-12-12-inventory.tsv): 102 diretórios, 328 GB. Todas as 38 worktrees de G1/G2 são worktrees de `~/AROS`, e remover uma worktree não apaga a branch, que continua no `.git` compartilhado. Nenhuma tem mudança não commitada. Única HEAD destacada com commits próprios: `AROS-hist` (4), que recebe o ref `archive/aros-hist-2026-12-12` antes de sair.
+
+| Grupo | GB | Proposta |
+|---|---:|---|
+| G1: PR mesclado ou fechado (14 worktrees, 17 builds, `AROS-tw13.local`) | 74.8 | remover; as branches ficam |
+| G2: branches de PR aberto, frente ativa ou local (24 worktrees, 11 builds) | 61.5 | remover worktree e build; branches ficam; cada trabalho volta pela worktree base |
+| G3: prefixos e SDKs que a migração m68k/aarch64 ainda usa | 26.1 | manter até qualificar esses pares |
+| G4: Codex (16) | 42.8 | perguntar ao usuário |
+| G5: `~/AROS` (31 arquivos alterados), `AROS-camd43-fb`/`-ump` (alterados), a base atual | 28.8 | manter |
+| G6: `aros-midihub` (70 GB em `build/`, 153 cópias de imagem de reviews, git-ignored; 7 GB do prefixo antigo `build-aros-linux`), `aros-b90-variants` (8.7, B90 #2437 aberto), `aros-images`, `arosbin`, `aros-local` | 94.4 | perguntar ao usuário |
+
+O cache de fontes dos ports (1,1 GB, em `aros-build-ipv6-hosted-claude/bin/Sources`, citado por 24 configurações) vai para `~/aros-sdk/ports-sources`, fora do git, antes de G1. A build base é reapontada ali preservando o mtime de `config/make.cfg`, para não disparar rebuild.

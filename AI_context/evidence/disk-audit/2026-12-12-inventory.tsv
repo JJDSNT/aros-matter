@@ -1,0 +1,102 @@
+path	kind	size_gb	branch_or_source [branch]	PRs	ahead_of_master	uncommitted	mtime	owner
+~/aros-midihub	tree	83.5	main		?	0	2026-11-08	
+~/AROS	tree	19.2	midihub/upstream-2026-10-11		0	31	2026-10-11	
+~/aros-b90-variants	other	8.7					2026-11-29	
+~/aros-build-aarch64-core	build	7.6	~/AROS [midihub/upstream-2026-10-11]				2026-10-12	
+~/aros-build-ipv6-hosted-claude	build	6.9	~/AROS-ipv6 [review/mdnsd-publication]	#2307:MERGED			2026-11-21	
+~/aros-build-sdk-37ec9a9	build	6.7	~/AROS-sdk-37ec9a9 [review/bluetooth-hostname]	#2709:OPEN			2026-12-12	
+~/aros-build-emu68-m68k	build	6.5	../AROS [?]				2026-10-11	
+~/aros-build-pr2218-hosted	build	5.4	~/AROS-pr2218 [review/m68k-timer-uptime]	#2305:MERGED			2026-11-16	
+~/aros-build-ipv6-hosted	build	4.7	~/AROS-ipv6 [review/mdnsd-publication]	#2307:MERGED			2026-11-05	
+~/aros-build-mdns-codex	build	4.7	~/AROS-mdns-codex [review/mdns-ipv6-lifecycle]	#2111:MERGED			2026-11-04	codex
+~/aros-build-mdns-discovery-v2-codex	build	4.7	~/AROS-mdns-discovery-v2-codex [proposal/dnssd-canonical-model]				2026-11-05	codex
+~/aros-build-mdns-subtypes-codex	build	4.7	~/AROS-mdns-subtypes-codex [review/mdns-dnssd-subtypes]	#2118:MERGED			2026-11-05	codex
+~/aros-build-mdns-tools-v2-codex	build	4.7	~/AROS-mdns-discovery-v2-codex [proposal/dnssd-canonical-model]				2026-11-05	codex
+~/aros-build-mdns-ttl-codex	build	4.7	~/AROS-mdns-ttl-codex [review/mdns-receive-hoplimit]	#2119:CLOSED			2026-11-05	codex
+~/aros-build-ipv6-m68k-claude	build	4.5	../AROS-ipv6 [?]				2026-11-16	
+~/aros-build-hist-m68k	build	4.4	../AROS-hist [?]				2026-11-16	
+~/aros-build-netmidi-clean	build	4.4	~/AROS-netmidi [m2-check]				2026-10-12	
+~/aros-build-b58-hosted	build	4.2	~/AROS-b58 [review/dnssd-find]	#2447:CLOSED			2026-11-21	
+~/aros-build-b61-hosted	build	4.2	~/AROS-b61 [review/mdns-commodity]	#2364:OPEN			2026-11-30	
+~/aros-build-b79-hosted	build	4.2	~/AROS-b79 [review/mdnsd-stack]	#2445:MERGED			2026-11-21	
+~/aros-build-b81-hosted	build	4.2	~/AROS-b81 [review/mdnsd-browse-paced]	#2444:MERGED			2026-11-21	
+~/aros-build-mcpmaster-hosted	build	4.2	~/AROS-mcpmaster [(detached)]				2026-12-05	
+~/aros-build-pr2258-hosted	build	4.1	~/AROS-pr2258 [review/tap-link-events]	#2258:MERGED			2026-11-14	
+~/aros-build-b35c-m68k	build	4.0	~/AROS-b35 [(detached)]				2026-11-29	
+~/aros-build-mcpmaster-m68k	build	4.0	~/AROS-mcpmaster [(detached)]				2026-12-05	
+~/aros-build-nomesa-hosted	build	3.9	~/AROS-build [review/build-partial]	#2332:MERGED			2026-11-20	
+~/aros-build-b35t-m68k	build	3.8	~/AROS-b35 [(detached)]				2026-11-29	
+~/aros-build-b90old-m68k	build	3.8	~/AROS-b35 [(detached)]				2026-11-29	
+~/aros-build-b35-m68k	build	3.7	~/AROS-b35 [(detached)]				2026-11-28	
+~/aros-xstate-build	build	3.3	~/aros-xstate [linux-x86_64-signal-xstate]	#2659:MERGED			2026-12-11	
+~/aros-build-mdns-discovery-v2-m68k-codex	build	2.9	~/AROS-mdns-subtypes-codex [review/mdns-dnssd-subtypes]	#2118:MERGED			2026-11-05	codex
+~/aros-build-mdns-m68k-codex	build	2.9	~/AROS-mdns-codex [review/mdns-ipv6-lifecycle]	#2111:MERGED			2026-11-04	codex
+~/aros-build-mdns-subtypes-m68k-codex	build	2.9	~/AROS-mdns-subtypes-codex [review/mdns-dnssd-subtypes]	#2118:MERGED			2026-11-05	codex
+~/aros-build-mdns-tools-v2-m68k-codex	build	2.9	~/AROS-mdns-subtypes-codex [review/mdns-dnssd-subtypes]	#2118:MERGED			2026-11-06	codex
+~/aros-build-mdns-ttl-m68k-codex	build	2.9	~/AROS-mdns-ttl-codex [review/mdns-receive-hoplimit]	#2119:CLOSED			2026-11-05	codex
+~/aros-build-m68kemu-rigel	build	2.5	~/AROS-m68kemu-rigel [feature/m68kemu-rigel]				2026-10-26	
+~/AROS-bt	tree	2.4	bluetooth-pi-transport	#1112:MERGED	6	0	2026-09-01	
+~/aros-build-amiga-m68k	build	2.4	../AROS [?]				2026-10-19	
+~/aros-build-b46-hosted	build	2.4	~/AROS-b46 [review/arostcp-redundant-decls]	#2370:MERGED			2026-11-21	
+~/aros-build-b30clean-hosted	build	2.3	~/AROS-build [review/build-partial]	#2332:MERGED			2026-11-20	
+~/aros-build-b30clean-m68k	build	2.3	~/AROS-build [review/build-partial]	#2332:MERGED			2026-11-20	
+~/aros-build-b30m1-hosted	build	2.3	~/AROS-build [review/build-partial]	#2332:MERGED			2026-11-20	
+~/aros-build-b46-m68k	build	2.3	~/AROS-b46 [review/arostcp-redundant-decls]	#2370:MERGED			2026-11-21	
+~/aros-build-b79-m68k	build	2.3	~/AROS-b79 [review/mdnsd-stack]	#2445:MERGED			2026-11-21	
+~/aros-build-b80-m68k	build	2.3	~/AROS-b80 [review/mkdepend-incextra]	#2368:MERGED			2026-11-21	
+~/aros-build-find-m68k	build	2.3	~/AROS-b58 [review/dnssd-find]	#2447:CLOSED			2026-11-21	
+~/aros-build-b30-hosted	build	2.2	~/AROS-pr2218 [review/m68k-timer-uptime]	#2305:MERGED			2026-11-14	
+~/AROS-b35	tree	1.3	(detached)		0	0	2026-11-29	
+~/AROS-b46	tree	1.3	review/arostcp-redundant-decls	#2370:MERGED	1	0	2026-11-21	
+~/AROS-b58	tree	1.3	review/dnssd-find	#2447:CLOSED	5	0	2026-11-30	
+~/AROS-b61	tree	1.3	review/mdns-commodity	#2364:OPEN	2	0	2026-11-30	
+~/AROS-b79	tree	1.3	review/mdnsd-stack	#2445:MERGED	1	0	2026-11-30	
+~/AROS-b80	tree	1.3	review/mkdepend-incextra	#2368:MERGED	1	0	2026-11-21	
+~/AROS-b81	tree	1.3	review/mdnsd-browse-paced	#2444:MERGED	2	0	2026-11-30	
+~/AROS-build	tree	1.3	review/build-partial	#2332:MERGED	1	0	2026-11-20	
+~/AROS-hist	tree	1.3	(detached)		4	0	2026-11-12	
+~/AROS-ipv6	tree	1.3	review/mdnsd-publication	#2307:MERGED	5	0	2026-11-16	
+~/AROS-m68kemu-rigel	tree	1.3	feature/m68kemu-rigel		21	0	2026-10-26	
+~/AROS-mcpmaster	tree	1.3	(detached)		0	0	2026-12-05	
+~/AROS-netmidi	tree	1.3	m2-check		14	0	2026-10-12	
+~/AROS-pr2218	tree	1.3	review/m68k-timer-uptime	#2305:MERGED	4	0	2026-11-16	
+~/AROS-pr2258	tree	1.3	review/tap-link-events	#2258:MERGED	1	0	2026-11-14	
+~/AROS-sdk-37ec9a9	tree	1.3	review/bluetooth-hostname	#2709:OPEN	2	0	2026-12-12	
+~/aros-images	other	1.0					2026-11-21	
+~/arosbin	other	1.0					2026-10-06	
+~/AROS-arc4	tree	0.8	review/stdc-arc4-fallback	#2464:OPEN	1	0	2026-12-01	
+~/AROS-b29	tree	0.8	review/arostcp-config-ulong	#2450:MERGED	3	0	2026-11-30	
+~/AROS-b32	tree	0.8	review/arostcp-timers-test	#2451:OPEN	1	0	2026-11-30	
+~/AROS-b90	tree	0.8	review/intuition-monitor-pointer	#2437:OPEN	1	0	2026-11-29	
+~/AROS-bcm-warmup	tree	0.8	review/entropy-bcm-warmup	#2458:CLOSED	1	0	2026-12-01	
+~/AROS-camd43	tree	0.8	staging/camd43-series		31	0	2026-11-07	
+~/AROS-camd43-fb	tree	0.8	proposal/camd43-function-block		28	8	2026-11-07	
+~/AROS-camd43-ump	tree	0.8	proposal/camd43-native-ump		28	7	2026-11-07	
+~/AROS-dnsans	tree	0.8	review/arostcp-dns-rfc5452	#2456:MERGED	2	0	2026-12-01	
+~/AROS-dnsid	tree	0.8	review/arostcp-dns-id		1	0	2026-12-01	
+~/AROS-entall	tree	0.8	test/entropy-all		7	0	2026-12-01	
+~/AROS-entropy	tree	0.8	review/entropy-credit	#2452:OPEN	3	0	2026-11-30	
+~/AROS-mdns-codex	tree	0.8	review/mdns-ipv6-lifecycle	#2111:MERGED	2	0	2026-11-04	codex
+~/AROS-mdns-discovery-v2-codex	tree	0.8	proposal/dnssd-canonical-model		5	0	2026-11-09	codex
+~/AROS-mdns-subtypes-codex	tree	0.8	review/mdns-dnssd-subtypes	#2118:MERGED	3	0	2026-11-05	codex
+~/AROS-mdns-tools-v2-codex	tree	0.8	review/mdns-tools-v2		6	0	2026-11-05	codex
+~/AROS-mdns-ttl-codex	tree	0.8	review/mdns-receive-hoplimit	#2119:CLOSED	1	0	2026-11-05	codex
+~/AROS-mixhost	tree	0.8	review/entropy-mix-hosted		2	0	2026-12-01	
+~/AROS-net	tree	0.8	mdns-register	#1591:MERGED	1	0	2026-10-11	
+~/AROS-netmidi-crt	tree	0.8	review/netmidid-crt-random		1	0	2026-12-01	
+~/AROS-nopool	tree	0.8	proto/random-nopool		1	0	2026-12-01	
+~/AROS-rdseed-zero	tree	0.8	review/entropy-rdseed-zero	#2457:OPEN	2	0	2026-12-01	
+~/AROS-reopen	tree	0.8	review/arostcp-reopen	#2449:MERGED	3	0	2026-11-30	
+~/AROS-rndage	tree	0.8	proto/random-age		1	0	2026-12-01	
+~/AROS-stock	tree	0.8	review/entropy-stock		6	0	2026-12-01	
+~/AROS-tcpkeys	tree	0.8	review/arostcp-tcp-keys-per-use		1	0	2026-11-30	
+~/AROS-tw13	tree	0.8	review/arostcp-syn-options	#2448:MERGED	4	0	2026-11-30	
+~/AROS-udp6-codex	tree	0.8	fix/udp6-header-contiguity	#2116:MERGED	1	0	2026-11-05	codex
+~/aros-xstate	tree	0.8	linux-x86_64-signal-xstate	#2659:MERGED	1	0	2026-12-11	
+~/aros-toolchain-b35	other	0.6					2026-11-28	
+~/aros-toolchain-c-m68k	other	0.6					2026-11-29	
+~/aros-toolchain-master-m68k	other	0.6					2026-11-29	
+~/AROS-btmidi	tree	0.3	btmidi-class-v3		6	0	2026-10-11	
+~/aros-local	other	0.2					2026-12-01	
+~/AROS-tw13.local	other	0.0					2026-11-30	
+~/aros-build-camd43	build	0.0	~/AROS-camd43 [staging/camd43-series]				2026-11-07	
