@@ -80,3 +80,7 @@ O inventário completo está em [evidence/disk-audit/2026-12-12-inventory.tsv](.
 | G6: `aros-midihub` (70 GB em `build/`, 153 cópias de imagem de reviews, git-ignored; 7 GB do prefixo antigo `build-aros-linux`), `aros-b90-variants` (8.7, B90 #2437 aberto), `aros-images`, `arosbin`, `aros-local` | 94.4 | perguntar ao usuário |
 
 O cache de fontes dos ports (1,1 GB, em `aros-build-ipv6-hosted-claude/bin/Sources`, citado por 24 configurações) vai para `~/aros-sdk/ports-sources`, fora do git, antes de G1. A build base é reapontada ali preservando o mtime de `config/make.cfg`, para não disparar rebuild.
+
+### G1 executado (2026-12-12)
+
+Foram liberados 77 GB (de 351 para 428 GB livres). O cache dos ports foi unificado em `~/aros-sdk/ports-sources`, e os dois caminhos antigos viraram links. Pendência: 37 scripts em `tests/` e `tools/` têm como imagem padrão `~/aros-build-ipv6-hosted-claude/bin/linux-x86_64/AROS`, que não existe mais. Passe `--image` (ou `AROS_HOSTED_IMAGE`) até que esses padrões sejam trocados pela imagem montada sobre a referência.
