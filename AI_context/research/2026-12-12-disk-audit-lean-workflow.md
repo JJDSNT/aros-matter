@@ -84,3 +84,9 @@ O cache de fontes dos ports (1,1 GB, em `aros-build-ipv6-hosted-claude/bin/Sourc
 ### G1 executado (2026-12-12)
 
 Foram liberados 77 GB (de 351 para 428 GB livres). O cache dos ports foi unificado em `~/aros-sdk/ports-sources`, e os dois caminhos antigos viraram links. Pendência: 37 scripts em `tests/` e `tools/` têm como imagem padrão `~/aros-build-ipv6-hosted-claude/bin/linux-x86_64/AROS`, que não existe mais. Passe `--image` (ou `AROS_HOSTED_IMAGE`) até que esses padrões sejam trocados pela imagem montada sobre a referência.
+
+### Preservados por decisão do usuário (2026-12-12)
+
+Ficam fora do G2 e de qualquer remoção até nova decisão:
+- `~/AROS-b32`, onde está a branch do #2451.
+- O ambiente da investigação do B3: a base `~/AROS-sdk-37ec9a9` e `~/aros-build-sdk-37ec9a9`, a imagem de referência `current-image` e o material local `local/b3/`, ignorado pelo git.

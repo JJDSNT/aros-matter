@@ -8,7 +8,7 @@ owner: jaime
 milestone: none
 area: network
 created_at: 2026-11-30
-updated_at: 2026-11-30
+updated_at: 2026-12-12
 tags: [upstream, arostcp, mbuf, tcp, robustness]
 blockers: []
 depends_on: []
@@ -85,3 +85,5 @@ Isolar a causa e entender a ausência de recuperação, para então decidir se h
 # Log
 
 - 2026-11-30: criada. As investigações de duas sessões foram interrompidas antes das questões 1 e 2.
+- 2026-12-12: **as mudanças do Kal não corrigiram o B3.** O master atual (imagem `37ec9a91d0`, AROSTCP igual ao master `5959a5dd56`) traz os locks próprios do pool de mbufs e de cada buffer de socket (`ca92f92f29`, 5.57) e os ponteiros de cauda e o autosizing (`5477558287`, 5.56). No código, `tcp_drain()` segue vazio e a falta de cluster (`MCLALLOC`) segue sem drenagem; `m_reclaim()` agora desiste se outra tarefa tem a pilha. Medido com o pool padrão, nas mesmas condições de 30/11, o resultado é igual: 1599/1600 clusters, 5 drenagens, 0 recusas. **175 s depois, o pool segue 99% ocupado e a pilha não responde.** Contadores em [evidence/2026-12-12-b3-pool](../evidence/2026-12-12-b3-pool/). A reprodução e sua saída ficam fora do repositório.
+  - **Hipótese (não confirmada):** sem cluster livre, a recepção descarta os segmentos (inclusive os RST) que fechariam as conexões; a memória ficaria presa por conexões que só seriam soltas por um pacote que a pilha não consegue receber. Observado só que o AROS não mandou RST e que os RSTs vindos de fora não liberaram nada. Falta mostrar onde eles são descartados.
