@@ -6,7 +6,7 @@ Atualizado: 2026-11-09
 
 ## Bluetooth: nome local segue o hostname (2026-12-12)
 
-Branch `bluetooth-hostname-name` em `~/AROS-btname` (base `37ec9a91d0`), bugs B93–B96 em [bugs.md](bugs.md). O par de imagem hosted está sendo gerado em `~/aros-sdk/hosted-x86_64/2026-12-12-37ec9a91d0-image` e ainda falta qualificá-lo. Testes em `tests/bluetooth/`. **Depois de abrir o PR: [auditoria do disco e fluxo econômico](research/2026-12-12-disk-audit-lean-workflow.md)** (plano aprovado).
+[#2709](https://github.com/aros-development-team/AROS/pull/2709) aberto, com a branch `review/bluetooth-hostname` (2 commits sobre `37ec9a91d0`) e os bugs B93–B96 em [bugs.md](bugs.md). Evidências e texto do PR estão em [evidence/bluetooth-hostname](evidence/bluetooth-hostname/README.md). O hosted foi validado com o par `~/aros-sdk/hosted-x86_64/current-image`, qualificado hoje. Falta a diferença de tamanho no m68k. **Próximo: [auditoria do disco e fluxo econômico](research/2026-12-12-disk-audit-lean-workflow.md)**, e depois #2665 (review do Kal) e o rebase do #2451. Regras dos agentes: `~/aros-sdk/WORKFLOW.md`.
 
 ## SDK C++ hosted x86_64 (2026-12-10)
 
