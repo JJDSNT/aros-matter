@@ -1,0 +1,19 @@
+== 1-before-net
+Hardware DEVS:Bluetooth/vbthci.device/0: Virtual Bluetooth radio (The AROS Development Team)
+  Address 00:1B:DC:AA:BB:01, name 'AROS', ready
+  HCI 4.2, LMP 4.2, Bluetooth SIG (0x003F), BR/EDR + LE
+  0 device(s), connectable
+== 2-hostname
+arosbox.arosnet
+== 2-after-net
+Hardware DEVS:Bluetooth/vbthci.device/0: Virtual Bluetooth radio (The AROS Development Team)
+  Address 00:1B:DC:AA:BB:01, name 'arosbox', ready
+  HCI 4.2, LMP 4.2, Bluetooth SIG (0x003F), BR/EDR + LE
+  0 device(s), connectable
+== 3-hostname
+delta.example
+== 3-renamed
+Hardware DEVS:Bluetooth/vbthci.device/0: Virtual Bluetooth radio (The AROS Development Team)
+  Address 00:1B:DC:AA:BB:01, name 'delta', ready
+  HCI 4.2, LMP 4.2, Bluetooth SIG (0x003F), BR/EDR + LE
+  0 device(s), connectable

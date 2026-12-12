@@ -1,0 +1,16 @@
+btname: radio up, HOSTNAME was '(none)', prefs' name ''
+ok    no host name: fallback                       'AROS' (0 ms)
+ok    host name comes after the radio              'alpha' (100 ms)
+ok    host name changes                            'beta' (100 ms)
+ok    not a host name (Latin-1): fallback          'AROS' (100 ms)
+ok    host name back                               'beta' (200 ms)
+ok    prefs' name set: it wins                     'Custom name' (100 ms)
+ok    host name changes under the prefs' name      'Custom name' (5000 ms)
+ok    prefs' name cleared: host name again         'gamma' (100 ms)
+ok    radio's own name: it wins                    'Own radio' (0 ms)
+ok    prefs' name under the radio's own            'Own radio' (5000 ms)
+ok    radio's own name cleared: prefs' name        'Custom name' (0 ms)
+ok    both cleared: host name                      'gamma' (100 ms)
+ok    radio re-added: host name                    'gamma' (0 ms)
+ok    radio re-added: prefs' name                  'Custom name' (0 ms)
+btname: 14 passed, 0 failed

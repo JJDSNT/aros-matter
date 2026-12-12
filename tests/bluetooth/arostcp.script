@@ -1,0 +1,15 @@
+; the radio comes up before the TCP/IP stack, which then sets the host name;
+; "hostname" renames the machine through AROSTCP's sethostname()
+AddBTHardware DEVS:Bluetooth/vbthci.device >SYS:out/add.txt
+Wait 2
+BTDevLister HARDWARE >SYS:out/1-before-net.txt
+Execute SYS:System/Network/AROSTCP/S/startnet
+Wait 6
+GetEnv HOSTNAME >SYS:out/2-hostname.txt
+Wait 2
+BTDevLister HARDWARE >SYS:out/2-after-net.txt
+hostname delta.example
+Wait 2
+GetEnv HOSTNAME >SYS:out/3-hostname.txt
+BTDevLister HARDWARE >SYS:out/3-renamed.txt
+BTErrorLog NOFLUSH >SYS:out/btlog.txt

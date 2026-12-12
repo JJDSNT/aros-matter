@@ -1,0 +1,3 @@
+; btname: the precedence and the changes, against the virtual radio
+btname >SYS:out/btname.txt
+BTErrorLog NOFLUSH >SYS:out/btlog.txt

@@ -1,0 +1,45 @@
+01/01/78 0:00 am|  0-bluetooth.library: Welcome to $VER: bluetooth.library 45.26 (12.12.2026) Copyright 2026 The AROS Dev Team (0000000020260818)!
+3:03 pm|  0-bluetooth.library: Event broadcaster started.
+3:03 pm|  0-bluetooth.library: Say hello to btsdp.class V45.0 (SDP server: classic services offered to connecting devices).
+3:03 pm|  0-bluetooth.library: Say hello to btserial.class V45.3 (Serial ports (SPP) via btserial.device).
+3:03 pm|  0-bluetooth.library: Say hello to btgatt.class V45.0 (GATT server: services offered to connecting LE devices).
+3:03 pm|  0-bluetooth.library: Say hello to bthid.class V45.12 (HID keyboards, mice, joypads and other human interface devices).
+3:03 pm|  0-bluetooth.library: Say hello to btpan.class V45.6 (Networking (PAN/BNEP) via btpan.device).
+3:03 pm|  0-bluetooth.library: Say hello to btmidi.class V45.3 (BLE MIDI: devices and phones as ports of the CAMD driver btmidi).
+3:03 pm|  0-bluetooth.library: Say hello to btaudio.class V45.0 (Audio sinks (A2DP) via AHI).
+3:03 pm|  0-bluetooth.library: Say hello to btbattery.class V45.0 (Battery level of Bluetooth devices, as telemetry).
+3:03 pm|  0-bluetooth.library: firmware loader 'Realtek (RTBTCore v2)' registered.
+3:03 pm|  0-bluetooth.library: firmware loader 'Realtek (legacy)' registered.
+3:03 pm|  5-bluetooth.library: Failed to find config file 'ENV:Sys/bluetooth.prefs'!
+3:03 pm|  5-bluetooth.library: Failed to find config file 'ENVARC:Sys/bluetooth.prefs'!
+3:03 pm|  0-bluetooth.library: DEVS:Bluetooth/vbthci.device/0: not discoverable, connectable.
+3:03 pm|  0-bluetooth.library: DEVS:Bluetooth/vbthci.device/0: LE reconnect by host scanning (accept list 0, resolving list 0, secure connections no).
+3:03 pm|  0-bluetooth.library: DEVS:Bluetooth/vbthci.device/0: bring-up complete - HCI 8.256 LMP 8.1, BR/EDR+LE, addr 00:1B:DC:AA:BB:01.
+3:03 pm|  0-bluetooth.library: DEVS:Bluetooth/vbthci.device/0 ready: 00:1B:DC:AA:BB:01, HCI 4.2, LMP 4.2 (Bluetooth SIG), BR/EDR + LE.
+3:03 pm|  0-bluetooth.library: New hardware DEVS:Bluetooth/vbthci.device/0 added (Virtual Bluetooth radio, 00:1B:DC:AA:BB:01).
+3:03 pm|  0-bluetooth.library: DEVS:Bluetooth/vbthci.device/0: not discoverable, connectable.
+3:03 pm|  0-bluetooth.library: DEVS:Bluetooth/vbthci.device/0: local name 'AROS'.
+3:03 pm|  0-bluetooth.library: DEVS:Bluetooth/vbthci.device/0: local name 'alpha'.
+3:03 pm|  0-bluetooth.library: DEVS:Bluetooth/vbthci.device/0: local name 'beta'.
+3:03 pm|  0-bluetooth.library: DEVS:Bluetooth/vbthci.device/0: local name 'AROS'.
+3:03 pm|  0-bluetooth.library: DEVS:Bluetooth/vbthci.device/0: local name 'beta'.
+3:03 pm|  0-bluetooth.library: DEVS:Bluetooth/vbthci.device/0: local name 'Custom name'.
+3:03 pm|  0-bluetooth.library: DEVS:Bluetooth/vbthci.device/0: local name 'gamma'.
+3:03 pm|  0-bluetooth.library: DEVS:Bluetooth/vbthci.device/0: local name 'Own radio'.
+3:03 pm|  0-bluetooth.library: DEVS:Bluetooth/vbthci.device/0: local name 'Custom name'.
+3:03 pm|  0-bluetooth.library: DEVS:Bluetooth/vbthci.device/0: local name 'gamma'.
+3:03 pm|  0-bluetooth.library: Removed hardware DEVS:Bluetooth/vbthci.device/0. Bye bye!
+3:03 pm|  0-bluetooth.library: DEVS:Bluetooth/vbthci.device/0: not discoverable, connectable.
+3:03 pm|  0-bluetooth.library: DEVS:Bluetooth/vbthci.device/0: LE reconnect by host scanning (accept list 0, resolving list 0, secure connections no).
+3:03 pm|  0-bluetooth.library: DEVS:Bluetooth/vbthci.device/0: bring-up complete - HCI 8.256 LMP 8.1, BR/EDR+LE, addr 00:1B:DC:AA:BB:01.
+3:03 pm|  0-bluetooth.library: DEVS:Bluetooth/vbthci.device/0 ready: 00:1B:DC:AA:BB:01, HCI 4.2, LMP 4.2 (Bluetooth SIG), BR/EDR + LE.
+3:03 pm|  0-bluetooth.library: New hardware DEVS:Bluetooth/vbthci.device/0 added (Virtual Bluetooth radio, 00:1B:DC:AA:BB:01).
+3:03 pm|  0-bluetooth.library: DEVS:Bluetooth/vbthci.device/0: not discoverable, connectable.
+3:03 pm|  0-bluetooth.library: Removed hardware DEVS:Bluetooth/vbthci.device/0. Bye bye!
+3:03 pm|  0-bluetooth.library: DEVS:Bluetooth/vbthci.device/0: not discoverable, connectable.
+3:03 pm|  0-bluetooth.library: DEVS:Bluetooth/vbthci.device/0: LE reconnect by host scanning (accept list 0, resolving list 0, secure connections no).
+3:03 pm|  0-bluetooth.library: DEVS:Bluetooth/vbthci.device/0: bring-up complete - HCI 8.256 LMP 8.1, BR/EDR+LE, addr 00:1B:DC:AA:BB:01.
+3:03 pm|  0-bluetooth.library: DEVS:Bluetooth/vbthci.device/0 ready: 00:1B:DC:AA:BB:01, HCI 4.2, LMP 4.2 (Bluetooth SIG), BR/EDR + LE.
+3:03 pm|  0-bluetooth.library: New hardware DEVS:Bluetooth/vbthci.device/0 added (Virtual Bluetooth radio, 00:1B:DC:AA:BB:01).
+3:03 pm|  0-bluetooth.library: DEVS:Bluetooth/vbthci.device/0: not discoverable, connectable.
+3:03 pm|  0-bluetooth.library: Removed hardware DEVS:Bluetooth/vbthci.device/0. Bye bye!
