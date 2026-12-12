@@ -42,4 +42,5 @@ Hosted linux-x86_64 at `37ec9a91d0`, with the virtual radio `vbthci.device`. The
   | `startnet` (`HOSTNAME=arosbox.arosnet`) | AROS | arosbox |
   | `hostname delta.example` | AROS | delta |
 
+- No new flawfinder findings; the only new cppcheck findings are suggestions to make some pointers `const`.
 - Size: x86_64 code grows by 1.5 KB (+0.5%), and each radio's structure by 498 bytes. The m68k delta is not measured yet.
