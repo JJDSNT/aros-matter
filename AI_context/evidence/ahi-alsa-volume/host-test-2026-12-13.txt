@@ -1,0 +1,15 @@
+alsa-volume (2026-12-13, rerun before replying):
+ PR tip bf5a446d81: alsa-volume: passed
+ master ac8f8469ba:
+FAIL maximum: range [0, 100], mixer 100 -> 0xb53c
+FAIL minimum: range [0, 100], mixer 0 -> 0x10000
+FAIL LinToLog(query) is not the mixer's step: range [0, 100], mixer 0 -> 0x10000
+FAIL falls as the mixer rises: range [0, 100], mixer 4 -> 0x0
+FAIL maximum: range [0, 65536], mixer 65536 -> 0xb53c
+FAIL minimum: range [0, 65536], mixer 0 -> 0x10000
+FAIL LinToLog(query) is not the mixer's step: range [0, 65536], mixer 0 -> 0x10000
+FAIL falls as the mixer rises: range [0, 65536], mixer 2048 -> 0x0
+FAIL maximum: range [10, 74], mixer 74 -> 0xb53c
+FAIL minimum: range [10, 74], mixer 10 -> 0x3
+FAIL LinToLog(query) is not the mixer's step: range [10, 74], mixer 10 -> 0x3
+FAIL LinToLog(query) is not the mixer's step: range [1
