@@ -8,6 +8,24 @@ anotado); (2) foi verificada por nós no hosted **e**, se o item toca o m68k, no
 teste que falharia se o defeito voltasse (anotado na coluna "Teste de regressão") e ele roda na nossa suíte.
 
 
+
+## B3 — PR #2717: recuperação sob pressão de mbufs (2026-12-13)
+
+[PR #2717](https://github.com/aros-development-team/AROS/pull/2717) aberto; hosted x86_64 qualificado (76 suítes, duas execuções sem falhas, além de ensaios específicos). Não fechado.
+
+| Item | Estado / acompanhamento |
+|---|---|
+| Integração upstream | Pendente; conferir version.h com #2714 e revalidar no master |
+| Qualificação m68k | Pendente: build, tamanho e comportamento |
+| Regressão dedicada | Pendente: recepção sob pressão, watchdog e remontagem/drenagem |
+| Pressão agregada dos buffers padrão | Backlog: ISSUE-0015, checklist de pendências |
+| Dimensionamento pool/buffers | Backlog: ISSUE-0015, checklist de pendências |
+| Drenagem IPv6 | Backlog: B101 |
+| Contadores SANA-II | Backlog: B99 |
+
+Detalhes e checklist em [ISSUE-0015](issues/ISSUE-0015.md). Não ampliar o PR nem iniciar novas intervenções agora; preservar a prioridade de Inference, KITT e ModelHub.
+
+
 ## Um PR com as pendências do AROSTCP (decisão do usuário, 2026-11-12)
 
 Branch `review/arostcp-pending` (worktree `~/AROS-pr2218`, sobre `review/arostcp-ipv4-acd`): os 3 commits do #2218 +
