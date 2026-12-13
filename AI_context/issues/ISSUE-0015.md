@@ -8,7 +8,7 @@ owner: jaime
 milestone: none
 area: network
 created_at: 2026-11-30
-updated_at: 2026-12-12
+updated_at: 2026-12-13
 tags: [upstream, arostcp, mbuf, tcp, robustness]
 blockers: []
 depends_on: []
@@ -93,3 +93,18 @@ Isolar a causa e entender a ausência de recuperação, para então decidir se h
 - 2026-12-12 (noite): **decisão do usuário: a restrição de publicação não se aplica ao PR do B3.** "A pessoa que vai avaliar tem que poder reproduzir o erro": o PR traz a reprodução (programa auxiliar e passos no host). Implementação na branch `review/arostcp-rx-recovery` (defeito B; defeito A, remontagem). Limites conhecidos ficam numa seção própria do PR.
 - 2026-12-12 (noite): branch `review/arostcp-rx-recovery` completa (três mudanças + 5.59, local, não publicada): suíte cunit-net 76/76 nas duas execuções, precodacy limpo, sem avisos. Qualificadas no hosted contra o master, cada mudança separadamente, incluindo o watchdog (build instrumentada só para o teste) e, na drenagem, o acionamento separado da liberação das filas. Falta a medida no m68k. Publicação depois da revisão do texto do PR pelo usuário.
 - 2026-12-12 (noite): **PR [#2717](https://github.com/aros-development-team/AROS/pull/2717) aberto** (4 commits, 5.60/kernel v0.99 depois do #2714, que usa 5.59; conflito só no `version.h`). Com reprodução, limitações residuais documentadas e m68k declarado não qualificado. Depois: prioridade inference, KITT e ModelHub (decisão do usuário).
+
+
+# Pendências após o PR #2717 (2026-12-13)
+
+Fonte: [Known limitations and follow-up work do PR #2717](https://github.com/aros-development-team/AROS/pull/2717). Correção submetida, ainda aberta no upstream; não considerar o B3 encerrado. A intervenção elimina o impasse observado, não toda pressão de memória. Itens abaixo ficam em backlog, sem iniciar implementação nem alterar a prioridade das frentes Sapience.
+
+- [ ] Pressão agregada dos buffers TCP padrão: orçamento de autosizing (3/8 do pool) cobre apenas crescimento; buffers padrão de 128 KB ficam fora, com sb_mbmax de até duas vezes esse valor. Dados em ordem já reconhecidos não podem ser descartados pela drenagem. Investigar políticas de admissão/reserva sob pressão, sem presumir solução.
+- [ ] Dimensionamento pool/buffers: avaliar defaults, piso do pool e limites de janela sob pressão, equilibrando vazão e memória, especialmente no m68k. Separado de B29/B92 (configuração).
+- [ ] Drenagem de fragmentos IPv6: acompanhar B101 em bugs.md; paridade com IPv4, limites atuais de 64 fragmentos/16 filas.
+- [ ] Contadores SANA-II: acompanhar B99 em bugs.md; PR conta seus descartes em if_iqdrops, demais contadores e leitura das estatísticas do driver permanecem pendentes.
+- [ ] Regressão dedicada e determinística para recepção sob pressão, incluindo reciclagem, recuperação pelo watchdog e limite/drenagem da remontagem. As 76 suítes existentes passaram, mas não exercitam deterministicamente esses caminhos.
+- [ ] Qualificação m68k: build, tamanho e comportamento sob pressão ainda não medidos.
+- [ ] Acompanhar review/merge upstream e eventual ajuste de version.h em relação ao #2714; verificar a correção no master após integração.
+
+Acompanhar fechamento em [followup.md](../followup.md). As limitações residuais são trabalhos futuros independentes, não requisitos adicionais para ampliar o PR atual.
