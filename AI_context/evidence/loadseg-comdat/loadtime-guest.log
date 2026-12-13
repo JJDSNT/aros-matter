@@ -1,0 +1,12 @@
+samples=52160 frames=326 feature_bytes=104320 frontend_us=9995
+guest_free_before=2141232144 guest_free_with_features=2140256720
+program=C:stt-fbank loadseg=0.710 run=0.015 rc=0
+samples=52160 frames=326 feature_bytes=104320 frontend_us=10003
+guest_free_before=2141471424 guest_free_with_features=2140512960
+program=C:stt-fbank-merged loadseg=0.005 run=0.035 rc=0
+samples=52160 frames=326 feature_bytes=104320 frontend_us=9982
+guest_free_before=2140326192 guest_free_with_features=2139367728
+program=C:stt-fbank loadseg=0.750 run=0.010 rc=0
+samples=52160 frames=326 feature_bytes=104320 frontend_us=9998
+guest_free_before=2140660688 guest_free_with_features=2139702224
+program=C:stt-fbank-merged loadseg=0.010 run=0.213 rc=0
