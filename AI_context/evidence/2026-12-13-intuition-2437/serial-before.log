@@ -1,0 +1,27 @@
+[Bootstrap] RAM memory block allocated: 0x40bc8000 - 0x50bc8000 (268435456 bytes)
+[Bootstrap] Entering kernel at 0x50bc8000...
+[KRN] Protecting host process stack (0x00007ffc77336430 - 0x00007ffc77340430)
+[exec] Mungwall enabled
+Xlib:  extension "XFree86-VidModeExtension" missing on display ":99".
+B90T start
+B90T 1: refused pointer
+B90T 1: accepted pointer
+B90T 1: refused pointer
+B90T 1: accepted pointer
+B90T 1: refused pointer
+B90T 1: accepted pointer
+B90T 1: default pointer
+B90T 1: close window, dispose pointers
+B90T 2 accepted: open screen
+B90T 2 accepted: set pointer 16 px
+B90T 2 accepted: close window
+B90T 2 accepted: dispose pointer
+B90T 2 accepted: close screen
+B90T 2 accepted: done
+B90T 3 refused: open screen
+B90T 3 refused: set pointer 32 px
+B90T 3 refused: close window
+B90T 3 refused: dispose pointer
+B90T 3 refused: close screen
+B90T 3 refused: done
+B90T end

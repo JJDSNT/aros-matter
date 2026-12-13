@@ -1,0 +1,22 @@
+start
+1: refused pointer
+1: accepted pointer
+1: refused pointer
+1: accepted pointer
+1: refused pointer
+1: accepted pointer
+1: default pointer
+1: close window, dispose pointers
+2 accepted: open screen
+2 accepted: set pointer 16 px
+2 accepted: close window
+2 accepted: dispose pointer
+2 accepted: close screen
+2 accepted: done
+3 refused: open screen
+3 refused: set pointer 32 px
+3 refused: close window
+3 refused: dispose pointer
+3 refused: close screen
+3 refused: done
+end
