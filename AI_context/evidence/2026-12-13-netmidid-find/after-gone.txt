@@ -1,0 +1,35 @@
+== removed
+before: 0 sessions, 0 operations
+PASS the child task starts
+PASS the child has a session, a registration and a browse (0 0 0)
+PASS mdnsd has them: 1 sessions, 2 operations
+PASS another task cannot use the child's session
+gone after 0 ms (removed)
+PASS its session and operations are gone: 0, 0
+PASS told at once, not by the reap (0 ms)
+PASS the child's session is no more
+PASS a new session opens
+RESULT 8 passed, 0 failed
+== exits
+before: 0 sessions, 0 operations
+PASS the child task starts
+PASS the child has a session, a registration and a browse (0 0 0)
+PASS mdnsd has them: 1 sessions, 2 operations
+PASS another task cannot use the child's session
+gone after 0 ms (exits)
+PASS its session and operations are gone: 0, 0
+PASS told at once, not by the reap (0 ms)
+PASS the child's session is no more
+PASS a new session opens
+RESULT 8 passed, 0 failed
+== avahi (_gonetest._tcp on aros0)
++;aros0;IPv6;Gone\.Test;_gonetest._tcp;local
++;aros0;IPv4;Gone\.Test;_gonetest._tcp;local
+-;aros0;IPv6;Gone\.Test;_gonetest._tcp;local
+-;aros0;IPv4;Gone\.Test;_gonetest._tcp;local
++;aros0;IPv4;Gone\.Test;_gonetest._tcp;local
++;aros0;IPv6;Gone\.Test;_gonetest._tcp;local
+-;aros0;IPv6;Gone\.Test;_gonetest._tcp;local
+-;aros0;IPv4;Gone\.Test;_gonetest._tcp;local
+IPv4: came 2 times, went 2 times
+PASS each went with its goodbye

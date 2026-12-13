@@ -1,0 +1,10 @@
+PASS AROS sees TwoLinks on both links
+FAIL TwoLinks gone 2 times
+FAIL never found: Many12 Many13 Many14 Many15 Many16 Many17 Many18 Many19 Many20
+FAIL Restart never told gone
+FAIL Restart last: netmidid: session "Restart" found at 192.168.166.1 port 5004
+PASS Many20 found again after the restart
+PASS Lost1 found (after the restart)
+PASS Lost1 told gone, its REMOVE dropped
+PASS After1 told gone after a burst that stays (no LOST round and round)
+netmidid_peers: 4 failed

@@ -1,0 +1,25 @@
+== host-resolve4
+arosbox.local	192.168.167.2
+== host-resolve6
+arosbox.local	fe80::8c99:18ff:fe59:5f7d
+== host-browse
++;aros1;IPv6;AROSTest;_arostest._tcp;local
++;aros1;IPv4;AROSTest;_arostest._tcp;local
++;aros0;IPv6;AROSTest;_arostest._tcp;local
++;aros0;IPv4;AROSTest;_arostest._tcp;local
+=;aros1;IPv6;AROSTest;_arostest._tcp;local;arosbox.local;192.168.167.2;8080;"path=/"
+=;aros1;IPv4;AROSTest;_arostest._tcp;local;arosbox.local;192.168.167.2;8080;"path=/"
+=;aros0;IPv6;AROSTest;_arostest._tcp;local;arosbox.local;192.168.166.2;8080;"path=/"
+=;aros0;IPv4;AROSTest;_arostest._tcp;local;arosbox.local;192.168.166.2;8080;"path=/"
+== aros register
+Registered "AROSTest" _arostest._tcp port 8080 txt="path=/"
+Press Ctrl-C to deregister...
+== aros browse
+Browsing _hosttest._tcp (Ctrl-C to stop)...
+
+Event    Instance                     Type                   Address          Port  TXT
+ADD      HostTest                     _hosttest._tcp         192.168.166.1    9999  vers=1
+ADD      HostTest                     _hosttest._tcp         192.168.167.1    9999  vers=1
+== aros lookup
+palerma-2.local  192.168.166.1
+palerma-2.local  192.168.167.1

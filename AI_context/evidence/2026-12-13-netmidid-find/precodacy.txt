@@ -1,0 +1,8 @@
+== cppcheck workbench/network/mdns/dnssd/dnssd_text.c
+unknownMacro|There is an unknown macro here somewhere. Configuration is required. If AROS_LIBFUNC_EXIT is a macro then please configure it.  @ AROS_LIBFUNC_EXIT
+-- info developer/debug/test/dnssd/dnssd_text_test.c: 5 level-2 char/memcpy/bcopy hits (Codacy passes these)
+-- info workbench/network/mdns/dnssd/dnssd_api.c: 3 level-2 char/memcpy/bcopy hits (Codacy passes these)
+-- info workbench/network/mdns/dnssd/dnssd_find.c: 1 level-2 char/memcpy/bcopy hits (Codacy passes these)
+-- info workbench/network/mdns/dnssd/dnssd_intern.h: 4 level-2 char/memcpy/bcopy hits (Codacy passes these)
+-- info workbench/network/mdns/dnssd/dnssd_text.c: 5 level-2 char/memcpy/bcopy hits (Codacy passes these)
+-- info workbench/network/netmidid/discovery.c: 2 level-2 char/memcpy/bcopy hits (Codacy passes these)

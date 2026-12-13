@@ -1,0 +1,53 @@
+tapsink up after 8s
+  0- 10s: 20/20
+ 10- 20s: 20/20
+ 20- 30s: 20/20
+ 30- 40s: 20/20
+ 40- 50s: 20/20
+ 50- 60s: 20/20
+ 60- 70s: 20/20
+ 70- 80s: 20/20
+ 80- 90s: 20/20
+ 90-100s: 20/20
+100-110s: 20/20
+110-120s: 20/20
+120-130s: 20/20
+130-140s: 20/20
+140-150s: 20/20
+150-160s: 20/20
+160-170s: 20/20
+170-180s: 12/20
+0
+== netstat-130.txt
+520 mbufs in use:
+	256 mbufs allocated to data
+	260 mbufs allocated to packet headers
+	4 mbufs allocated to interface addresses
+256/1600 mbuf clusters in use
+3330 Kbytes allocated to network (19% in use)
+4046 Kbytes taken from the system for mbufs and clusters
+0 requests for memory denied
+0 requests for memory delayed
+5 calls to protocol drain routines
+== netstat-185.txt
+520 mbufs in use:
+	256 mbufs allocated to data
+	260 mbufs allocated to packet headers
+	4 mbufs allocated to interface addresses
+256/1600 mbuf clusters in use
+3330 Kbytes allocated to network (19% in use)
+4046 Kbytes taken from the system for mbufs and clusters
+0 requests for memory denied
+0 requests for memory delayed
+5 calls to protocol drain routines
+== netstat-30.txt
+3230 mbufs in use:
+	1600 mbufs allocated to data
+	1626 mbufs allocated to packet headers
+	4 mbufs allocated to interface addresses
+1600/1600 mbuf clusters in use
+4007 Kbytes allocated to network (100% in use)
+4046 Kbytes taken from the system for mbufs and clusters
+0 requests for memory denied
+0 requests for memory delayed
+5 calls to protocol drain routines

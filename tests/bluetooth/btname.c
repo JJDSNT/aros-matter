@@ -8,9 +8,14 @@
  *  - the default is taken when the radio is added: "AROS" without a host
  *    name, the global HOSTNAME whole ("alpha.arosnet");
  *  - a Shell's local HOSTNAME is not taken (GetVar GVF_GLOBAL_ONLY);
- *  - a BGCA_LocalName change reaches the running radio before btSetAttrs()
- *    returns, and clearing it gives the radio the default back;
- *  - BHA_LocalName still names one radio, until the next BGCA_LocalName.
+ *  - a BGCA_LocalName change reaches the running radio (through the event
+ *    handler, on BEHMB_CONFIGCHG), and clearing it gives the radio the
+ *    default back;
+ *  - BHA_LocalName still names one radio, until the next BGCA_LocalName;
+ *  - a radio enumerated before a configuration is loaded (the boot case:
+ *    the USB radio is added before BTStackLoader) or imported takes the
+ *    configuration's name (Kal's review of #2709, 2026-12-13).
+ * The configuration is saved to T:btname.prefs for the load step.
  * The prefs' name and HOSTNAME are put back as they were at the end.
  * Output: one "ok"/"FAIL" line per step, then "btname: N passed, M failed".
  *
@@ -108,6 +113,7 @@ int main(int argc, char **argv)
 {
     char oldhost[256], oldcfg[64];
     STRPTR cfg = NULL;
+    APTR form;
     LONG hostlen;
 
     dev = (argc > 1) ? argv[1] : "DEVS:Bluetooth/vbthci.device";
@@ -140,20 +146,57 @@ int main(int argc, char **argv)
     set_host(NULL, GVF_LOCAL_ONLY);
 
     set_cfg("Custom name");
-    expect("prefs' name set: the running radio has it", "Custom name", FALSE);
+    expect("prefs' name set: the running radio has it", "Custom name", TRUE);
     set_cfg("Other name");
-    expect("prefs' name changed: the running radio has it", "Other name", FALSE);
+    expect("prefs' name changed: the running radio has it", "Other name", TRUE);
     set_cfg(NULL);
-    expect("prefs' name cleared: the default again", "alpha.arosnet", FALSE);
+    expect("prefs' name cleared: the default again", "alpha.arosnet", TRUE);
 
     set_own("Own radio");
     expect("BHA_LocalName names the radio", "Own radio", TRUE);
     set_cfg("Custom name");
-    expect("then a prefs' name change names it", "Custom name", FALSE);
+    expect("then a prefs' name change names it", "Custom name", TRUE);
 
     if(readd()) {
         expect("radio re-added: prefs' name", "Custom name", TRUE);
     }
+
+    /* the boot case: the radio comes first, with the default name, and the
+       configuration that names it is loaded afterwards (BTStackLoader). The
+       saved configuration lists this radio, so btParseCfg() keeps it. */
+    set_cfg("Loaded name");
+    if(!btSaveCfgToDisk((STRPTR) "T:btname.prefs", FALSE)) {
+        printf("FAIL  saving T:btname.prefs\n");
+        failed++;
+    }
+    set_cfg(NULL);
+    if(readd()) {
+        expect("radio added before the configuration: default", "alpha.arosnet", TRUE);
+        if(btLoadCfgFromDisk((STRPTR) "T:btname.prefs")) {
+            btParseCfg();
+            expect("configuration loaded: the radio has its name", "Loaded name", TRUE);
+        } else {
+            printf("FAIL  loading T:btname.prefs\n");
+            failed++;
+        }
+    }
+    DeleteFile((STRPTR) "T:btname.prefs");
+
+    /* the same with an imported configuration (Prefs/Bluetooth's Import) */
+    set_cfg("Imported name");
+    form = btWriteCfg(NULL);
+    set_cfg(NULL);
+    if(readd()) {
+        expect("radio added before the import: default", "alpha.arosnet", TRUE);
+        if(form && btReadCfg(NULL, form)) {
+            btParseCfg();
+            expect("configuration imported: the radio has its name", "Imported name", TRUE);
+        } else {
+            printf("FAIL  importing the configuration\n");
+            failed++;
+        }
+    }
+    btFreeVec(form);
 
     set_cfg(oldcfg[0] ? oldcfg : NULL);
     if(hostlen >= 0) {

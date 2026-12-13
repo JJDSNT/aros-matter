@@ -1,0 +1,11 @@
+ADD v=1: 20, UPDATE v=2: 16, REMOVE: 16, UPDATE v=3: 4
+PASS 20 instances found
+PASS the 16 followed told of the change (the others when followed)
+PASS 16 withdrawn
+PASS the 4 left, all followed now, told of the change
+PASS no operation refused
+PASS address: IPv4 .81
+PASS address added: .81 and 2001:db8::81
+PASS address removed: .81 alone again
+PASS address replaced: .82
+follow: 0 failed

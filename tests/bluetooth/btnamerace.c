@@ -1,7 +1,8 @@
 /*
  * btnamerace - a BGCA_LocalName change while radios come and go.
  *
- * btSetAttrs(BGCA_LocalName) sends the name to every radio. A radio's task
+ * A BGCA_LocalName change raises BEHMB_CONFIGCHG, and the event handler
+ * sends the name to every radio. A radio's task
  * takes the base lock exclusively when it removes itself, so the sending
  * must neither use a radio that is gone nor wait for a task that waits for
  * the lock. A child process adds and removes the virtual radio

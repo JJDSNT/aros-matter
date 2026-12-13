@@ -102,3 +102,14 @@ architectures, a build on today's master.
 5. The ABI of 43 is provisional. Recheck the audit and the driver gaps.
 6. No AI attribution, and no draft pull requests: reopen when mature and when
    what they stand on is merged (see Reopening, above).
+
+## 2026-12-13: #2364 closed; #2447's netmidid work in #2732
+
+#2364 was closed upstream (NetServices is not proposed again). #2732
+(`review/netmidid-find` `11fab5638f`, on master `0e8625602a`) carries #2447's
+`931f6ec138` (dnssd.library 2; only `const` added for cppcheck) and
+`3d93c86f5b` (netmidid; only its version date) without #2364. Still to recover,
+in a later PR of its own: the tools' catalog and translation (#2364's
+`53ad8e193a`) and the tools' move to `DNSSD_FindA()` (#2447's `55ec030b3f`,
+written on the translated tools). #2447 and its archive branches are not
+touched until that is done.

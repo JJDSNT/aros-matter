@@ -1,0 +1,14 @@
+PASS advertised
+PASS renamed after the conflict
+PASS host sees AROS MIDI (2), AppleMIDI
+PASS host sees AROS MIDI (2), MIDI 2.0
+PASS the host's twin is a peer
+PASS its own instance is not a peer
+PASS peer found
+PASS peer's IPv6 address too
+PASS peer on 5674
+PASS peer gone (goodbye)
+PASS peer again on 5675
+PASS MIDI 2.0 records: SRV TTL 60
+PASS MIDI 2.0 records: TXT TTL 60
+netmidid: 0 failed

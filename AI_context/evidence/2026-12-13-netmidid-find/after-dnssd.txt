@@ -1,0 +1,149 @@
+== host browse of AROS's registration
++;aros0;IPv6;Big\.Txt;_arostest._tcp;local
++;aros0;IPv6;Proxy\.Test;_arostest._tcp;local
++;aros0;IPv6;Reg\.Test;_arostest._tcp;local
++;aros0;IPv4;Big\.Txt;_arostest._tcp;local
++;aros0;IPv4;Proxy\.Test;_arostest._tcp;local
++;aros0;IPv4;Reg\.Test;_arostest._tcp;local
+=;aros0;IPv6;Big\.Txt;_arostest._tcp;local;arosbox.local;192.168.166.2;7783;"k=jjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjj" "k=iiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiii" "k=hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh" "k=ggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg" "k=fffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff" "k=eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee" "k=ddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd" "k=ccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc" "k=bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb" "k=aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+=;aros0;IPv6;Proxy\.Test;_arostest._tcp;local;proxyhost.local;192.168.166.78;7780;
+=;aros0;IPv6;Reg\.Test;_arostest._tcp;local;arosbox.local;192.168.166.2;7777;"vers=3"
+=;aros0;IPv4;Big\.Txt;_arostest._tcp;local;arosbox.local;192.168.166.2;7783;"k=jjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjj" "k=iiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiii" "k=hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh" "k=ggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg" "k=fffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff" "k=eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee" "k=ddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd" "k=ccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc" "k=bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb" "k=aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+=;aros0;IPv4;Proxy\.Test;_arostest._tcp;local;proxyhost.local;192.168.166.78;7780;
+=;aros0;IPv4;Reg\.Test;_arostest._tcp;local;arosbox.local;192.168.166.2;7777;"vers=3"
+== host resolves the proxied host
+proxyhost.local	192.168.166.78
+proxyhost.local	fe80::77
+PASS layout DNSSDEvent (size 116)
+PASS layout DNSSDAddress (size 24)
+PASS status before: incarnation 40 sessions 0 operations 0
+PASS open without session
+PASS open (0)
+PASS lookup empty name
+PASS lookup empty label
+PASS lookup timeout 0
+PASS an operation has its id
+PASS lookup palerma-2.local (0)
+  ADDRESS 	palerma-2local ttl=120
+  addr family=4 len=4 if=2 192.168.166.1
+  ADDRESS 	palerma-2local ttl=120
+  addr family=6 len=16 if=2 fe80:0:0:0:0:0:0:1
+  ADDRESS 	palerma-2local ttl=120
+  addr family=6 len=16 if=2 fe80:0:0:0:e090:2aff:fe98:97bd
+  END 0
+PASS lookup palerma-2.local: 3 addresses, end 0
+  ADDRESS 	palerma-2local ttl=120
+  addr family=6 len=16 if=2 fe80:0:0:0:0:0:0:1
+  ADDRESS 	palerma-2local ttl=120
+  addr family=6 len=16 if=2 fe80:0:0:0:e090:2aff:fe98:97bd
+  END 0
+PASS lookup palerma-2.local IPv6 only: 2
+  END -8
+PASS lookup nobody-here.local: end -8
+PASS cancel at once
+PASS nothing after the cancel (0 events)
+  free memory: 252056496 at rest (largest block 126119584), 252026592 with 24 operations
+PASS 24 operations at once in a session (24)
+  free memory: 252056496 after the cancels
+PASS status open: sessions 1 operations 0
+PASS port empty after close
+PASS status closed: sessions 0 operations 0
+  addr family=4 len=4 if=2 192.168.166.1
+  addr family=6 len=16 if=2 fe80:0:0:0:0:0:0:1
+  addr family=6 len=16 if=2 fe80:0:0:0:e090:2aff:fe98:97bd
+PASS sync palerma-2.local (0): 3
+PASS sync nobody-here.local (-9)
+PASS sync palerma-2.local IPv4, one slot (0)
+PASS status after sync: sessions 0 operations 0
+PASS browse _hosttest._tcp
+  event 1 if=2 name= instance=HostTest type=_hosttest._tcp domain=local target= port=0 txt=0 rdata=0 addrs=0
+PASS browse _hosttest._tcp: ADD HostTest
+PASS browse the service types
+  event 5 if=2 name= instance= type=_hosttest._tcp domain=local target= port=0 txt=0 rdata=0 addrs=0
+PASS the service types include _hosttest._tcp
+PASS resolve HostTest
+  event 3 if=0 name= instance=HostTest type=_hosttest._tcp domain=local target=palerma-2.local port=9999 txt=7 rdata=0 addrs=3
+PASS resolve HostTest: port 9999, "vers=1", addresses
+PASS query palerma-2.local A
+  event 7 if=2 name=palerma-2.local instance= type= domain= target= port=0 txt=0 rdata=4 addrs=0
+PASS query palerma-2.local A: 4 bytes
+PASS browse _hosttest._tcp
+  event 1 if=2 name= instance=HostTest type=_hosttest._tcp domain=local target= port=0 txt=0 rdata=0 addrs=0
+  event 1 if=2 name= instance=Dot.Test type=_hosttest._tcp domain=local target= port=0 txt=0 rdata=0 addrs=0
+PASS browse _hosttest._tcp: ADD Dot.Test
+PASS browse the service types
+  event 5 if=2 name= instance= type=_hosttest._tcp domain=local target= port=0 txt=0 rdata=0 addrs=0
+PASS the service types include _hosttest._tcp
+PASS resolve Dot.Test
+  event 3 if=0 name= instance=Dot.Test type=_hosttest._tcp domain=local target=palerma-2.local port=9998 txt=10 rdata=0 addrs=3
+PASS resolve Dot.Test: port 9998, "path=/a b", addresses
+PASS query palerma-2.local A
+  event 7 if=2 name=palerma-2.local instance= type= domain= target= port=0 txt=0 rdata=4 addrs=0
+PASS query palerma-2.local A: 4 bytes
+PASS register Reg.Test _arostest._tcp
+  event 8 if=0 name= instance=Reg.Test type=_arostest._tcp domain=local target= port=7777 txt=0 rdata=0 addrs=0
+PASS registered as Reg.Test
+PASS the same again: EXISTS
+PASS browse own subtype
+  event 1 if=2 name= instance=Reg.Test type=_arostest._tcp domain=local target= port=0 txt=0 rdata=0 addrs=0
+PASS browse finds own Reg.Test by subtype
+PASS resolve own
+  event 3 if=0 name= instance=Reg.Test type=_arostest._tcp domain=local target=arosbox.local port=7777 txt=14 rdata=0 addrs=2
+PASS resolve own: port 7777, binary TXT whole
+PASS update TXT
+  event 3 if=0 name= instance=Reg.Test type=_arostest._tcp domain=local target=arosbox.local port=7777 txt=7 rdata=0 addrs=2
+PASS resolve own after the update: vers=3
+PASS register HostTest, which the host has
+  event 8 if=0 name= instance=HostTest (2) type=_hosttest._tcp domain=local target= port=7779 txt=0 rdata=0 addrs=0
+PASS renamed HostTest (2)
+PASS proxy: the link's index (2)
+PASS proxy: link-local with no zone refused
+PASS a type that is not _tcp or _udp: BADNAME
+PASS proxy: nine addresses refused
+PASS proxy: register, 3 addresses
+  event 8 if=0 name= instance=Proxy.Test type=_arostest._tcp domain=local target= port=7780 txt=0 rdata=0 addrs=0
+PASS proxy: registered
+PASS proxy: update to link-local with no zone refused
+PASS proxy: resolve
+  event 3 if=0 name= instance=Proxy.Test type=_arostest._tcp domain=local target=proxyhost.local port=7780 txt=1 rdata=0 addrs=3
+  addr family=4 len=4 if=2 192.168.166.77
+  addr family=6 len=16 if=2 2001:db8:0:0:0:0:0:77
+  addr family=6 len=16 if=2 fe80:0:0:0:0:0:0:77
+PASS proxy: resolve gives proxyhost.local, 1 IPv4 + 2 IPv6 (1, 2)
+PASS proxy: AAAA query
+  ADD type 28 16 bytes if=2
+  ADD type 28 16 bytes if=2
+PASS proxy: 2 AAAA (2)
+PASS proxy: A query
+  ADD type 1 4 bytes if=2
+PASS proxy: A 192.168.166.77
+PASS proxy: update the addresses
+PASS proxy: after the update .78 ADD (1), .77 REMOVE (1)
+PASS proxy: register for palerma-2
+  event 9 if=0 name= instance= type= domain= target= port=0 txt=0 rdata=0 addrs=0
+PASS proxy: palerma-2 is the host's: CONFLICT (-13)
+PASS big TXT: register 2000 bytes
+  event 8 if=0 name= instance=Big.Txt type=_arostest._tcp domain=local target= port=7783 txt=0 rdata=0 addrs=0
+PASS big TXT: registered
+PASS big TXT: resolve
+  event 3 if=0 name= instance=Big.Txt type=_arostest._tcp domain=local target=arosbox.local port=7783 txt=2000 rdata=0 addrs=2
+PASS big TXT: resolved whole (2000)
+PASS find: follow 0 refused
+PASS find: more operations than a session has refused
+PASS find _findtest._tcp
+PASS find: register Find.Test
+  event 11 if=2 name= instance=Find.Test type=_findtest._tcp domain=local target=arosbox.local port=7790 txt=6 rdata=0 addrs=2
+  found flags=0
+PASS find: FOUND Find.Test, port, TXT and addresses, the find's id
+PASS find: update its TXT
+  event 11 if=2 name= instance=Find.Test type=_findtest._tcp domain=local target=arosbox.local port=7790 txt=6 rdata=0 addrs=2
+  found flags=16
+PASS find: CHANGED with the new TXT
+  event 11 if=2 name= instance=Find.Test type=_findtest._tcp domain=local target=arosbox.local port=7790 txt=6 rdata=0 addrs=2
+  found flags=8
+PASS find: REMOVED, saying what it was
+PASS find _hosttest._tcp
+PASS find cancelled with events waiting: none read (0)
+PASS find again, then close the session
+PASS find: both sessions gone (2 -> 0)
+dnssdtest: 83 passed, 0 failed

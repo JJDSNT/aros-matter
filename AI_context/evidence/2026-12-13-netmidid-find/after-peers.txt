@@ -1,0 +1,10 @@
+PASS AROS sees TwoLinks on both links
+PASS TwoLinks gone once, when it left both links
+PASS Many09..Many20 all found (before the restart)
+PASS Restart told gone
+PASS Restart not found again
+PASS Many20 found again after the restart
+PASS Lost1 found (after the restart)
+PASS Lost1 told gone, its REMOVE dropped
+PASS After1 told gone after a burst that stays (no LOST round and round)
+netmidid_peers: 0 failed

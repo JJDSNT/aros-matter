@@ -1,0 +1,39 @@
+PASS dnssd -R registered
+PASS host sees ToolReg
+PASS dnssd -t 45: SRV TTL 45
+PASS dnssd -t 45: TXT TTL 45
+PASS dnssd -P registered
+PASS host sees ProxyReg on proxyhost
+PASS host resolves proxyhost
+PASS dnssd -P IPv6 registered
+PASS host resolves proxysix (AAAA)
+PASS binary TXT registered
+PASS binary TXT read back
+PASS Share advertised
+PASS host sees AROS Share
+PASS dnssd -L resolved
+PASS dnssd -L address
+PASS dnssd -L TXT
+PASS dnssd -L TXT escaped
+PASS dnssd -G v4
+PASS dnssd -G v6
+PASS dnssd -G of this host's own name
+PASS dnssd -q A
+PASS dnssd -Z PTR
+PASS dnssd -Z SRV
+PASS dnssd -Z A
+PASS dnssd -Z AAAA
+PASS dnssd -B types
+PASS Nearby kinds
+PASS Nearby web PORTS
+PASS Nearby web info
+PASS Handshake reached
+PASS Handshake port
+PASS Handshake IPv4
+PASS Handshake IPv6
+PASS Handshake info
+PASS Handshake nobody
+PASS browse: ADD v=1
+PASS browse: UPDATE v=2 (followed)
+PASS browse: REMOVE
+tools: 0 failed

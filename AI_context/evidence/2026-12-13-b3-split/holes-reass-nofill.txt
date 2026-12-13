@@ -1,0 +1,12 @@
+tapsink up after 8s
+connections: 20
+sent out of order: 2577440 bytes; holding 150 s
+holes filled; acknowledged per connection: the hole only (1448 bytes): 18, the hole and queued data: 2
+connections reset
+netstat-015.txt: 383/416 mbuf clusters in use 0 calls to protocol drain routines 
+netstat-045.txt: 383/416 mbuf clusters in use 0 calls to protocol drain routines 
+netstat-085.txt: 383/416 mbuf clusters in use 0 calls to protocol drain routines 
+netstat-135.txt: 383/416 mbuf clusters in use 0 calls to protocol drain routines 
+netstat-165.txt: 403/416 mbuf clusters in use 0 calls to protocol drain routines 
+netstat-190.txt: 403/416 mbuf clusters in use 0 calls to protocol drain routines 
+not enough mbufs: 0
