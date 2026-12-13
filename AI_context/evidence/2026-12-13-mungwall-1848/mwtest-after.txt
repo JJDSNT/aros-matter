@@ -1,0 +1,6 @@
+mwtest: 400 AllocMem/AllocVec pairs freed
+mwtest: pool of 50 freed
+mwtest: big 0000000041f70290 at 0000000041f70694 AllocAbs gave 0000000041f70694
+mwtest: AllocAbs at +4 freed from the requested address
+mwtest: AvailMem 259072448 -> 259073600
+mwtest: done

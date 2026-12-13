@@ -1,0 +1,5 @@
+[Bootstrap] RAM memory block allocated: 0x406d0000 - 0x506d0000 (268435456 bytes)
+[Bootstrap] Entering kernel at 0x506d0000...
+[KRN] Protecting host process stack (0x00007ffc007a6030 - 0x00007ffc007b0030)
+[exec] Mungwall enabled
+Xlib:  extension "XFree86-VidModeExtension" missing on display ":99".

@@ -1,0 +1,3 @@
+mwtest: 400 AllocMem/AllocVec pairs freed
+mwtest: pool of 50 freed
+mwtest: big 0000000042db4290 at 0000000042db4694 AllocAbs gave 0000000042db4694
