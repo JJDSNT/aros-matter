@@ -23,6 +23,8 @@ A follow-up Windows-native probe joined UDP 5353 on `224.0.0.251` and `ff02::fb`
 
 With 10 minutes left on the confirmed Tapo timer, a repeat Windows probe received no responses to `_matterc._udp.local` over either address family. The separate `_matter._tcp.local` query received five Matter-matching response packets over IPv4 and five over IPv6. These counts are packets, not distinct devices. The operational advertisements were not attributed to the S505D.
 
+A subsequent Windows probe matched one IPv4 source and one scoped IPv6 link-local source of `_matter._tcp.local` responses to the S505D using the owner-supplied MAC and the Windows neighbor table. The dimmer therefore responded to operational Matter discovery on the physical Wi-Fi link over both address families. WSL also received two IPv4 ICMP replies from the dimmer. The guest's IPv6 and multicast paths, commissioning discovery and controller operation still require verification.
+
 [ISSUE-0007](../AI_context/issues/ISSUE-0007.md) records a working isolated TAP link and identifies `chip-tool` with `lighting-app` as the Linux reference bench. The baseline pairing and On/Off run are pending, and `chip-tool` was absent from the host PATH. Use the reference bench to establish the controller baseline and the physical Wi-Fi light to verify the Express setup.
 
 1. Record the Matter device's hardware revision, firmware and supported commissioning transports. Keep setup codes and fabric credentials out of the repository and test logs.
