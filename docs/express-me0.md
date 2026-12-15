@@ -1,15 +1,21 @@
 # ME0 — platform and reference bench
 
-Status on 2026-12-15. Hosted platform smoke checks completed. Reference bench and gate acceptance pending.
+Status on 2026-12-15. Hosted platform smoke checks and isolated IPv6/DNS-SD checks completed. Physical LAN, reference controller and gate acceptance pending.
 
 | Area | Existing evidence | Remaining check |
 |---|---|---|
 | Hosted x86_64 and C++ | Active pair `2026-12-12-37ec9a91d0-image`, AROS `37ec9a91d0019d6b86d0e383377b3b87d8c6763e`, GCC 10.5.0, binutils 2.32. The pair's `qualification/` records boot, constructors, threads, exception propagation and RAII. | Pin this pair for the first bench run. Matter SDK compatibility belongs to ME1. |
-| AROSTCP and IPv6 | The [IPv6 suite](../tests/ipv6/README.md) passed `local.unicast`, `local.join-semantics` and `local.reuseport-bind` on the pinned pair. The [project tracker](../AI_context/current_state.md) records integration of the stack fixes. | Run the scoped unicast and multicast link cases and verify traffic with an independent peer on the device LAN. The suite's isolated TAP topology only exercises its own link. |
-| DNS-SD | The pinned guest reported `dnssd.library 1.0` and ships the `mdnsd` executable. The [review fixtures](../tests/mdns/review/README.md) and [native discovery roadmap](mdns-dnssd-roadmap.md) document the implementation and pending work. | Observe daemon operation, browse and resolve from the guest on the device LAN, including PTR, SRV, TXT, AAAA and interface scope. |
+| AROSTCP and IPv6 | The [IPv6 suite](../tests/ipv6/README.md) passed three local cases and eight AROS–Linux link cases on the pinned pair. | Verify traffic with an independent peer on the device LAN. |
+| DNS-SD | The pinned guest ran `mdnsd` and used `dnssd.library 1.0` to browse and resolve a synthetic commissioning service over scoped IPv6. | Repeat browse and resolve with the S505D and reference controller on the device LAN. |
 | Entropy and timers | On the pinned guest, `GetEntropy` returned two distinct 32-byte blocks and reported the software source flag. [uptime_mono](../tests/stack/uptime_mono.c) recorded 2,370,790 uptime reads with zero backwards steps or jumps greater than 0.5 s. Historical hosted logs record [9 entropy API and stress tests](../AI_context/evidence/issue-0011-a/hosted-entropy.txt) and [2 AROSTCP timer tests](../AI_context/evidence/2026-11-30-b32-timers/hosted-base-1.txt), all passing. | Verify timer request delivery and qualify entropy for the selected Matter crypto backend. The smoke check establishes that the API returns data on this boot. |
 
 The local probes ran in two writable overlays of the pinned reference guest under Xvfb. The IPv6 command was `C:ipv6test lo0 local.unicast local.join-semantics local.reuseport-bind` after starting AROSTCP and finished with `done 0`. The entropy probe opened `entropy.resource`, called `GetEntropy` twice and logged return lengths, flags and whether blocks differed. It did not log entropy bytes. The timer command was `C:uptime_mono 5`.
+
+## Isolated AROS–Linux link
+
+The pinned guest ran in an overlay in a private network namespace. The Linux peer used TAP `aros0` with `fe80::1`, and AROSTCP attached it as `eth0`. The command `C:ipv6test eth0 link.linklocal link.send-mcast-if link.send-scopeid link.recv-joined link.pktinfo link.recv-scopeid link.nd-reachable matter.group-send` finished with `done 0`. All five host-side expectations passed. Linux received both mDNS-group datagrams from UDP 5353 and both Matter-group test datagrams from UDP 5540, and its scoped IPv6 ping reached AROS.
+
+In a separate boot on the same topology, the Linux fixture sent PTR, SRV, TXT and AAAA records to `ff02::fb:5353`. `C:dnssd -B _matterc._udp` showed `Bench` with `fe80::1%2`, port `5540` and TXT `D=384`. `C:dnssd -L Bench _matterc._udp` resolved `matter-bench.local:5540` with the same scoped address and TXT. The fixture exercised DNS-SD discovery on the isolated link. The physical S505D and Matter commissioning were outside this run.
 
 ## Reference bench
 
