@@ -11,13 +11,15 @@ Status on 2026-12-15. Platform evidence reviewed. Reference bench and gate accep
 
 ## Reference bench
 
-Candidate light: TP-Link Tapo, with Matter support indicated on the packaging according to the owner. Exact model, hardware revision, firmware and commissioning transport are pending confirmation.
+Candidate device: TP-Link Tapo S505D, a Matter-certified wall dimmer that controls a connected light over 2.4 GHz Wi-Fi. It can serve as a physical On/Off test target. Hardware revision, firmware and current Wi-Fi setup remain to be confirmed. The Express acceptance criteria still specify a Matter light. [TP-Link S505D specifications](https://www.tp-link.com/us/home-networking/smart-switch/tapo-s505d/)
+
+The device documentation describes Bluetooth for initial setup. If the S505D is already set up in Tapo, check for **Matter Setup Code** in its settings and generate a temporary code immediately before testing on-network commissioning. Verify discovery and pairing on the bench. If it is already in another Matter ecosystem, that controller can also open a commissioning window. [TP-Link multi-controller setup](https://www.tp-link.com/us/support/faq/3573/)
 
 The WSL host check (`ip -brief address`, `ip -6 route`) showed an IPv6 link-local address and route on virtual `eth0`. It did not establish whether the guest can reach the physical device link. IPv6 link-local connectivity is sufficient for the corresponding same-link checks when multicast reaches both peers and link scopes are preserved.
 
 [ISSUE-0007](../AI_context/issues/ISSUE-0007.md) records a working isolated TAP link and identifies `chip-tool` with `lighting-app` as the Linux reference bench. The baseline pairing and On/Off run are pending, and `chip-tool` was absent from the host PATH. Use the reference bench to establish the controller baseline and the physical Wi-Fi light to verify the Express setup.
 
-1. Record the Wi-Fi light's make, model, firmware and supported commissioning transports. Keep setup codes and fabric credentials out of the repository and test logs.
+1. Record the Matter device's hardware revision, firmware and supported commissioning transports. Keep setup codes and fabric credentials out of the repository and test logs.
 2. Record the physical LAN, the AROS guest's path to it and the reference controller's version. Confirm bidirectional scoped IPv6 UDP and mDNS on the selected guest interface before diagnosing discovery or commissioning.
 3. Use the reference controller to discover the light and verify the supported commissioning path, then read and change the actual On/Off state. Record the observed behavior and keep the light available for subsequent AROS commissioning.
 4. Record the pinned pair, commands, results and any gap that blocks ME1 or ME2. Confirm entropy and timer availability alongside the networking checks before closing ME0.
