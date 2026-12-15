@@ -45,6 +45,12 @@ The first physical pairing attempt reached device attestation and retrieved the 
 
 With that root loaded, `chip-tool` completed attestation verification and commissioned node 505. A new controller process read `Descriptor.PartsList` from endpoint 0 and found endpoint 1. Separate authenticated controller invocations read `OnOff = TRUE`, issued `Off`, read `FALSE`, issued `On` and read `TRUE` again. The dimmer reported its original state after the test. This verifies the Linux reference control path and reuse of the saved fabric across CLI invocations.
 
+## AROS on the physical LAN
+
+Two temporary child interfaces of the WSL mirrored Wi-Fi interface were tested in a separate namespace. With macvlan, IPv6 neighbor discovery for the S505D stayed incomplete and both pings timed out. With IPvlan L2 sharing the parent's MAC, Linux resolved the dimmer's neighbor entry and received both scoped IPv6 ping replies.
+
+The pinned AROS guest opened `eth.device` on the IPvlan interface, brought its interface up and emitted IPv6 mDNS queries for `_matter._tcp.local`. A packet capture on the child interface recorded four such queries, and the guest's DNS-SD browse had zero additions. The capture saw no IPv6 mDNS packets from the dimmer on that child interface, including during a run with Linux explicitly joined to `ff02::fb`. This shows guest transmission at the child interface and leaves the LAN delivery and return paths unverified. A capture at both the parent and child during the same browse can distinguish where the exchange stops. Both temporary interfaces and the namespace were removed.
+
 1. Record the Matter device's hardware revision, firmware and supported commissioning transports. Keep setup codes and fabric credentials out of the repository and test logs.
 2. Record the physical LAN, the AROS guest's path to it and the reference controller's version. Confirm bidirectional scoped IPv6 UDP and mDNS on the selected guest interface before diagnosing discovery or commissioning.
 3. Use the reference controller to discover the light and verify the supported commissioning path, then read and change the actual On/Off state. Record the observed behavior and keep the light available for subsequent AROS commissioning.
