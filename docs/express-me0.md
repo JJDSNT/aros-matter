@@ -11,6 +11,8 @@ Status on 2026-12-15. Platform evidence reviewed. Reference bench and gate accep
 
 ## Reference bench
 
+Candidate light: TP-Link Tapo, with Matter support indicated on the packaging according to the owner. Exact model, hardware revision, firmware and commissioning transport are pending confirmation.
+
 The WSL host check (`ip -brief address`, `ip -6 route`) showed an IPv6 link-local address and route on virtual `eth0`. It did not establish whether the guest can reach the physical device link. IPv6 link-local connectivity is sufficient for the corresponding same-link checks when multicast reaches both peers and link scopes are preserved.
 
 [ISSUE-0007](../AI_context/issues/ISSUE-0007.md) records a working isolated TAP link and identifies `chip-tool` with `lighting-app` as the Linux reference bench. The baseline pairing and On/Off run are pending, and `chip-tool` was absent from the host PATH. Use the reference bench to establish the controller baseline and the physical Wi-Fi light to verify the Express setup.
