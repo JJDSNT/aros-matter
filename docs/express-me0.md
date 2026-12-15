@@ -1,0 +1,21 @@
+# ME0 — platform and reference bench
+
+Status on 2026-12-15. Platform evidence reviewed. Reference bench and gate acceptance pending.
+
+| Area | Existing evidence | Remaining check |
+|---|---|---|
+| Hosted x86_64 and C++ | Active pair `2026-12-12-37ec9a91d0-image`, AROS `37ec9a91d0019d6b86d0e383377b3b87d8c6763e`, GCC 10.5.0, binutils 2.32. The pair's `qualification/` records boot, constructors, threads, exception propagation and RAII. | Pin this pair for the first bench run. Matter SDK compatibility belongs to ME1. |
+| AROSTCP and IPv6 | The [IPv6 suite](../tests/ipv6/README.md) covers scoped link-local UDP, multicast in both directions, packet info and membership. The [project tracker](../AI_context/current_state.md) records integration of the stack fixes. | Run focused unicast and multicast cases on the pinned pair and verify the guest can exchange traffic with an independent peer on the device LAN. The suite's isolated TAP topology only exercises its own link. |
+| DNS-SD | The [review fixtures](../tests/mdns/review/README.md) and [native discovery roadmap](mdns-dnssd-roadmap.md) document the existing implementation and pending work. | Check the installed library and daemon on the pinned pair. Observe browse and resolve from the guest on the device LAN, including PTR, SRV, TXT, AAAA and interface scope. Record any gap for ME2. |
+| Entropy and timers | Historical hosted logs record [9 entropy API and stress tests](../AI_context/evidence/issue-0011-a/hosted-entropy.txt) and [2 AROSTCP timer tests](../AI_context/evidence/2026-11-30-b32-timers/hosted-base-1.txt), all passing. | Confirm usable entropy and monotonic timer delivery on the pinned image. The historical logs cover their own build revisions and test paths. |
+
+## Reference bench
+
+The WSL host check (`ip -brief address`, `ip -6 route`) showed an IPv6 link-local address and route on virtual `eth0`. It did not establish whether the guest can reach the physical device link. IPv6 link-local connectivity is sufficient for the corresponding same-link checks when multicast reaches both peers and link scopes are preserved.
+
+[ISSUE-0007](../AI_context/issues/ISSUE-0007.md) records a working isolated TAP link and identifies `chip-tool` with `lighting-app` as the Linux reference bench. The baseline pairing and On/Off run are pending, and `chip-tool` was absent from the host PATH. Use the reference bench to establish the controller baseline and the physical Wi-Fi light to verify the Express setup.
+
+1. Record the Wi-Fi light's make, model, firmware and supported commissioning transports. Keep setup codes and fabric credentials out of the repository and test logs.
+2. Record the physical LAN, the AROS guest's path to it and the reference controller's version. Confirm bidirectional scoped IPv6 UDP and mDNS on the selected guest interface before diagnosing discovery or commissioning.
+3. Use the reference controller to discover the light and verify the supported commissioning path, then read and change the actual On/Off state. Record the observed behavior and keep the light available for subsequent AROS commissioning.
+4. Record the pinned pair, commands, results and any gap that blocks ME1 or ME2. Confirm entropy and timer availability alongside the networking checks before closing ME0.

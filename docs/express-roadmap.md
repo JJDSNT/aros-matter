@@ -20,7 +20,7 @@ Initial target: hosted x86_64 with the qualified central SDK/image pair, and a M
 | ME5 | Reusable controller API and CLI | Prefer native matter.library with explicit lifecycle, async operations, cancellation and error handling; matterctl discovers, commissions, lists, reads and controls a real light. Qualify reconnect and restart without recommissioning. API/ABI details remain subject to design review. |
 | ME6 | Native Zune application | Device discovery, pairing, persistent device list, online/error status, real state display, On/Off/Toggle and responsive UI; demonstrate physical light control and recovery after AROS restart. |
 
-ME6 is the Express completion boundary. All gates are pending formal acceptance; existing infrastructure evidence may satisfy individual ME0 criteria after review. Do not artificially disable upstream capabilities or replace the full roadmap.
+ME6 is the Express completion boundary. All gates are pending formal acceptance. The [ME0 platform and reference bench record](express-me0.md) tracks the reviewed evidence and remaining checks. Do not artificially disable upstream capabilities or replace the full roadmap.
 
 ## Architecture and dependencies
 
