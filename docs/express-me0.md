@@ -19,6 +19,8 @@ The WSL host check (`ip -brief address`, `ip -6 route`) showed an IPv6 link-loca
 
 `wslinfo --networking-mode` reported `nat`. A baseline Avahi browse for `_matterc._udp` and `_matter._tcp` returned no instances. With the owner reporting 13 minutes left on the Tapo commissioning timer, a 15-second WSL Avahi browse for `_matterc._udp` also returned no instances. A separate query from the Windows Wi-Fi interface received no unicast reply over IPv4 or IPv6. Discovery remains unverified. The Windows query did not listen for multicast responses.
 
+A follow-up Windows-native probe joined UDP 5353 on `224.0.0.251` and `ff02::fb` on the Wi-Fi interface and listened for five seconds per address family after each query. The `_matterc._udp.local` run received zero IPv4 and four IPv6 mDNS response packets, with no `_matterc` observed. A control run querying `_services._dns-sd._udp.local` received 14 IPv4 and 10 IPv6 mDNS response packets. Counts include unrelated multicast responses. This establishes that the Windows listener receives mDNS on both address families. The Tapo timer was not reconfirmed for this follow-up, so the result does not establish whether the device advertised during an active window.
+
 [ISSUE-0007](../AI_context/issues/ISSUE-0007.md) records a working isolated TAP link and identifies `chip-tool` with `lighting-app` as the Linux reference bench. The baseline pairing and On/Off run are pending, and `chip-tool` was absent from the host PATH. Use the reference bench to establish the controller baseline and the physical Wi-Fi light to verify the Express setup.
 
 1. Record the Matter device's hardware revision, firmware and supported commissioning transports. Keep setup codes and fabric credentials out of the repository and test logs.
