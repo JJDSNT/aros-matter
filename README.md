@@ -30,6 +30,10 @@ Enable AROS to discover, commission, and control Matter devices through a portab
 
 See [docs/architecture-and-research.md](docs/architecture-and-research.md) for the technical research plan and validation criteria.
 
+## Matter Express
+
+See [Matter Express roadmap (ME0–ME6)](docs/express-roadmap.md) for the first functional delivery: a native Zune controller that commissions and switches a real Matter light, with persistent fabric credentials. This planning reference complements the full roadmap without changing current development priorities.
+
 ## Status
 
 **Research / bootstrap.** No claim of functional Matter support is made yet.
