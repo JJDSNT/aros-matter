@@ -1,11 +1,13 @@
 #include "SocketContext.h"
 #include "InterfaceSnapshot.h"
+#include "TaskWakeup.h"
 
 #include <cerrno>
+#include <chrono>
 #include <cstdio>
 #include <cstring>
 #include <netinet/in.h>
-#include <proto/exec.h>
+#include <thread>
 
 using matter::aros::SocketContext;
 
@@ -98,21 +100,41 @@ static bool Check(SocketContext &sockets, int fd)
 
 static bool CheckWakeup(SocketContext &sockets)
 {
-    const LONG bit = AllocSignal(-1);
-    if (bit < 0)
+    using namespace std::chrono;
+    matter::aros::TaskWakeup wakeup;
+    if (!wakeup.Open())
         return false;
-    const ULONG signal = 1UL << bit;
+    const ULONG signal = wakeup.Mask();
     ULONG signalMask = signal;
     timeval timeout{};
     timeout.tv_secs = 2;
-    Signal(FindTask(nullptr), signal);
+    bool notified = false;
+    std::thread worker([&] {
+        std::this_thread::sleep_for(milliseconds(40));
+        notified = wakeup.Notify();
+    });
     const int ready = sockets.WaitForSockets(0, nullptr, nullptr, nullptr, &timeout, &signalMask);
-    FreeSignal(bit);
-    if (ready == 0 && signalMask == signal)
-        return true;
-    std::printf("FAIL Exec wakeup (ready=%d, signal=%lx, expected=%lx)\n", ready,
-                static_cast<unsigned long>(signalMask), static_cast<unsigned long>(signal));
-    return false;
+    worker.join();
+    if (!notified || ready != 0 || signalMask != signal || wakeup.Mask() != signal) {
+        std::printf("FAIL cross-task Exec wakeup (ready=%d, signal=%lx, expected=%lx)\n", ready,
+                    static_cast<unsigned long>(signalMask), static_cast<unsigned long>(signal));
+        return false;
+    }
+
+    timeout = {};
+    timeout.tv_micro = 80000;
+    signalMask = signal;
+    const auto start = steady_clock::now();
+    const int timerReady = sockets.WaitForSockets(0, nullptr, nullptr, nullptr, &timeout, &signalMask);
+    const auto elapsed = duration_cast<milliseconds>(steady_clock::now() - start);
+    wakeup.Close();
+    if (timerReady != 0 || signalMask != 0 || elapsed < milliseconds(70) || wakeup.Notify()) {
+        std::printf("FAIL WaitSelect deadline (%ld ms)\n", static_cast<long>(elapsed.count()));
+        return false;
+    }
+    std::printf("PASS cross-task Exec wakeup and WaitSelect deadline (%ld ms)\n",
+                static_cast<long>(elapsed.count()));
+    return true;
 }
 
 static bool CheckInterfaces(SocketContext &sockets, const char *tapName)

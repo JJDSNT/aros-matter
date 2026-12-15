@@ -1,0 +1,14 @@
+# Matter Express bring-up notes
+
+| Problem found | Workaround or decision | Evidence |
+|---|---|---|
+| WSL NAT allowed IPv4 unicast to the S505D but Linux could not discover it over IPv6 mDNS. | Switch WSL to mirrored networking. Avahi and the Linux reference controller then discovered the physical dimmer. | [ME0 reference bench](express-me0.md#reference-bench) |
+| The S505D only advertised commissioning during an active pairing window. The app can also display a static QR code. | Generate a temporary code and confirm the countdown. Enter the code in the local pairing prompt. | [ME0 reference bench](express-me0.md#reference-bench) |
+| `chip-tool` stopped at device attestation because it lacked the TP-Link production PAA. | Load the matching production root from the CSA DCL in the controller's private trust store. Attestation verification remains enabled. | [ME0 reference bench](express-me0.md#reference-bench) |
+| A distinct macvlan MAC could not resolve the dimmer's IPv6 neighbor. IPvlan shared the host MAC and passed unicast, but its child did not receive the mDNS replies seen on the parent. | Keep IPvlan for unicast. Copy the target's IPv6 multicast mDNS replies from the parent into the child's ingress with a private veth. The bench uses the Wi-Fi LAN without 802.1Q tags. | [ME0 physical LAN](express-me0.md#aros-on-the-physical-lan) |
+| The central mbedTLS config lacks four modules required by the SDK for PBKDF2 and certificate signing requests. | Build a private static mbedTLS 3.6.7 archive with those modules and the native AROS entropy and clock hooks. | [ME1 native crypto](express-me1.md#native-crypto) |
+| The SDK assumes POSIX socket declarations, address layout and descriptor handling. AROSTCP also advances the caller's I/O vectors in place. | Use a task-owned `bsdsocket.library` context, set BSD address lengths, and copy the vectors while returning the received message metadata. | [ME1 socket probes](express-me1.md#socket-and-event-loop-build-probes) |
+| The SDK's POSIX select layer wakes through a pipe descriptor. AROS sockets belong to a task's socket base. | Include an Exec signal in the same native `WaitSelect` call as the socket descriptors. Other tasks signal the owner through a synchronized wakeup object. | [ME1 socket and event-loop probes](express-me1.md#socket-and-event-loop-build-probes) |
+| AROSTCP's internal `getifaddrs` lacks the public SDK ABI and leaves IPv6 netmasks unset. The mask ioctl selects the interface's first address. | Enumerate IPv6 addresses, flags and scopes with native ioctls. Accurate per-address prefixes and a public ABI remain separate work. | [ME1 IPv6 enumeration](express-me1.md#ipv6-interface-enumeration) |
+
+The owner designated [JJDSNT/aros-mdns](https://github.com/JJDSNT/aros-mdns) for any AROSTCP changes arising from this work. The Matter port and bench work stay in `aros-matter`.

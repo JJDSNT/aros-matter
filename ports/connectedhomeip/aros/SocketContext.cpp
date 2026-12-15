@@ -58,8 +58,7 @@ bool CopyAddress(sockaddr_storage &storage, const sockaddr *address, socklen_t s
 
 SocketContext::~SocketContext()
 {
-    if (mBase != nullptr)
-        CloseLibrary(mBase);
+    Reset();
 }
 
 bool SocketContext::Open()
@@ -75,6 +74,14 @@ bool SocketContext::Open()
     }
     mBase = SocketBase;
     return true;
+}
+
+void SocketContext::Reset()
+{
+    if (mBase != nullptr) {
+        CloseLibrary(mBase);
+        mBase = nullptr;
+    }
 }
 
 int SocketContext::Create(int family, int type, int protocol) const

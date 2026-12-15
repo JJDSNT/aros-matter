@@ -16,6 +16,10 @@ The [AROS socket context](../ports/connectedhomeip/aros/SocketContext.cpp) owns 
 
 A scratch copy of the pinned SDK's `UDPEndPointImplSockets.cpp` also compiled to an AROS object after routing its POSIX calls through this context and providing the AROS header and interface-name compatibility definitions. That compile probe leaves the controller's context accessor unresolved. The upstream source stays unchanged and the adapted endpoint is not yet linked into an AROS controller.
 
+The [select-layer patch](../ports/connectedhomeip/aros/system-layer.patch) gives the AROS build of the SDK's `LayerImplSelect` its own socket context. It waits on that context's descriptors and a task-owned Exec signal in one `WaitSelect` call. Worker tasks can notify the loop without sharing the owner's socket base. The [system test builder](../ports/connectedhomeip/aros/build-system-test.sh) applies the patch to two scratch copies of the pinned SDK sources and links the real SDK select layer, timers and clock with the AROS port. It takes the SDK path, hosted pair and private output directory. Stage the resulting `matter-system-layer` in `C:` in a private hosted overlay, start AROSTCP, and run the executable.
+
+The linked SDK test passed on hosted AROS. It dispatched an 80 ms timer, woke promptly when another task signaled it, and invoked the registered UDP readability callback. The separate socket probe also passed a worker-task wakeup and a timed wait with no socket traffic.
+
 ## IPv6 interface enumeration
 
 AROSTCP has a private `getifaddrs(struct ifaddrs **, struct SocketBase *)`, used by its interface name/index helpers. The hosted SDK does not export the conventional `getifaddrs()` and `freeifaddrs()` API. The private implementation uses ioctls because AROSTCP lacks the routing sysctl interface dump, and its IPv6 entries leave the netmask unset. The Matter SDK's BSD iterator expects a netmask when calculating prefix length. Publishing the existing private routine as-is would leave that caller contract unmet. [AROSTCP interface ioctls](https://github.com/aros-development-team/AROS/wiki/AROSTCP) · [BSD getifaddrs contract](https://man.openbsd.org/getifaddrs.3)
@@ -26,6 +30,6 @@ A public BSD-compatible API remains a separate AROS contribution. It needs an ag
 
 ## Remaining controller work
 
-- Connect the native socket context, Exec wakeup and IPv6 snapshot to the SDK's controller task and select loop. Qualify scoped IPv6 UDP and timer deadlines in the linked controller slice.
+- Connect the SDK UDP endpoint and IPv6 snapshot to the tested select layer. Qualify scoped IPv6 UDP in the linked controller slice.
 - Implement the SDK's platform storage interface with restart and failure checks, then link the controller slice with the qualified crypto backend.
 - Use the [ME0 bench](express-me0.md) for native discovery and authenticated controller checks once the controller runs.

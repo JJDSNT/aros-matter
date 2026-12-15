@@ -1,0 +1,122 @@
+--- a/src/system/SystemLayerImplSelect.h
++++ b/src/system/SystemLayerImplSelect.h
+@@ -45,7 +45,12 @@
+ #include <lib/support/ObjectLifeCycle.h>
+ #include <system/SystemLayer.h>
+ #include <system/SystemTimer.h>
++#if defined(__AROS__) && !CHIP_SYSTEM_CONFIG_USE_LIBEV
++#include <SocketContext.h>
++#include <TaskWakeup.h>
++#else
+ #include <system/WakeEvent.h>
++#endif
+
+ namespace chip {
+ namespace System {
+@@ -79,6 +84,10 @@
+     SocketWatchToken InvalidSocketWatchToken() override { return reinterpret_cast<SocketWatchToken>(nullptr); }
+ #endif
+
++#if defined(__AROS__) && !CHIP_SYSTEM_CONFIG_USE_LIBEV
++    matter::aros::SocketContext & GetArosSocketContext() { return mArosSockets; }
++#endif
++
+     // LayerSelectLoop overrides.
+     void Signal() override;
+     void EventLoopBegins() override {}
+@@ -260,6 +269,9 @@
+
+ #if CHIP_SYSTEM_CONFIG_USE_LIBEV
+     struct ev_loop * mLibEvLoopP;
++#elif defined(__AROS__)
++    matter::aros::SocketContext mArosSockets;
++    matter::aros::TaskWakeup mWakeEvent;
+ #else
+     WakeEvent mWakeEvent;
+ #endif
+--- a/src/system/SystemLayerImplSelect.cpp
++++ b/src/system/SystemLayerImplSelect.cpp
+@@ -54,6 +54,15 @@
+
+ CriticalFailure LayerImplSelect::Init()
+ {
++#if defined(__AROS__) && !CHIP_SYSTEM_CONFIG_USE_LIBEV
++    VerifyOrReturnError(mLayerState.GetState() == ObjectLifeCycle::State::Uninitialized, CHIP_ERROR_INCORRECT_STATE);
++    VerifyOrReturnError(mArosSockets.Open(), CHIP_ERROR_OPEN_FAILED);
++    if (!mWakeEvent.Open())
++    {
++        mArosSockets.Reset();
++        return CHIP_ERROR_NO_MEMORY;
++    }
++#endif
+     VerifyOrReturnError(mLayerState.SetInitializing(), CHIP_ERROR_INCORRECT_STATE);
+
+     RegisterPOSIXErrorFormatter();
+@@ -69,7 +78,7 @@
+     mHandleSelectThread = PTHREAD_NULL;
+ #endif // CHIP_SYSTEM_CONFIG_POSIX_LOCKING
+
+-#if !CHIP_SYSTEM_CONFIG_USE_LIBEV
++#if !CHIP_SYSTEM_CONFIG_USE_LIBEV && !defined(__AROS__)
+     // Create an event to allow an arbitrary thread to wake the thread in the select loop.
+     ReturnErrorOnFailure(mWakeEvent.Open());
+ #endif // !CHIP_SYSTEM_CONFIG_USE_LIBEV
+@@ -104,6 +113,9 @@
+     mTimerList.Clear();
+     mTimerPool.ReleaseAll();
+     mWakeEvent.Close();
++#ifdef __AROS__
++    mArosSockets.Reset();
++#endif
+ #endif // CHIP_SYSTEM_CONFIG_USE_LIBEV
+
+     mLayerState.ResetFromShuttingDown(); // Return to uninitialized state to permit re-initialization.
+@@ -131,12 +143,16 @@
+ #endif // CHIP_SYSTEM_CONFIG_POSIX_LOCKING
+
+     // Send notification to wake up the select call.
++#ifdef __AROS__
++    mWakeEvent.Notify();
++#else
+     CHIP_ERROR status = mWakeEvent.Notify();
+     if (status != CHIP_NO_ERROR)
+     {
+
+         ChipLogError(chipSystemLayer, "System wake event notify failed: %" CHIP_ERROR_FORMAT, status.Format());
+     }
++#endif
+ #endif // !CHIP_SYSTEM_CONFIG_USE_LIBEV
+ }
+
+@@ -588,7 +604,7 @@
+     FD_ZERO(&mSelected.mErrorSet);
+     // NOLINTEND(clang-analyzer-security.insecureAPI.bzero)
+
+-#if !CHIP_SYSTEM_CONFIG_USE_LIBEV
++#if !CHIP_SYSTEM_CONFIG_USE_LIBEV && !defined(__AROS__)
+     FD_SET(mWakeEvent.GetReadFD(), &mSelected.mReadSet);
+     mMaxFd = mWakeEvent.GetReadFD();
+ #endif
+@@ -622,7 +638,13 @@
+
+ void LayerImplSelect::WaitForEvents()
+ {
++#if defined(__AROS__) && !CHIP_SYSTEM_CONFIG_USE_LIBEV
++    ULONG signalMask = mWakeEvent.Mask();
++    mSelectResult = mArosSockets.WaitForSockets(mMaxFd + 1, &mSelected.mReadSet, &mSelected.mWriteSet,
++                                                &mSelected.mErrorSet, &mNextTimeout, &signalMask);
++#else
+     mSelectResult = select(mMaxFd + 1, &mSelected.mReadSet, &mSelected.mWriteSet, &mSelected.mErrorSet, &mNextTimeout);
++#endif
+ }
+
+ void LayerImplSelect::HandleEvents()
+@@ -636,7 +658,7 @@
+         return;
+     }
+
+-#if !CHIP_SYSTEM_CONFIG_USE_LIBEV
++#if !CHIP_SYSTEM_CONFIG_USE_LIBEV && !defined(__AROS__)
+     if (mSelectResult > 0 && FD_ISSET(mWakeEvent.GetReadFD(), &mSelected.mReadSet))
+     {
+         mWakeEvent.Confirm();

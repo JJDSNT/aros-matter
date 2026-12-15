@@ -20,6 +20,7 @@ public:
     SocketContext &operator=(const SocketContext &) = delete;
 
     bool Open();
+    void Reset();
     int Create(int family, int type, int protocol) const;
     int Close(int fd) const;
     int Bind(int fd, const sockaddr *address, socklen_t size) const;
