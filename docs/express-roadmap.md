@@ -1,0 +1,42 @@
+# Matter Express — roadmap
+
+Date: 2026-12-15. Owner-requested planning reference. This is a proposed first functional delivery, not a claim of implementation or authorization to change current project priorities. The full Matter roadmap remains in force.
+
+## Objective
+
+A native Zune application on AROS discovers, commissions and controls a real Matter light over the local IP network, reads its actual On/Off state and retains operational credentials across restarts. No external Matter controller, proprietary bridge or cloud service is required for operational control.
+
+Initial target: hosted x86_64 with the qualified central SDK/image pair, and a Matter-over-Wi-Fi light on an IPv6-capable network. Prefer on-network commissioning of an already connected device. Verify the actual light's commissioning capabilities early; if BLE is required to meet the physical-device acceptance goal, qualify that path or agree explicitly on an alternative device/setup with the owner. Thread border-router functionality, accessory mode and certification remain outside Express.
+
+## Milestones
+
+| Gate | Scope | Acceptance evidence |
+|---|---|---|
+| ME0 | Platform qualification and reference bench | Reuse existing AROSTCP, IPv6 UDP/multicast, DNS-SD, entropy, timers and C++ toolchain evidence; verify current pair, real LAN reachability and reference controller/device; identify remaining gaps. |
+| ME1 | Official connectedhomeip SDK port | Pin SDK revision; compile/link/run required controller subset with native sockets, event loop, timers, storage and crypto. Qualify SPAKE2+, P-256, certificates and secure entropy against the selected mbedTLS version; no custom cryptographic primitives. |
+| ME2 | Discovery | Browse and resolve commissionable and operational Matter services, including TXT/SRV and scoped IPv6 addresses; prefer dnssd.library where suitable, retain SDK minimal_mdns as a qualified alternative. |
+| ME3 | Commissioning | Setup code, PASE/SPAKE2+, device attestation and trust policy, fabric creation, operational credentials, fail-safe completion and secure persistence; reject invalid credentials and handle failures without partial state. |
+| ME4 | Operational control | CASE, secure exchanges, MRP and Interaction Model; discover endpoints and clusters; read OnOff and invoke On, Off and Toggle against a reference device and real light; verify actual state. |
+| ME5 | Reusable controller API and CLI | Prefer native matter.library with explicit lifecycle, async operations, cancellation and error handling; matterctl discovers, commissions, lists, reads and controls a real light. Qualify reconnect and restart without recommissioning. API/ABI details remain subject to design review. |
+| ME6 | Native Zune application | Device discovery, pairing, persistent device list, online/error status, real state display, On/Off/Toggle and responsive UI; demonstrate physical light control and recovery after AROS restart. |
+
+ME6 is the Express completion boundary. All gates are pending formal acceptance; existing infrastructure evidence may satisfy individual ME0 criteria after review. Do not artificially disable upstream capabilities or replace the full roadmap.
+
+## Architecture and dependencies
+
+Prefer official connectedhomeip and reusable AROS platform adaptations. Keep protocol and credential handling outside the Zune UI. Reuse bsdsocket.library, entropy.resource and existing mbedTLS infrastructure where qualified; evaluate SDK crypto compatibility (including the 2.28 versus 3.6.x differences noted in ISSUE-0003). Matter secure operational sessions are not TLS sessions; do not assume TLS server support is required for Matter. Use native DNS-SD where its contract meets discovery requirements. No dependency on libwebsockets, HTTP.library, QUIC or MQTT is expected for this scope. BLE is conditional on commissioning requirements, not operational control. Generic AROS fixes remain separate upstream candidates, not automatic changes.
+
+## Final acceptance
+
+- Discover and commission a real Matter light using its setup code, with an explicit attestation/trust policy.
+- Physically turn it on and off from the Zune application and verify its reported state, not merely optimistic UI state.
+- Recover from network interruption and report failures without freezing the UI.
+- Restart AROS, restore the fabric and control the light without pairing again.
+- Keep credentials protected, exclude secrets from logs and Git, and preserve reproducible evidence of success and negative tests.
+- Demonstrate the native path without an external controller or cloud service during operation.
+
+Use the central aros-sdk policy and persistent workspace workflow. Record the actual device, firmware, network topology, SDK revision and pair, test commands and evidence. m68k qualification remains separate until a suitable pair exists. Stop at ME6 for owner review before extending scope.
+
+## Relationship to existing roadmap
+
+ME0 maps to platform audit (M0); ME1 to SDK feasibility (M1); ME2 to discovery (M2); ME3 to commissioning (M3); ME4 to operational sessions (M4); ME5 extends useful controller (M5); ME6 adds the Zune delivery gate. Existing issues and upstream extraction work remain valid. See [architecture and research](architecture-and-research.md) and [current state](../AI_context/current_state.md).
