@@ -1,6 +1,6 @@
 # ME0 — platform and reference bench
 
-Status on 2026-12-15. Hosted platform smoke checks and isolated IPv6/DNS-SD checks completed. Physical LAN, reference controller and gate acceptance pending.
+Status on 2026-12-15. Hosted platform smoke checks, isolated IPv6/DNS-SD checks and physical S505D commissioning and On/Off from the Linux reference controller completed. The AROS guest's physical LAN path and gate acceptance remain pending.
 
 | Area | Existing evidence | Remaining check |
 |---|---|---|
@@ -39,9 +39,11 @@ The extracted binary started its controller under WSL using a private `--storage
 
 With the owner's approval, WSL was restarted with `networkingMode=mirrored`. `wslinfo --networking-mode` returned `mirrored`. On Linux, Avahi discovered the S505D under `_matter._tcp` on IPv6 `eth0`, resolved its SRV endpoint to port 5540, and resolved the target's AAAA record to its link-local address. A scoped IPv6 ping received two replies.
 
-During a fresh Tapo pairing window in mirrored mode, Avahi resolved `_matterc._udp` on IPv4 and IPv6 to the S505D. In the same window `chip-tool discover commissionables` independently reported the dimmer as commissionable, with vendor ID 4488, product ID 514, commissioning mode 1 and port 5540. Linux commissioning discovery is verified. Pairing, authenticated On/Off and the AROS guest's LAN path remain pending.
+During a fresh Tapo pairing window in mirrored mode, Avahi resolved `_matterc._udp` on IPv4 and IPv6 to the S505D. In the same window `chip-tool discover commissionables` independently reported the dimmer as commissionable, with vendor ID 4488, product ID 514, commissioning mode 1 and port 5540.
 
-The first physical pairing attempt reached device attestation and retrieved the device certificates. It stopped because the controller lacked the production PAA matching the intermediate certificate's authority key identifier. The controller disarmed the fail-safe during cleanup. The matching TP-Link Matter PAA was downloaded from the [CSA production DCL](https://on.dcl.csa-iot.org/), verified against the expected key identifier and checked with OpenSSL. Its SHA-256 fingerprint is `0d5d74ec2a4cbc5c44aedefa095ffb2f804a0bfcd7c4af546bed94fc2c257e21`. The local controller now uses this root for the next pairing attempt, with attestation verification enabled. Pairing with the updated trust store is pending.
+The first physical pairing attempt reached device attestation and retrieved the device certificates. It stopped because the controller lacked the production PAA matching the intermediate certificate's authority key identifier. The controller disarmed the fail-safe during cleanup. The matching TP-Link Matter PAA was downloaded from the [CSA production DCL](https://on.dcl.csa-iot.org/), verified against the expected key identifier and checked with OpenSSL. Its SHA-256 fingerprint is `0d5d74ec2a4cbc5c44aedefa095ffb2f804a0bfcd7c4af546bed94fc2c257e21`.
+
+With that root loaded, `chip-tool` completed attestation verification and commissioned node 505. A new controller process read `Descriptor.PartsList` from endpoint 0 and found endpoint 1. Separate authenticated controller invocations read `OnOff = TRUE`, issued `Off`, read `FALSE`, issued `On` and read `TRUE` again. The dimmer reported its original state after the test. This verifies the Linux reference control path and reuse of the saved fabric across CLI invocations.
 
 1. Record the Matter device's hardware revision, firmware and supported commissioning transports. Keep setup codes and fabric credentials out of the repository and test logs.
 2. Record the physical LAN, the AROS guest's path to it and the reference controller's version. Confirm bidirectional scoped IPv6 UDP and mDNS on the selected guest interface before diagnosing discovery or commissioning.
