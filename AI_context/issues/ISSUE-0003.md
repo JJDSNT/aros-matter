@@ -1,14 +1,14 @@
 ---
 id: ISSUE-0003
 title: "Backend crypto: SDK × mbedTLS 3.6.7 do AROS"
-status: paused
+status: doing
 priority: high
 type: research
 owner: jaime
 milestone: M1
 area: crypto
 created_at: 2026-10-28
-updated_at: 2026-10-31
+updated_at: 2026-12-15
 tags: [crypto, spake2p, mbedtls]
 blockers: []
 depends_on: [ISSUE-0002]
@@ -29,7 +29,7 @@ Decidir entre: (a) `CHIPCryptoPALmbedTLS` contra o mbedTLS 3.6.7 do AROS; (b) `C
 - [x] Listar as funções/macros `MBEDTLS_*` que o PAL exige → diff contra `mbedtls_aros_config.h`: faltam `MBEDTLS_PKCS5_C` (PBKDF2 do verificador SPAKE2+), `MBEDTLS_X509_CSR_PARSE_C`, `MBEDTLS_X509_CSR_WRITE_C` (+ `MBEDTLS_X509_CREATE_C`). O resto (ECP/ECDSA/ECDH, CCM, SHA-256, HKDF, CTR-DRBG, entropy, X.509 parse) já está.
 - [x] Verificar se o SDK compila o PAL mbedTLS contra a 3.6 → sim, **sem patch**: o PAL usa `MBEDTLS_PRIVATE` e tem guardas para 3.0/3.1/3.3/4.0; compila contra a 3.6.7 com a config do AROS.
 - [x] Compilar e rodar no host Linux os testes de crypto do SDK contra a 3.6.7 → `TestChipCryptoPAL` (71 testes, inclui SPAKE2+ RFC, P-256, ECDH, HKDF, PBKDF2, AES-CCM, X.509/CSR): config do AROS como está **não linka** (PKCS5); +PKCS5 = 70/71 (CSR); +PKCS5+CSR = **71/71**. Harness em `tests/crypto-host/`, logs em `research/logs/2026-10-31/issue-0003-crypto-host/`.
-- [ ] Repetir no AROS (alvo de ISSUE-0002) → log
+- [x] Repetir no AROS (alvo de ISSUE-0002) → 71 passaram, 3 pulados, nenhuma falha. [Registro ME1](../../docs/express-me1.md)
 - [x] Avaliar a configuração: a biblioteca do sistema exigiria mudar `mbedtls_aros_config.h` upstream → **não** (decisão do mantenedor); build próprio no aros-matter.
 
 # Critério de sucesso / falha

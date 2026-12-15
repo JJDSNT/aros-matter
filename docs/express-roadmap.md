@@ -13,7 +13,7 @@ Initial target: hosted x86_64 with the qualified central SDK/image pair, and a M
 | Gate | Scope | Acceptance evidence |
 |---|---|---|
 | ME0 | Platform qualification and reference bench | Reuse existing AROSTCP, IPv6 UDP/multicast, DNS-SD, entropy, timers and C++ toolchain evidence; verify current pair, real LAN reachability and reference controller/device; identify remaining gaps. |
-| ME1 | Official connectedhomeip SDK port | Pin SDK revision; compile/link/run required controller subset with native sockets, event loop, timers, storage and crypto. Qualify SPAKE2+, P-256, certificates and secure entropy against the selected mbedTLS version; no custom cryptographic primitives. |
+| [ME1](express-me1.md) | Official connectedhomeip SDK port | Pin SDK revision; compile/link/run required controller subset with native sockets, event loop, timers, storage and crypto. Qualify SPAKE2+, P-256, certificates and secure entropy against the selected mbedTLS version; no custom cryptographic primitives. |
 | ME2 | Discovery | Browse and resolve commissionable and operational Matter services, including TXT/SRV and scoped IPv6 addresses; prefer dnssd.library where suitable, retain SDK minimal_mdns as a qualified alternative. |
 | ME3 | Commissioning | Setup code, PASE/SPAKE2+, device attestation and trust policy, fabric creation, operational credentials, fail-safe completion and secure persistence; reject invalid credentials and handle failures without partial state. |
 | ME4 | Operational control | CASE, secure exchanges, MRP and Interaction Model; discover endpoints and clusters; read OnOff and invoke On, Off and Toggle against a reference device and real light; verify actual state. |

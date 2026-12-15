@@ -37,3 +37,19 @@ The PAL needs no patch for 3.6: its `MBEDTLS_VERSION_NUMBER` guards already cove
 Logs: `AI_context/research/logs/2026-10-31/issue-0003-crypto-host/`.
 
 Decision (2026-10-31): these options do **not** go into AROS's `mbedtls_aros_config.h` upstream. aros-matter builds its own static mbedTLS 3.6.7 with them (ISSUE-0003).
+
+## Build the same suite for hosted AROS
+
+`build-aros.py` consumes the pinned SDK checkout and its NLIO, NLAssert and GoogleTest submodules, the mbedTLS 3.6.7 source tree, the original AROS mbedTLS config directory, and the AROS source directory containing `mbedtls_platform_aros.c` and `mbedtls_entropy_aros.c`. Use a registered output directory and the qualified hosted pair.
+
+```sh
+python3 tests/crypto-host/build-aros.py \
+  --sdk /path/to/connectedhomeip \
+  --mbedtls /path/to/mbedtls-3.6.7 \
+  --aros-config /path/to/original-aros-config \
+  --aros-hooks /path/to/AROS/workbench/libs/mbedtls \
+  --pair /path/to/aros-sdk/hosted-x86_64/current \
+  --output /path/to/private-output
+```
+
+Stage `test-crypto` as `C:test-crypto` in a private overlay of the same pair's guest. Run `C:test-crypto --gtest_color=no` and check the GoogleTest summary. The [ME1 record](../../docs/express-me1.md) lists the hosted result and remaining controller work.
