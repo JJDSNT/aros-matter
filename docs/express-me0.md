@@ -21,6 +21,8 @@ The WSL host check (`ip -brief address`, `ip -6 route`) showed an IPv6 link-loca
 
 A follow-up Windows-native probe joined UDP 5353 on `224.0.0.251` and `ff02::fb` on the Wi-Fi interface and listened for five seconds per address family after each query. The `_matterc._udp.local` run received zero IPv4 and four IPv6 mDNS response packets, with no `_matterc` observed. A control run querying `_services._dns-sd._udp.local` received 14 IPv4 and 10 IPv6 mDNS response packets. Counts include unrelated multicast responses. This establishes that the Windows listener receives mDNS on both address families. The Tapo timer was not reconfirmed for this follow-up, so the result does not establish whether the device advertised during an active window.
 
+With 10 minutes left on the confirmed Tapo timer, a repeat Windows probe received no responses to `_matterc._udp.local` over either address family. The separate `_matter._tcp.local` query received five Matter-matching response packets over IPv4 and five over IPv6. These counts are packets, not distinct devices. The operational advertisements were not attributed to the S505D.
+
 [ISSUE-0007](../AI_context/issues/ISSUE-0007.md) records a working isolated TAP link and identifies `chip-tool` with `lighting-app` as the Linux reference bench. The baseline pairing and On/Off run are pending, and `chip-tool` was absent from the host PATH. Use the reference bench to establish the controller baseline and the physical Wi-Fi light to verify the Express setup.
 
 1. Record the Matter device's hardware revision, firmware and supported commissioning transports. Keep setup codes and fabric credentials out of the repository and test logs.
