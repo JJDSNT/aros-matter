@@ -1,4 +1,5 @@
 #include "SocketContext.h"
+#include "InterfaceSnapshot.h"
 
 #include <cerrno>
 #include <cstdio>
@@ -114,7 +115,38 @@ static bool CheckWakeup(SocketContext &sockets)
     return false;
 }
 
-int main()
+static bool CheckInterfaces(SocketContext &sockets, const char *tapName)
+{
+    std::vector<matter::aros::IPv6InterfaceAddress> addresses;
+    if (!matter::aros::ReadIPv6Interfaces(sockets, addresses))
+        return false;
+    bool loopback = false;
+    bool scoped = false;
+    unsigned int aliases = 0;
+    for (const auto &entry : addresses) {
+        const in6_addr &address = entry.address.sin6_addr;
+        if ((entry.interfaceFlags & (IFF_UP | IFF_LOOPBACK)) == (IFF_UP | IFF_LOOPBACK) &&
+            entry.index != 0 && IN6_IS_ADDR_LOOPBACK(&address))
+            loopback = true;
+        if (tapName == nullptr || std::strcmp(entry.name, tapName) != 0)
+            continue;
+        if (IN6_IS_ADDR_LINKLOCAL(&address) && entry.index != 0 &&
+            entry.address.sin6_scope_id == entry.index && (entry.interfaceFlags & IFF_MULTICAST) != 0)
+            scoped = true;
+        if (address.s6_addr[0] == 0x20 && address.s6_addr[1] == 0x01 &&
+            address.s6_addr[2] == 0x0d && address.s6_addr[3] == 0xb8)
+            ++aliases;
+    }
+    if (!loopback || (tapName != nullptr && (!scoped || aliases != 18))) {
+        std::printf("FAIL IPv6 interfaces (loopback=%d, scoped=%d, aliases=%u)\n",
+                    loopback, scoped, aliases);
+        return false;
+    }
+    std::printf("PASS IPv6 interface snapshot (%zu addresses, %u TAP aliases)\n", addresses.size(), aliases);
+    return true;
+}
+
+int main(int argc, char **argv)
 {
     SocketContext sockets;
     if (!sockets.Open()) {
@@ -130,5 +162,5 @@ int main()
         return 20;
     }
     std::puts("PASS IPv6 UDP sendmsg, WaitSelect, recvmsg, packet info, errno and Exec wakeup");
-    return 0;
+    return CheckInterfaces(sockets, argc == 2 ? argv[1] : nullptr) ? 0 : 20;
 }

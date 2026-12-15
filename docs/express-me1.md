@@ -16,8 +16,16 @@ The [AROS socket context](../ports/connectedhomeip/aros/SocketContext.cpp) owns 
 
 A scratch copy of the pinned SDK's `UDPEndPointImplSockets.cpp` also compiled to an AROS object after routing its POSIX calls through this context and providing the AROS header and interface-name compatibility definitions. That compile probe leaves the controller's context accessor unresolved. The upstream source stays unchanged and the adapted endpoint is not yet linked into an AROS controller.
 
+## IPv6 interface enumeration
+
+AROSTCP has a private `getifaddrs(struct ifaddrs **, struct SocketBase *)`, used by its interface name/index helpers. The hosted SDK does not export the conventional `getifaddrs()` and `freeifaddrs()` API. The private implementation uses ioctls because AROSTCP lacks the routing sysctl interface dump, and its IPv6 entries leave the netmask unset. The Matter SDK's BSD iterator expects a netmask when calculating prefix length. Publishing the existing private routine as-is would leave that caller contract unmet. [AROSTCP interface ioctls](https://github.com/aros-development-team/AROS/wiki/AROSTCP) · [BSD getifaddrs contract](https://man.openbsd.org/getifaddrs.3)
+
+The port's [IPv6 snapshot](../ports/connectedhomeip/aros/InterfaceSnapshot.cpp) uses `SIOCGLIFADDR`, `SIOCGIFINDEX`, `SIOCGIFFLAGS` and `SIOCGIFAFLAG_IN6` on the native socket context. It records address flags and supplies the native interface index as the zone for link-local addresses. On failure it retains the previous snapshot. It does not report prefixes because the existing IPv6 mask ioctl selects the interface's first address. The hosted probe passed with 20 IPv6 addresses, including 18 aliases on a private TAP. This exceeds the initial 16-entry buffer and verifies that the snapshot grows without dropping the aliases.
+
+A public BSD-compatible API remains a separate AROS contribution. It needs an agreed header and allocator/free contract, complete variable-length snapshots, and accurate IPv4 and IPv6 masks for aliases. The `aros-mdns` repository remains untouched because the current gap and proposed public API belong to the AROSTCP/SDK boundary.
+
 ## Remaining controller work
 
-- Connect the native socket context and Exec wakeup to the SDK's controller task and select loop. Replace the interface-enumeration dependency on `ifaddrs.h` and qualify scoped IPv6 UDP and timer deadlines in the linked controller slice.
+- Connect the native socket context, Exec wakeup and IPv6 snapshot to the SDK's controller task and select loop. Qualify scoped IPv6 UDP and timer deadlines in the linked controller slice.
 - Implement the SDK's platform storage interface with restart and failure checks, then link the controller slice with the qualified crypto backend.
 - Use the [ME0 bench](express-me0.md) for native discovery and authenticated controller checks once the controller runs.

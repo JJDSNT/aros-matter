@@ -25,6 +25,7 @@ public:
     int Bind(int fd, const sockaddr *address, socklen_t size) const;
     int LocalAddress(int fd, sockaddr *address, socklen_t *size) const;
     int SetOption(int fd, int level, int option, const void *value, socklen_t size) const;
+    int Control(int fd, unsigned long request, void *argument) const;
     int Send(int fd, const msghdr &message, int flags) const;
     int Receive(int fd, msghdr &message, int flags) const;
     int WaitForSockets(int count, fd_set *read, fd_set *write, fd_set *error, timeval *timeout,

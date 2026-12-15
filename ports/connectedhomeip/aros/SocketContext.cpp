@@ -105,6 +105,11 @@ int SocketContext::SetOption(int fd, int level, int option, const void *value, s
     return __setsockopt_WB(mBase, fd, level, option, value, size);
 }
 
+int SocketContext::Control(int fd, unsigned long request, void *argument) const
+{
+    return __IoctlSocket_WB(mBase, fd, request, static_cast<char *>(argument));
+}
+
 int SocketContext::Send(int fd, const msghdr &message, int flags) const
 {
     NativeMessage native;
