@@ -17,7 +17,7 @@ The owner confirmed that the S505D is connected to Wi-Fi, controls the light fro
 
 The WSL host check (`ip -brief address`, `ip -6 route`) showed an IPv6 link-local address and route on virtual `eth0`. It did not establish whether the guest can reach the physical device link. IPv6 link-local connectivity is sufficient for the corresponding same-link checks when multicast reaches both peers and link scopes are preserved.
 
-`wslinfo --networking-mode` reported `nat`. A baseline Avahi browse for `_matterc._udp` and `_matter._tcp` returned no instances without a confirmed active commissioning window. A timed browse with the window open is still needed.
+`wslinfo --networking-mode` reported `nat`. A baseline Avahi browse for `_matterc._udp` and `_matter._tcp` returned no instances. With the owner reporting 13 minutes left on the Tapo commissioning timer, a 15-second WSL Avahi browse for `_matterc._udp` also returned no instances. A separate query from the Windows Wi-Fi interface received no unicast reply over IPv4 or IPv6. Discovery remains unverified. The Windows query did not listen for multicast responses.
 
 [ISSUE-0007](../AI_context/issues/ISSUE-0007.md) records a working isolated TAP link and identifies `chip-tool` with `lighting-app` as the Linux reference bench. The baseline pairing and On/Off run are pending, and `chip-tool` was absent from the host PATH. Use the reference bench to establish the controller baseline and the physical Wi-Fi light to verify the Express setup.
 
