@@ -1,13 +1,15 @@
 # ME0 — platform and reference bench
 
-Status on 2026-12-15. Platform evidence reviewed. Reference bench and gate acceptance pending.
+Status on 2026-12-15. Hosted platform smoke checks completed. Reference bench and gate acceptance pending.
 
 | Area | Existing evidence | Remaining check |
 |---|---|---|
 | Hosted x86_64 and C++ | Active pair `2026-12-12-37ec9a91d0-image`, AROS `37ec9a91d0019d6b86d0e383377b3b87d8c6763e`, GCC 10.5.0, binutils 2.32. The pair's `qualification/` records boot, constructors, threads, exception propagation and RAII. | Pin this pair for the first bench run. Matter SDK compatibility belongs to ME1. |
-| AROSTCP and IPv6 | The [IPv6 suite](../tests/ipv6/README.md) covers scoped link-local UDP, multicast in both directions, packet info and membership. The [project tracker](../AI_context/current_state.md) records integration of the stack fixes. | Run focused unicast and multicast cases on the pinned pair and verify the guest can exchange traffic with an independent peer on the device LAN. The suite's isolated TAP topology only exercises its own link. |
-| DNS-SD | The [review fixtures](../tests/mdns/review/README.md) and [native discovery roadmap](mdns-dnssd-roadmap.md) document the existing implementation and pending work. | Check the installed library and daemon on the pinned pair. Observe browse and resolve from the guest on the device LAN, including PTR, SRV, TXT, AAAA and interface scope. Record any gap for ME2. |
-| Entropy and timers | Historical hosted logs record [9 entropy API and stress tests](../AI_context/evidence/issue-0011-a/hosted-entropy.txt) and [2 AROSTCP timer tests](../AI_context/evidence/2026-11-30-b32-timers/hosted-base-1.txt), all passing. | Confirm usable entropy and monotonic timer delivery on the pinned image. The historical logs cover their own build revisions and test paths. |
+| AROSTCP and IPv6 | The [IPv6 suite](../tests/ipv6/README.md) passed `local.unicast`, `local.join-semantics` and `local.reuseport-bind` on the pinned pair. The [project tracker](../AI_context/current_state.md) records integration of the stack fixes. | Run the scoped unicast and multicast link cases and verify traffic with an independent peer on the device LAN. The suite's isolated TAP topology only exercises its own link. |
+| DNS-SD | The pinned guest reported `dnssd.library 1.0` and ships the `mdnsd` executable. The [review fixtures](../tests/mdns/review/README.md) and [native discovery roadmap](mdns-dnssd-roadmap.md) document the implementation and pending work. | Observe daemon operation, browse and resolve from the guest on the device LAN, including PTR, SRV, TXT, AAAA and interface scope. |
+| Entropy and timers | On the pinned guest, `GetEntropy` returned two distinct 32-byte blocks and reported the software source flag. [uptime_mono](../tests/stack/uptime_mono.c) recorded 2,370,790 uptime reads with zero backwards steps or jumps greater than 0.5 s. Historical hosted logs record [9 entropy API and stress tests](../AI_context/evidence/issue-0011-a/hosted-entropy.txt) and [2 AROSTCP timer tests](../AI_context/evidence/2026-11-30-b32-timers/hosted-base-1.txt), all passing. | Verify timer request delivery and qualify entropy for the selected Matter crypto backend. The smoke check establishes that the API returns data on this boot. |
+
+The local probes ran in two writable overlays of the pinned reference guest under Xvfb. The IPv6 command was `C:ipv6test lo0 local.unicast local.join-semantics local.reuseport-bind` after starting AROSTCP and finished with `done 0`. The entropy probe opened `entropy.resource`, called `GetEntropy` twice and logged return lengths, flags and whether blocks differed. It did not log entropy bytes. The timer command was `C:uptime_mono 5`.
 
 ## Reference bench
 
