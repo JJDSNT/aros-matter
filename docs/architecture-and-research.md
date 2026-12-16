@@ -85,3 +85,13 @@ Deliver:
 ## 8. Agent handoff
 
 Start with M0. Inspect actual AROS upstream source and the pinned connectedhomeip revision; write a concise evidence-backed gap report. Do not begin a broad SDK port or design new AROS libraries until the gaps, crypto backend and smallest compilable target are identified. Keep research and implementation commits separately reviewable.
+
+## Endianness independence — priority audit (pending)
+
+Owner-directed cross-cutting work item (2026-12-16), governed by [aros-sdk POLICY.md, section 7](https://github.com/JJDSNT/aros-sdk/blob/main/POLICY.md#7-endianness-independence). It is an explicit retrospective audit and a design constraint for new/changed work; it does not alter accepted milestones, their qualification scope, or the approved Express cutoff.
+
+- [ ] Inventory and review connectedhomeip platform configuration and endian detection, TLV encoding, IPv6/UDP packet fields, commissioning and secure-session binary data, persistent fabric/credential storage and crypto dependencies. Separate own code, port/adaptation code and pinned third-party dependencies; identify byte-order contracts and implicit host-order assumptions.
+- [ ] Record findings with exact affected source revisions and minimal regression cases; schedule and correct confirmed defects within the appropriate workstream rather than introduce speculative conversions or duplicate formats.
+- [ ] Verify canonical byte vectors, relevant interoperability and regressions on little-endian and big-endian runtimes with the applicable SDK; report any unavailable target as pending with its blocker, not as qualified. Preserve existing accepted evidence and document new evidence in the project tracker.
+
+Audit status: pending. Existing validation remains valid only for its documented scope. No new implementation authorization or change of delivery priority is implied.
