@@ -1,7 +1,7 @@
 #!/bin/bash
 set -euo pipefail
-if [[ $# != 3 ]]; then
-    echo "Usage: bash $0 CONNECTEDHOMEIP HOSTED_PAIR EXISTING_OUTPUT_DIR" >&2
+if [[ $# != 3 && $# != 4 ]]; then
+    echo "Usage: bash $0 CONNECTEDHOMEIP HOSTED_PAIR EXISTING_OUTPUT_DIR [PHASE_TEST_BINARY]" >&2
     exit 2
 fi
 
@@ -19,10 +19,14 @@ fi
 run=$(mktemp -d "$output/storage-boot.XXXXXX")
 echo "Evidence directory: $run"
 mkdir "$run"/{upper,work,guest}
-"$pair/bin/x86_64-aros-g++" -std=gnu++17 -Wall -Wextra -Werror -DCHIP_HAVE_CONFIG_H=1 \
-    -I"$port" -I"$repo/tests/crypto-host/gen" -I"$sdk/src" -I"$sdk/src/include" \
-    -I"$sdk/third_party/nlio/repo/include" -I"$sdk/third_party/nlassert/repo/include" \
-    "$port/FileStorage.cpp" "$here/main.cpp" -o "$run/matter-storage"
+if [[ $# == 4 ]]; then
+    cp "$(realpath "$4")" "$run/matter-storage"
+else
+    "$pair/bin/x86_64-aros-g++" -std=gnu++17 -Wall -Wextra -Werror -DCHIP_HAVE_CONFIG_H=1 \
+        -I"$port" -I"$repo/tests/crypto-host/gen" -I"$sdk/src" -I"$sdk/src/include" \
+        -I"$sdk/third_party/nlio/repo/include" -I"$sdk/third_party/nlassert/repo/include" \
+        "$port/FileStorage.cpp" "$here/main.cpp" -o "$run/matter-storage"
+fi
 
 unshare -rm -- bash -euo pipefail -s -- "$run" "$pair/guest" <<'INNER'
 run=$1

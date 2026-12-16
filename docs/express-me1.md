@@ -36,8 +36,12 @@ The [storage smoke test](../tests/matter-storage/run.sh) compiled against the pi
 
 These files use the caller's private storage directory and request owner-only permissions on creation. The delegate stores bytes without encryption and provides per-key commits. The hosted run verifies restart behavior and a blocked update. Physical power-loss durability and secure erasure are unqualified.
 
+The SDK's `PersistentStorageOperationalKeystore` also ran with this delegate and the native mbedTLS backend in three hosted boots. It generated a disposable operational key and CSR, rejected activation with a mismatched public key, committed the matching key and signed. After restarting, it signed with the saved key, and the original CSR public key verified the signature. Verification rejected a modified message. After removal and another reboot, signing returned an invalid-fabric error. The test logs report outcomes only. This uses the SDK's reference software keystore for bench keys and does not qualify production key protection or an operational CASE session.
+
+Build this test with [build-aros.py](../tests/crypto-host/build-aros.py) and `--keystore`. Pass the resulting `test-keystore` binary as the fourth argument to [the three-boot runner](../tests/matter-storage/run.sh).
+
 ## Remaining controller work
 
 - Connect the SDK's general interface iterators to the native snapshot. The UDP bench already uses the snapshot to select its scoped IPv6 interface.
-- Wire the tested storage delegate into the controller and link the controller slice with the qualified crypto backend.
+- Wire the tested storage delegate and operational keystore into the controller, including its fabric and operational certificate storage.
 - Use the [ME0 bench](express-me0.md) for native discovery and authenticated controller checks once the controller runs.

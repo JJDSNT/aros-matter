@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build the pinned SDK's crypto PAL suite for AROS from read-only inputs."""
+"""Build the pinned SDK's crypto PAL or keystore test for hosted AROS."""
 
 import argparse
 from concurrent.futures import ThreadPoolExecutor
@@ -31,6 +31,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     for argument in ("sdk", "mbedtls", "aros-config", "aros-hooks", "pair", "output"):
         parser.add_argument(f"--{argument}", required=True, type=Path)
+    parser.add_argument("--keystore", action="store_true", help="build the operational key persistence test")
     args = parser.parse_args()
     sdk, mbedtls, config, hooks, pair, output = (
         path.resolve() for path in
@@ -63,12 +64,10 @@ def main():
     ]
     cpp_flags = [
         *common, "-std=gnu++17", "-DCHIP_HAVE_CONFIG_H=1",
-        "-DCHIP_CONFIG_TEST_GOOGLETEST=1", "-Wno-deprecated-declarations",
-        "-DGTEST_HAS_PTHREAD=0", "-DGTEST_HAS_POSIX_RE=0",
+        "-Wno-deprecated-declarations",
         *(f"-I{path}" for path in (
             output / "generated", fixtures / "gen", sdk / "src", sdk / "src/include",
             sdk / "third_party/nlio/repo/include", sdk / "third_party/nlassert/repo/include",
-            gtest, gtest / "include",
         )),
     ]
     mbed_sources = [
@@ -80,11 +79,27 @@ def main():
     ))
     # The first entry of the shared list is the host logging shim.
     _, *source_list = (fixtures / "srcs.txt").read_text().splitlines()
+    if args.keystore:
+        source_list = [name for name in source_list if "/tests/" not in name and not name.endswith("/TestPAAStore.cpp")]
     chip_sources = [
         fixtures / "host-glue/LoggingHost.cpp",
         *(sdk / name for name in source_list),
-        gtest / "src/gtest-all.cc", gtest / "src/gtest_main.cc",
     ]
+    if args.keystore:
+        repo = fixtures.parents[1]
+        port = repo / "ports/connectedhomeip/aros"
+        cpp_flags.append(f"-I{port}")
+        chip_sources.extend((
+            sdk / "src/crypto/PersistentStorageOperationalKeystore.cpp",
+            port / "FileStorage.cpp",
+            repo / "tests/matter-storage/keystore.cpp",
+        ))
+    else:
+        cpp_flags.extend((
+            "-DCHIP_CONFIG_TEST_GOOGLETEST=1", "-DGTEST_HAS_PTHREAD=0",
+            "-DGTEST_HAS_POSIX_RE=0", f"-I{gtest}", f"-I{gtest / 'include'}",
+        ))
+        chip_sources.extend((gtest / "src/gtest-all.cc", gtest / "src/gtest_main.cc"))
     c_flags = [*common, f"-I{mbedtls / 'library'}", "-Wno-pointer-sign"]
     units = [
         (cc, c_flags, path, mbed_objects / f"{path.stem}.o") for path in mbed_sources
@@ -105,7 +120,7 @@ def main():
         pair / "bin/x86_64-aros-ar", "rcs", archive,
         *(obj for compiler, _, _, obj in units if compiler == cc),
     ], check=True)
-    binary = output / "test-crypto"
+    binary = output / ("test-keystore" if args.keystore else "test-crypto")
     subprocess.run([
         cxx, "-o", binary, *(obj for compiler, _, _, obj in units if compiler == cxx),
         archive, "-lpthread",
