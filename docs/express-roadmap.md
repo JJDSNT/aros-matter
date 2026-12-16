@@ -28,13 +28,13 @@ Prefer official connectedhomeip and reusable AROS platform adaptations. Keep pro
 
 ## ME6 pairing input
 
-The native Zune application must accept both the Matter manual setup code and a QR-code image imported from a file. Decode the QR image locally (evaluate ZXing-C++ or another suitable reusable decoder), then pass the decoded Matter payload to the official SDK's setup-payload parser. Use the same commissioning flow for both inputs, validate malformed or unsupported payloads, and never log setup codes or QR payloads. Qualify both input paths against the real device.
+Manual Matter setup-code entry is mandatory and must be qualified against the real device. QR-code image import is desirable but optional: evaluate the effort of integrating a reusable decoder (such as ZXing-C++) and implement it only if practical without delaying Express completion. Live webcam scanning is optional and conditional on qualified AROS UVC/capture support.
 
-Live QR scanning from a webcam is also desired, conditional on available and qualified AROS UVC/capture support. It must not block Express acceptance: manual entry and QR image import remain independently usable. Keep capture and decoding separate from Matter protocol handling and avoid introducing a mandatory webcam dependency. This is a refinement of ME6, not a new milestone.
+If QR input is deferred, the Zune UI may expose a disabled option explicitly labelled "Not implemented". Neither QR image import nor live scanning is an acceptance blocker. If implemented, decode locally, use the official SDK setup-payload parser and the same commissioning flow as manual entry, validate malformed or unsupported payloads, and qualify the implemented path. Never log setup codes or QR payloads. Keep capture and decoding separate from Matter protocol handling. This refines ME6 without adding a milestone.
 
 ## Final acceptance
 
-- Discover and commission a real Matter light using its setup code, with an explicit attestation/trust policy. Qualify manual code entry and imported QR image input in the Zune application; live webcam scanning is conditional and not an Express acceptance blocker.
+- Discover and commission a real Matter light using its setup code, with an explicit attestation/trust policy. Qualify manual code entry in the Zune application. QR image import and live webcam scanning are optional and do not block Express acceptance.
 - Physically turn it on and off from the Zune application and verify its reported state, not merely optimistic UI state.
 - Recover from network interruption and report failures without freezing the UI.
 - Restart AROS, restore the fabric and control the light without pairing again.
