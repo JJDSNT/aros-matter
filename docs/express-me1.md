@@ -66,9 +66,13 @@ The linked binary passed the write, read and deleted phases across three hosted 
 
 Add `--handshake` after the fabric build directory to build `test-case-handshake`. Run it with [run-matter-case.sh](../tests/ipv6/run-matter-case.sh), passing the binary, qualified hosted pair and registered output directory. It boots a private guest and creates two peers with separate file stores.
 
-Before installing any fabric credentials, the bench uses the SDK's PASE implementation to reject an incorrect setup PIN without establishing a session. A new attempt with the PIN parsed from a manual setup code establishes PASE and carries an encrypted Echo round trip over native IPv6 UDP. Both fabric tables are still empty after PASE. The bench then installs distinct operational keys and node certificates issued by the same disposable CA for its CASE phase.
+Before installing any fabric credentials, the bench uses the SDK's PASE implementation to reject an incorrect setup PIN without establishing a session. A new attempt with the PIN parsed from a manual setup code establishes PASE and carries an encrypted Echo round trip over native IPv6 UDP.
 
-Both peers completed Sigma over native IPv6 UDP loopback and reported the expected authenticated node and fabric. The initiator then sent an SDK Echo request using the negotiated session, and the responder returned the payload over its matching secure session. The bench provisions credentials locally. Discovery, device attestation, remote credential installation and CASE interoperability with a separate device remain to be tested.
+After PASE, the SDK's example device signs the attestation elements using the responder's session challenge. The SDK verifier uses the initiator's challenge, validates the DAC/PAI/PAA chain and checks the signed Certification Declaration. The bench also checks rejection when the development root is absent or the reported product ID, session challenge or nonce differs. The bench passes attestation data locally between the two roles.
+
+Both fabric tables are still empty at this point. The bench then installs distinct operational keys and node certificates issued by the same disposable CA for its CASE phase.
+
+Both peers completed Sigma over native IPv6 UDP loopback and reported the expected authenticated node and fabric. The initiator then sent an SDK Echo request using the negotiated session, and the responder returned the payload over its matching secure session. The bench provisions credentials locally. Discovery, attestation commands over the commissioning session, production roots and revocation, remote credential installation, and CASE interoperability with a separate device remain to be tested.
 
 ## Remaining controller work
 
