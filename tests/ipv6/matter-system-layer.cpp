@@ -131,6 +131,45 @@ bool CheckSocketWatch(LayerImplSelect &layer)
     return received && stopped && closed;
 }
 
+struct WorkProbe {
+    matter::aros::TaskWorkQueue &queue;
+    std::thread::id owner = std::this_thread::get_id();
+    bool ranOnWorker = false;
+    bool completedOnOwner = false;
+};
+
+void CompleteWork(intptr_t data)
+{
+    auto &probe = *reinterpret_cast<WorkProbe *>(data);
+    probe.completedOnOwner = probe.ranOnWorker && std::this_thread::get_id() == probe.owner;
+}
+
+void BackgroundWork(intptr_t data)
+{
+    auto &probe = *reinterpret_cast<WorkProbe *>(data);
+    probe.ranOnWorker = std::this_thread::get_id() != probe.owner;
+    if (probe.queue.ScheduleWork(CompleteWork, data) != CHIP_NO_ERROR)
+        std::puts("FAIL scheduling owner-task continuation");
+}
+
+bool CheckWorkQueue(LayerImplSelect &layer, WorkProbe &probe)
+{
+    bool expired = false;
+    if (layer.StartTimer(Milliseconds32(1000), TimerFired, &expired) != CHIP_NO_ERROR)
+        return false;
+    const CHIP_ERROR scheduled = probe.queue.ScheduleBackgroundWork(BackgroundWork, reinterpret_cast<intptr_t>(&probe));
+    if (scheduled == CHIP_NO_ERROR) {
+        do {
+            PollOnce(layer);
+        } while (!probe.completedOnOwner && !expired && layer.IsSelectResultValid());
+    }
+    layer.CancelTimer(TimerFired, &expired);
+    if (!probe.completedOnOwner || expired)
+        return false;
+    std::puts("PASS SDK background work returned to the owner task");
+    return true;
+}
+
 } // namespace
 
 int main(int argc, char **argv)
@@ -138,10 +177,20 @@ int main(int argc, char **argv)
     LayerImplSelect layer;
     if (layer.Init() != CHIP_NO_ERROR)
         return 20;
+    WorkProbe probe{layer.GetArosWorkQueue()};
+    WorkProbe shutdownProbe{layer.GetArosWorkQueue()};
     const bool passed = CheckLoop(layer) && CheckSocketWatch(layer) &&
-        CheckMatterUdpEndpoint(layer, argc == 2 ? argv[1] : nullptr);
+        CheckMatterUdpEndpoint(layer, argc == 2 ? argv[1] : nullptr) && CheckWorkQueue(layer, probe);
+    const CHIP_ERROR scheduled = passed
+        ? shutdownProbe.queue.ScheduleBackgroundWork(BackgroundWork, reinterpret_cast<intptr_t>(&shutdownProbe))
+        : CHIP_ERROR_INCORRECT_STATE;
     layer.Shutdown();
-    if (!passed)
+    const bool drained = scheduled == CHIP_NO_ERROR && shutdownProbe.completedOnOwner &&
+        shutdownProbe.queue.ScheduleWork(CompleteWork, reinterpret_cast<intptr_t>(&shutdownProbe)) ==
+            CHIP_ERROR_INCORRECT_STATE;
+    if (passed && drained)
+        std::puts("PASS SDK work queue drained on shutdown");
+    else
         std::puts("FAIL SDK select layer");
-    return passed ? 0 : 20;
+    return passed && drained ? 0 : 20;
 }

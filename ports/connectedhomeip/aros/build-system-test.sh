@@ -38,5 +38,5 @@ flags=(-std=gnu++17 -DCHIP_HAVE_CONFIG_H=1 '-DINET_UDP_END_POINT_IMPL_CONFIG_FIL
     "$sdk/src/system/SystemMutex.cpp" \
     "$sdk/src/lib/support/Pool.cpp" "$sdk/src/lib/core/ErrorStr.cpp" "$sdk/src/lib/support/TimeUtils.cpp" \
     "$sdk/src/lib/support/logging/TextOnlyLogging.cpp" "$repo/tests/crypto-host/host-glue/LoggingHost.cpp" \
-    "$port/SocketContext.cpp" "$port/TaskWakeup.cpp" "$port/InterfaceSnapshot.cpp" -lpthread
+    "$port/SocketContext.cpp" "$port/TaskWakeup.cpp" "$port/TaskWorkQueue.cpp" "$port/InterfaceSnapshot.cpp" -lpthread
 echo "$build/matter-system-layer"

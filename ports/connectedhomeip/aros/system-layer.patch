@@ -1,42 +1,45 @@
 --- a/src/system/SystemLayerImplSelect.h
 +++ b/src/system/SystemLayerImplSelect.h
-@@ -45,7 +45,12 @@
+@@ -45,7 +45,13 @@
  #include <lib/support/ObjectLifeCycle.h>
  #include <system/SystemLayer.h>
  #include <system/SystemTimer.h>
 +#if defined(__AROS__) && !CHIP_SYSTEM_CONFIG_USE_LIBEV
 +#include <SocketContext.h>
 +#include <TaskWakeup.h>
++#include <TaskWorkQueue.h>
 +#else
  #include <system/WakeEvent.h>
 +#endif
 
  namespace chip {
  namespace System {
-@@ -79,6 +84,10 @@
+@@ -79,6 +85,11 @@
      SocketWatchToken InvalidSocketWatchToken() override { return reinterpret_cast<SocketWatchToken>(nullptr); }
  #endif
 
 +#if defined(__AROS__) && !CHIP_SYSTEM_CONFIG_USE_LIBEV
 +    matter::aros::SocketContext & GetArosSocketContext() { return mArosSockets; }
++    matter::aros::TaskWorkQueue & GetArosWorkQueue() { return mWorkQueue; }
 +#endif
 +
      // LayerSelectLoop overrides.
      void Signal() override;
      void EventLoopBegins() override {}
-@@ -260,6 +269,9 @@
+@@ -260,6 +271,10 @@
 
  #if CHIP_SYSTEM_CONFIG_USE_LIBEV
      struct ev_loop * mLibEvLoopP;
 +#elif defined(__AROS__)
 +    matter::aros::SocketContext mArosSockets;
 +    matter::aros::TaskWakeup mWakeEvent;
++    matter::aros::TaskWorkQueue mWorkQueue;
  #else
      WakeEvent mWakeEvent;
  #endif
 --- a/src/system/SystemLayerImplSelect.cpp
 +++ b/src/system/SystemLayerImplSelect.cpp
-@@ -54,6 +54,15 @@
+@@ -54,6 +54,22 @@
 
  CriticalFailure LayerImplSelect::Init()
  {
@@ -48,11 +51,18 @@
 +        mArosSockets.Reset();
 +        return CHIP_ERROR_NO_MEMORY;
 +    }
++    CHIP_ERROR workError = mWorkQueue.Open(mWakeEvent);
++    if (workError != CHIP_NO_ERROR)
++    {
++        mWakeEvent.Close();
++        mArosSockets.Reset();
++        return workError;
++    }
 +#endif
      VerifyOrReturnError(mLayerState.SetInitializing(), CHIP_ERROR_INCORRECT_STATE);
 
      RegisterPOSIXErrorFormatter();
-@@ -69,7 +78,7 @@
+@@ -69,7 +85,7 @@
      mHandleSelectThread = PTHREAD_NULL;
  #endif // CHIP_SYSTEM_CONFIG_POSIX_LOCKING
 
@@ -61,7 +71,17 @@
      // Create an event to allow an arbitrary thread to wake the thread in the select loop.
      ReturnErrorOnFailure(mWakeEvent.Open());
  #endif // !CHIP_SYSTEM_CONFIG_USE_LIBEV
-@@ -104,6 +113,9 @@
+@@ -82,6 +98,9 @@
+ {
+     VerifyOrReturn(mLayerState.SetShuttingDown());
+
++#if defined(__AROS__) && !CHIP_SYSTEM_CONFIG_USE_LIBEV
++    mWorkQueue.Close();
++#endif
+     EventSourceClear();
+ #if CHIP_SYSTEM_CONFIG_USE_LIBEV
+     TimerList::Node * timer;
+@@ -104,6 +123,9 @@
      mTimerList.Clear();
      mTimerPool.ReleaseAll();
      mWakeEvent.Close();
@@ -71,7 +91,7 @@
  #endif // CHIP_SYSTEM_CONFIG_USE_LIBEV
 
      mLayerState.ResetFromShuttingDown(); // Return to uninitialized state to permit re-initialization.
-@@ -131,12 +143,16 @@
+@@ -131,12 +153,16 @@
  #endif // CHIP_SYSTEM_CONFIG_POSIX_LOCKING
 
      // Send notification to wake up the select call.
@@ -88,7 +108,7 @@
  #endif // !CHIP_SYSTEM_CONFIG_USE_LIBEV
  }
 
-@@ -588,7 +604,7 @@
+@@ -588,7 +614,7 @@
      FD_ZERO(&mSelected.mErrorSet);
      // NOLINTEND(clang-analyzer-security.insecureAPI.bzero)
 
@@ -97,7 +117,7 @@
      FD_SET(mWakeEvent.GetReadFD(), &mSelected.mReadSet);
      mMaxFd = mWakeEvent.GetReadFD();
  #endif
-@@ -622,7 +638,13 @@
+@@ -622,7 +648,13 @@
 
  void LayerImplSelect::WaitForEvents()
  {
@@ -111,7 +131,7 @@
  }
 
  void LayerImplSelect::HandleEvents()
-@@ -636,7 +658,7 @@
+@@ -636,7 +668,7 @@
          return;
      }
 
@@ -120,3 +140,14 @@
      if (mSelectResult > 0 && FD_ISSET(mWakeEvent.GetReadFD(), &mSelected.mReadSet))
      {
          mWakeEvent.Confirm();
+@@ -646,6 +678,10 @@
+ #if CHIP_SYSTEM_CONFIG_POSIX_LOCKING
+     mHandleSelectThread = pthread_self();
+ #endif // CHIP_SYSTEM_CONFIG_POSIX_LOCKING
++
++#if defined(__AROS__) && !CHIP_SYSTEM_CONFIG_USE_LIBEV
++    mWorkQueue.DrainForeground();
++#endif
+
+     // Obtain the list of currently expired timers. Any new timers added by timer callback are NOT handled on this pass,
+     // since that could result in infinite handling of new timers blocking any other progress.

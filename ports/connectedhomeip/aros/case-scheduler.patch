@@ -1,0 +1,59 @@
+--- a/src/protocols/secure_channel/CASESession.cpp
++++ b/src/protocols/secure_channel/CASESession.cpp
+@@ -39,7 +39,12 @@
+ #include <lib/support/ScopedMemoryBuffer.h>
+ #include <lib/support/TypeTraits.h>
+ #include <messaging/SessionParameters.h>
++#ifdef __AROS__
++#include <platform/LockTracker.h>
++#include <system/SystemLayerImplSelect.h>
++#else
+ #include <platform/PlatformManager.h>
++#endif
+ #include <protocols/Protocols.h>
+ #include <protocols/secure_channel/CASEDestinationId.h>
+ #include <protocols/secure_channel/PairingSession.h>
+@@ -224,7 +229,11 @@
+         VerifyOrReturnError(mSession && mWorkCallback && mAfterWorkCallback, CHIP_ERROR_INCORRECT_STATE);
+         // Hold strong ptr while work is outstanding
+         mStrongPtr  = mWeakPtr.lock(); // set in `Create`
++#ifdef __AROS__
++        auto status = mWorkQueue.ScheduleBackgroundWork(WorkHandler, reinterpret_cast<intptr_t>(this));
++#else
+         auto status = DeviceLayer::PlatformMgr().ScheduleBackgroundWork(WorkHandler, reinterpret_cast<intptr_t>(this));
++#endif
+         if (status != CHIP_NO_ERROR)
+         {
+             // Release strong ptr since scheduling failed.
+@@ -254,6 +263,9 @@
+     // Lifetime is not managed, see `Create` for that option.
+     WorkHelper(CASESession & session, WorkCallback workCallback, AfterWorkCallback afterWorkCallback) :
+         mSession(&session), mWorkCallback(workCallback), mAfterWorkCallback(afterWorkCallback)
++#ifdef __AROS__
++        , mWorkQueue(static_cast<System::LayerImplSelect &>(*session.mSessionManager->SystemLayer()).GetArosWorkQueue())
++#endif
+     {}
+
+     // Handler for the work callback.
+@@ -269,7 +281,11 @@
+         VerifyOrReturn(!cancel && !helper->IsCancelled());
+         // Hold strong ptr to ourselves while work is outstanding
+         helper->mStrongPtr.swap(strongPtr);
++#ifdef __AROS__
++        auto status = helper->mWorkQueue.ScheduleWork(AfterWorkHandler, reinterpret_cast<intptr_t>(helper));
++#else
+         auto status = DeviceLayer::PlatformMgr().ScheduleWork(AfterWorkHandler, reinterpret_cast<intptr_t>(helper));
++#endif
+         if (status != CHIP_NO_ERROR)
+         {
+             ChipLogError(SecureChannel, "Failed to Schedule the AfterWorkCallback on foreground thread: %" CHIP_ERROR_FORMAT,
+@@ -336,6 +352,9 @@
+
+     // After work callback, called by `AfterWorkHandler`.
+     AfterWorkCallback mAfterWorkCallback;
++#ifdef __AROS__
++    matter::aros::TaskWorkQueue & mWorkQueue;
++#endif
+
+     // Return value of `mWorkCallback`, passed to `mAfterWorkCallback`.
+     CHIP_ERROR mStatus;

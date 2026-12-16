@@ -54,10 +54,12 @@ Build with `build-aros.py --fabric` using the same inputs as the native crypto t
 
 Run the resulting `test-sessions` binary with [run-aros.sh](../tests/crypto-host/run-aros.sh), passing the same hosted pair and an existing registered output directory.
 
-The official `SessionManager.cpp` compiled to an AROS object with the pinned SDK's generated `zzz_generated/app-common` headers and the native socket include order. The `CASESession.cpp` probe reached the SDK Device Layer and failed at the missing AROS `ChipDevicePlatformEvent` and `PlatformManagerImpl`. CASE's Sigma work path needs both background scheduling and a way to return completed work to the Matter task. The existing AROS select layer provides the owner-task wakeup that this integration can use.
+The first `CASESession.cpp` build hit missing AROS Device Layer types (`ChipDevicePlatformEvent` and `PlatformManagerImpl`). The [CASE scheduler patch](../ports/connectedhomeip/aros/case-scheduler.patch) routes Sigma work through the AROS select layer. A dedicated worker runs the background callback and uses the existing wakeup to return the completion to the Matter task. The hosted system-layer bench verified both task identities, drained pending work on shutdown and passed the existing timer and IPv6 UDP checks.
+
+Run [build-case-objects.sh](../ports/connectedhomeip/aros/build-case-objects.sh) with the pinned SDK checkout, its generated `zzz_generated/app-common` directory, the qualified hosted pair and the registered output directory. It applies the patches to copies and compiles `CASESession.cpp` and `SessionManager.cpp` to AROS objects. CASE linkage and the Sigma handshake are still pending.
 
 ## Remaining controller work
 
 - Connect the SDK's general interface iterators to the native snapshot. The UDP bench already uses the snapshot to select its scoped IPv6 interface.
-- Link the compiled session manager with the tested fabric table, certificate store and keystore. Provide the AROS Device Layer event and work scheduling contracts for CASE.
+- Link CASE and the session manager with the tested fabric table, certificate store and keystore, then exercise a Sigma handshake.
 - Use the [ME0 bench](express-me0.md) for native discovery and authenticated controller checks once the controller runs.
