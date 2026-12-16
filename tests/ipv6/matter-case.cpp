@@ -1,4 +1,5 @@
 #include "FileStorage.h"
+#include "matter-commissioning.h"
 
 #include <credentials/GroupDataProviderImpl.h>
 #include <credentials/PersistentStorageOpCertStore.h>
@@ -19,12 +20,6 @@
 
 #include <cstdio>
 #include <cstring>
-
-bool InstallOperationalCredentials(chip::System::LayerImplSelect &layer, chip::Messaging::ExchangeManager &client,
-                                   chip::Messaging::ExchangeManager &server, const chip::SessionHandle &session,
-                                   chip::FabricTable &fabrics, chip::Credentials::GroupDataProvider &groups,
-                                   chip::Credentials::TestOnlyLocalCertificateAuthority &ca, chip::FabricId fabricId,
-                                   chip::NodeId node, chip::NodeId admin, chip::ByteSpan ipk, chip::FabricIndex &index);
 
 namespace {
 
@@ -194,8 +189,8 @@ bool CheckEcho(LayerImplSelect &layer, Peer &initiator, Peer &responder, const S
     return passed;
 }
 
-bool ExchangeWithPase(LayerImplSelect &layer, Peer &initiator, Peer &responder, TestOnlyLocalCertificateAuthority &ca,
-                      bool wrongPin)
+bool ExchangeWithPase(LayerImplSelect &layer, Peer &initiator, Peer &responder, CommissioningBench &commissioning,
+                      TestOnlyLocalCertificateAuthority &ca, uint16_t failSafeSeconds, bool wrongPin)
 {
     constexpr uint32_t kIterations = 1000;
     constexpr uint8_t kSalt[16] = {0x4d, 0x45, 0x33};
@@ -240,9 +235,9 @@ bool ExchangeWithPase(LayerImplSelect &layer, Peer &initiator, Peer &responder, 
             client.holder->AsSecureSession()->IsPASESession() &&
             server.holder->AsSecureSession()->IsPASESession() &&
             CheckEcho(layer, initiator, responder, client.holder.Get().Value()) &&
-            InstallOperationalCredentials(layer, initiator.exchanges, responder.exchanges, client.holder.Get().Value(),
-                                          responder.fabrics, responder.groups, ca, kFabricId, kResponder, kInitiator,
-                                          ByteSpan(kIpk), responder.index);
+            StageOperationalCredentials(commissioning, initiator.exchanges, responder.exchanges,
+                                        client.holder.Get().Value(), ca, kFabricId, kResponder, kInitiator,
+                                        ByteSpan(kIpk), failSafeSeconds);
     }();
     static_cast<void>(responder.exchanges.UnregisterUnsolicitedMessageHandlerForType(request));
     initiate.Clear();
@@ -254,7 +249,7 @@ bool ExchangeWithPase(LayerImplSelect &layer, Peer &initiator, Peer &responder, 
     return passed;
 }
 
-bool ExchangeWithCase(LayerImplSelect &layer, Peer &initiator, Peer &responder)
+bool ExchangeWithCase(LayerImplSelect &layer, Peer &initiator, Peer &responder, CommissioningBench &commissioning)
 {
     Established client, server;
     CASESession initiate, accept;
@@ -284,7 +279,8 @@ bool ExchangeWithCase(LayerImplSelect &layer, Peer &initiator, Peer &responder)
             return false;
         std::puts("PASS CASE Sigma established mutually authenticated sessions");
 
-        return CheckEcho(layer, initiator, responder, client.holder.Get().Value());
+        return CompleteCommissioning(commissioning, initiator.exchanges, responder.exchanges, client.holder.Get().Value()) &&
+            CheckEcho(layer, initiator, responder, client.holder.Get().Value());
     }();
     static_cast<void>(responder.exchanges.UnregisterUnsolicitedMessageHandlerForType(sigma1));
     accept.Clear();
@@ -307,13 +303,31 @@ bool Run()
     const bool passed = initialized && [&] {
         TestOnlyLocalCertificateAuthority ca;
         Peer initiator("SYS:out/initiator"), responder("SYS:out/responder");
-        return initiator.Init(layer, endpoints) && responder.Init(layer, endpoints) &&
-            ExchangeWithPase(layer, initiator, responder, ca, true) &&
-            initiator.fabrics.FabricCount() == 0 && responder.fabrics.FabricCount() == 0 &&
-            Check(ca.Init().GetStatus(), "test CA") &&
-            ExchangeWithPase(layer, initiator, responder, ca, false) &&
-            responder.fabrics.FabricCount() == 1 && initiator.Provision(ca, kInitiator) &&
-            ExchangeWithCase(layer, initiator, responder);
+        CommissioningBench commissioning(layer, responder.fabrics, responder.groups);
+        if (!initiator.Init(layer, endpoints) || !responder.Init(layer, endpoints) ||
+            !ExchangeWithPase(layer, initiator, responder, commissioning, ca, 0, true) ||
+            !Check(ca.Init().GetStatus(), "test CA") ||
+            !ExchangeWithPase(layer, initiator, responder, commissioning, ca, 4, false))
+            return false;
+
+        const FabricIndex expiredIndex = commissioning.staged;
+        GroupDataProvider::KeySet ipk;
+        if (!Check(responder.groups.GetIpkKeySet(expiredIndex, ipk), "read pending IPK") ||
+            !PollUntil(layer, [&] { return commissioning.expired; }))
+            return false;
+        bool isUpdate = false;
+        if (!Check(commissioning.cleanupError, "remove expired IPK") || responder.fabrics.FabricCount() != 0 ||
+            responder.fabrics.HasPendingOperationalKey(isUpdate) ||
+            responder.fabrics.GetPendingNewFabricIndex() != kUndefinedFabricIndex ||
+            responder.groups.GetIpkKeySet(expiredIndex, ipk) != CHIP_ERROR_NOT_FOUND)
+            return false;
+        std::puts("PASS Matter fail-safe expiry reverted the pending fabric");
+
+        if (!ExchangeWithPase(layer, initiator, responder, commissioning, ca, 30, false) ||
+            !initiator.Provision(ca, kInitiator))
+            return false;
+        responder.index = commissioning.staged;
+        return ExchangeWithCase(layer, initiator, responder, commissioning);
     }();
     if (initialized)
         endpoints.Shutdown();

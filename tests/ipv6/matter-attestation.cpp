@@ -1,3 +1,6 @@
+#include "matter-commissioning.h"
+
+#include <clusters/GeneralCommissioning/Commands.h>
 #include <app/MessageDef/InvokeRequestMessage.h>
 #include <app/MessageDef/InvokeResponseMessage.h>
 #include <app/data-model/Encode.h>
@@ -45,24 +48,26 @@ using namespace chip::Messaging;
 using namespace chip::System;
 namespace OC = chip::app::Clusters::OperationalCredentials;
 namespace Commands = OC::Commands;
+namespace GC = chip::app::Clusters::GeneralCommissioning;
 using chip::Protocols::InteractionModel::MsgType;
 
 template <class Writer, class Command>
 CHIP_ERROR EncodeCommand(CommandDataIB::Builder &command, Writer &writer, const Command &fields)
 {
-    ReturnErrorOnFailure(command.CreatePath().Encode(ConcreteCommandPath(0, OC::Id, Command::GetCommandId())));
+    ReturnErrorOnFailure(command.CreatePath().Encode(ConcreteCommandPath(0, Command::GetClusterId(), Command::GetCommandId())));
     ReturnErrorOnFailure(fields.Encode(writer, TLV::ContextTag(to_underlying(CommandDataIB::Tag::kFields))));
     return command.EndOfCommandDataIB();
 }
 
 template <class Parser>
-CHIP_ERROR ReadPath(Parser &command, CommandId &id)
+CHIP_ERROR ReadPath(Parser &command, ClusterId &cluster, CommandId &id)
 {
     CommandPathIB::Parser path;
     ConcreteCommandPath concrete;
     ReturnErrorOnFailure(command.GetPath(&path));
     ReturnErrorOnFailure(path.GetConcreteCommandPath(concrete));
-    VerifyOrReturnError(concrete.mEndpointId == 0 && concrete.mClusterId == OC::Id, CHIP_ERROR_INVALID_MESSAGE_TYPE);
+    VerifyOrReturnError(concrete.mEndpointId == 0, CHIP_ERROR_INVALID_MESSAGE_TYPE);
+    cluster = concrete.mClusterId;
     id = concrete.mCommandId;
     return CHIP_NO_ERROR;
 }
@@ -114,14 +119,36 @@ CHIP_ERROR SignElements(ExchangeContext &exchange, MutableByteSpan elements, Mut
         ByteSpan(elements.data(), elements.size() + challenge.size()), signature);
 }
 
-struct Installation {
-    FabricTable &fabrics;
-    GroupDataProvider &groups;
-    FabricIndex staged = kUndefinedFabricIndex;
-};
-
-CHIP_ERROR RespondToCredentialCommand(ExchangeContext &exchange, Installation &install, CommandId id, TLV::TLVReader &fields)
+CHIP_ERROR RespondToGeneralCommissioning(ExchangeContext &exchange, CommissioningBench &install,
+                                         CommandId id, TLV::TLVReader &fields)
 {
+    const auto *session = exchange.GetSessionHandle()->AsSecureSession();
+    if (id == GC::Commands::ArmFailSafe::Id) {
+        VerifyOrReturnError(session->IsPASESession(), CHIP_ERROR_INCORRECT_STATE);
+        GC::Commands::ArmFailSafe::DecodableType request;
+        ReturnErrorOnFailure(request.Decode(fields));
+        ReturnErrorOnFailure(install.Arm(request.expiryLengthSeconds));
+        GC::Commands::ArmFailSafeResponse::Type response;
+        return SendResponse(exchange, response);
+    }
+    VerifyOrReturnError(id == GC::Commands::CommissioningComplete::Id, CHIP_ERROR_INVALID_MESSAGE_TYPE);
+    GC::Commands::CommissioningComplete::DecodableType request;
+    ReturnErrorOnFailure(request.Decode(fields, session->GetFabricIndex()));
+    GC::Commands::CommissioningCompleteResponse::Type response;
+    if (!install.armed) {
+        response.errorCode = GC::CommissioningErrorEnum::kNoFailSafe;
+    } else if (!session->IsCASESession() || session->GetFabricIndex() != install.staged ||
+               session->GetPeer().GetNodeId() != install.admin) {
+        response.errorCode = GC::CommissioningErrorEnum::kInvalidAuthentication;
+    } else {
+        ReturnErrorOnFailure(install.Complete());
+    }
+    return SendResponse(exchange, response);
+}
+
+CHIP_ERROR RespondToCredentialCommand(ExchangeContext &exchange, CommissioningBench &install, CommandId id, TLV::TLVReader &fields)
+{
+    VerifyOrReturnError(install.armed, CHIP_ERROR_INCORRECT_STATE);
     if (id == Commands::CSRRequest::Id) {
         Commands::CSRRequest::DecodableType request;
         ReturnErrorOnFailure(request.Decode(fields));
@@ -165,10 +192,11 @@ CHIP_ERROR RespondToCredentialCommand(ExchangeContext &exchange, Installation &i
     Commands::NOCResponse::Type response;
     response.statusCode = OC::NodeOperationalCertStatusEnum::kOk;
     response.fabricIndex.SetValue(install.staged);
+    install.admin = request.caseAdminSubject;
     return SendResponse(exchange, response);
 }
 
-CHIP_ERROR Respond(ExchangeContext &exchange, PacketBufferHandle &&packet, Installation &install)
+CHIP_ERROR Respond(ExchangeContext &exchange, PacketBufferHandle &&packet, CommissioningBench &install)
 {
     PacketBufferTLVReader reader;
     reader.Init(std::move(packet));
@@ -187,11 +215,16 @@ CHIP_ERROR Respond(ExchangeContext &exchange, PacketBufferHandle &&packet, Insta
     CommandDataIB::Parser command;
     ReturnErrorOnFailure(command.Init(item));
     VerifyOrReturnError(item.Next() == CHIP_END_OF_TLV, CHIP_ERROR_INVALID_ARGUMENT);
+    ClusterId cluster;
     CommandId id;
-    ReturnErrorOnFailure(ReadPath(command, id));
+    ReturnErrorOnFailure(ReadPath(command, cluster, id));
     TLV::TLVReader fields;
     ReturnErrorOnFailure(command.GetFields(&fields));
 
+    if (cluster == GC::Id)
+        return RespondToGeneralCommissioning(exchange, install, id, fields);
+    VerifyOrReturnError(cluster == OC::Id && exchange.GetSessionHandle()->AsSecureSession()->IsPASESession(),
+                        CHIP_ERROR_INVALID_MESSAGE_TYPE);
     auto *provider = Examples::GetExampleDACProvider();
     if (id == Commands::CertificateChainRequest::Id) {
         Commands::CertificateChainRequest::DecodableType request;
@@ -236,7 +269,7 @@ CHIP_ERROR Respond(ExchangeContext &exchange, PacketBufferHandle &&packet, Insta
 class AttestationExchange : public ExchangeDelegate, public UnsolicitedMessageHandler
 {
 public:
-    explicit AttestationExchange(Installation &install) : mInstallation(install) {}
+    explicit AttestationExchange(CommissioningBench &install) : mInstallation(install) {}
 
     CHIP_ERROR OnUnsolicitedMessageReceived(const PayloadHeader &, ExchangeDelegate *&delegate) override
     {
@@ -247,7 +280,7 @@ public:
     CHIP_ERROR OnMessageReceived(ExchangeContext *exchange, const PayloadHeader &header, PacketBufferHandle &&packet) override
     {
         const auto session = exchange->GetSessionHandle();
-        VerifyOrReturnError(session->IsSecureSession() && session->AsSecureSession()->IsPASESession(),
+        VerifyOrReturnError(session->IsSecureSession(),
                             CHIP_ERROR_INCORRECT_STATE);
         if (header.HasMessageType(MsgType::InvokeCommandRequest)) {
             mError = Respond(*exchange, std::move(packet), mInstallation);
@@ -309,9 +342,11 @@ public:
         return InvokeEntry(layer, client, session, request, storage, [&](InvokeResponseIB::Parser &entry) -> CHIP_ERROR {
             CommandDataIB::Parser command;
             ReturnErrorOnFailure(entry.GetCommand(&command));
+            ClusterId cluster;
             CommandId id;
-            ReturnErrorOnFailure(ReadPath(command, id));
-            VerifyOrReturnError(id == Response::GetCommandId(), CHIP_ERROR_INVALID_MESSAGE_TYPE);
+            ReturnErrorOnFailure(ReadPath(command, cluster, id));
+            VerifyOrReturnError(cluster == Response::GetClusterId() && id == Response::GetCommandId(),
+                                CHIP_ERROR_INVALID_MESSAGE_TYPE);
             TLV::TLVReader fields;
             ReturnErrorOnFailure(command.GetFields(&fields));
             return response.Decode(fields);
@@ -326,9 +361,11 @@ public:
         return InvokeEntry(layer, client, session, request, storage, [&](InvokeResponseIB::Parser &entry) -> CHIP_ERROR {
             CommandStatusIB::Parser command;
             ReturnErrorOnFailure(entry.GetStatus(&command));
+            ClusterId cluster;
             CommandId id;
-            ReturnErrorOnFailure(ReadPath(command, id));
-            VerifyOrReturnError(id == Request::GetCommandId(), CHIP_ERROR_INVALID_MESSAGE_TYPE);
+            ReturnErrorOnFailure(ReadPath(command, cluster, id));
+            VerifyOrReturnError(cluster == Request::GetClusterId() && id == Request::GetCommandId(),
+                                CHIP_ERROR_INVALID_MESSAGE_TYPE);
             StatusIB::Parser parser;
             ReturnErrorOnFailure(command.GetErrorStatus(&parser));
             StatusIB status;
@@ -338,7 +375,7 @@ public:
     }
 
 private:
-    Installation &mInstallation;
+    CommissioningBench &mInstallation;
     PacketBufferHandle mResponse;
     CHIP_ERROR mError = CHIP_NO_ERROR;
 };
@@ -385,12 +422,54 @@ bool VerifyReceivedAttestation(ByteSpan clientChallenge, ByteSpan nonce, ByteSpa
 
 } // namespace
 
-bool InstallOperationalCredentials(LayerImplSelect &layer, ExchangeManager &client, ExchangeManager &server,
-                                   const SessionHandle &session, FabricTable &fabrics, GroupDataProvider &groups,
-                                   TestOnlyLocalCertificateAuthority &ca, FabricId fabricId, NodeId node, NodeId admin,
-                                   ByteSpan ipk, FabricIndex &index)
+CommissioningBench::~CommissioningBench()
 {
-    Installation installation{fabrics, groups};
+    if (armed)
+        Revert();
+}
+
+CHIP_ERROR CommissioningBench::Arm(uint16_t seconds)
+{
+    VerifyOrReturnError(!armed && seconds > 0 && seconds <= 60, CHIP_ERROR_INVALID_ARGUMENT);
+    ReturnErrorOnFailure(layer.StartTimer(Clock::Seconds16(seconds), Expire, this));
+    cleanupError = CHIP_NO_ERROR;
+    expired = false;
+    armed = true;
+    return CHIP_NO_ERROR;
+}
+
+CHIP_ERROR CommissioningBench::Complete()
+{
+    VerifyOrReturnError(armed && staged != kUndefinedFabricIndex, CHIP_ERROR_INCORRECT_STATE);
+    ReturnErrorOnFailure(fabrics.CommitPendingFabricData());
+    layer.CancelTimer(Expire, this);
+    armed = false;
+    return CHIP_NO_ERROR;
+}
+
+void CommissioningBench::Revert()
+{
+    layer.CancelTimer(Expire, this);
+    if (staged != kUndefinedFabricIndex)
+        cleanupError = groups.RemoveFabric(staged);
+    fabrics.RevertPendingFabricData();
+    staged = kUndefinedFabricIndex;
+    admin = kUndefinedNodeId;
+    armed = false;
+}
+
+void CommissioningBench::Expire(Layer *, void *context)
+{
+    auto &installation = *static_cast<CommissioningBench *>(context);
+    installation.Revert();
+    installation.expired = true;
+}
+
+bool StageOperationalCredentials(CommissioningBench &installation, ExchangeManager &client, ExchangeManager &server,
+                                 const SessionHandle &session, TestOnlyLocalCertificateAuthority &ca, FabricId fabricId,
+                                 NodeId node, NodeId admin, ByteSpan ipk, uint16_t failSafeSeconds)
+{
+    auto &layer = installation.layer;
     AttestationExchange handler(installation);
     if (server.RegisterUnsolicitedMessageHandlerForType(MsgType::InvokeCommandRequest, &handler) != CHIP_NO_ERROR)
         return false;
@@ -412,6 +491,13 @@ bool InstallOperationalCredentials(LayerImplSelect &layer, ExchangeManager &clie
         const ByteSpan challenge = session->AsSecureSession()->GetCryptoContext().GetAttestationChallenge();
         VerifyOrReturnError(VerifyReceivedAttestation(challenge, ByteSpan(nonce), dac.certificate, pai.certificate, response),
                             CHIP_ERROR_INTERNAL);
+        GC::Commands::ArmFailSafe::Type arm;
+        arm.expiryLengthSeconds = failSafeSeconds;
+        PacketBufferTLVReader armStorage;
+        GC::Commands::ArmFailSafeResponse::DecodableType armResponse;
+        ReturnErrorOnFailure(handler.Invoke(layer, client, session, arm, armStorage, armResponse));
+        VerifyOrReturnError(armResponse.errorCode == GC::CommissioningErrorEnum::kOk, CHIP_ERROR_INCORRECT_STATE);
+
         Crypto::P256PublicKey dacKey;
         ReturnErrorOnFailure(Crypto::ExtractPubkeyFromX509Cert(dac.certificate, dacKey));
         uint8_t csrNonce[32];
@@ -449,20 +535,42 @@ bool InstallOperationalCredentials(LayerImplSelect &layer, ExchangeManager &clie
         VerifyOrReturnError(nocResponse.statusCode == OC::NodeOperationalCertStatusEnum::kOk &&
                             nocResponse.fabricIndex.HasValue() && nocResponse.fabricIndex.Value() == installation.staged,
                             CHIP_ERROR_INTERNAL);
-        // The bench owns the transaction boundary. A full server commits on CommissioningComplete.
-        ReturnErrorOnFailure(fabrics.CommitPendingFabricData());
-        index = installation.staged;
-        std::puts("PASS Matter operational credentials installed over PASE");
+        PacketBufferTLVReader completeStorage;
+        GC::Commands::CommissioningCompleteResponse::DecodableType completeResponse;
+        ReturnErrorOnFailure(handler.Invoke(layer, client, session, GC::Commands::CommissioningComplete::Type{},
+                                            completeStorage, completeResponse));
+        VerifyOrReturnError(completeResponse.errorCode == GC::CommissioningErrorEnum::kInvalidAuthentication &&
+                            installation.fabrics.GetPendingNewFabricIndex() == installation.staged,
+                            CHIP_ERROR_INCORRECT_STATE);
+        std::puts("PASS Matter CommissioningComplete rejected over PASE");
         return CHIP_NO_ERROR;
     }();
     static_cast<void>(server.UnregisterUnsolicitedMessageHandlerForType(MsgType::InvokeCommandRequest));
     client.CloseAllContextsForDelegate(&handler);
     server.CloseAllContextsForDelegate(&handler);
     if (result != CHIP_NO_ERROR) {
-        if (installation.staged != kUndefinedFabricIndex)
-            static_cast<void>(groups.RemoveFabric(installation.staged));
-        fabrics.RevertPendingFabricData();
+        installation.Revert();
         std::printf("FAIL commissioning invoke (0x%lx)\n", static_cast<unsigned long>(result.AsInteger()));
     }
     return result == CHIP_NO_ERROR;
+}
+
+bool CompleteCommissioning(CommissioningBench &installation, ExchangeManager &client, ExchangeManager &server,
+                           const SessionHandle &session)
+{
+    AttestationExchange handler(installation);
+    if (server.RegisterUnsolicitedMessageHandlerForType(MsgType::InvokeCommandRequest, &handler) != CHIP_NO_ERROR)
+        return false;
+    PacketBufferTLVReader storage;
+    GC::Commands::CommissioningCompleteResponse::DecodableType response;
+    const CHIP_ERROR result = handler.Invoke(installation.layer, client, session,
+        GC::Commands::CommissioningComplete::Type{}, storage, response);
+    static_cast<void>(server.UnregisterUnsolicitedMessageHandlerForType(MsgType::InvokeCommandRequest));
+    client.CloseAllContextsForDelegate(&handler);
+    server.CloseAllContextsForDelegate(&handler);
+    if (result != CHIP_NO_ERROR || response.errorCode != GC::CommissioningErrorEnum::kOk || installation.armed ||
+        installation.fabrics.GetPendingNewFabricIndex() != kUndefinedFabricIndex)
+        return false;
+    std::puts("PASS Matter CommissioningComplete committed the fabric over CASE");
+    return true;
 }

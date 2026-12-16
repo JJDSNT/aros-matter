@@ -98,6 +98,8 @@ if [[ ${6:-} == --handshake ]]; then
     binary="$build/test-case-handshake"
     "$pair/bin/x86_64-aros-g++" "${flags[@]}" -x c++ -c \
         "$app_common/clusters/OperationalCredentials/Commands.ipp" -o "$build/OperationalCredentialsCommands.o"
+    "$pair/bin/x86_64-aros-g++" "${flags[@]}" -x c++ -c \
+        "$app_common/clusters/GeneralCommissioning/Commands.ipp" -o "$build/GeneralCommissioningCommands.o"
 fi
 "$pair/bin/x86_64-aros-g++" -o "$binary" "$build/"*.o "${fabric_objects[@]}" "$fabric/libmbedmatter.a" -lpthread
 echo "$binary"

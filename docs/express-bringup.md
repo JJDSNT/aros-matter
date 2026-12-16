@@ -18,5 +18,6 @@
 | Linking PASE pulls in the SDK's setup PIN generator, even when the bench uses a fixed PIN. | Include the SDK setup payload sources and use its manual parser to read the bench's setup code. | [ME1 handshake bench](express-me1.md#case-over-ipv6) |
 | The SDK example Certification Declaration verifies with CD test-key support disabled. That switch does not exercise rejection of the benchmark's development PAA. | Exercise the PAA trust boundary with an empty trust store and verify that the reported product ID matches the signed declaration. | [ME1 handshake bench](express-me1.md#case-over-ipv6) |
 | Interaction Model Invoke support uses generated app configuration and command codecs. | Generate the hosted app config and compile the pinned Operational Credentials codecs alongside the SDK Invoke builders and parsers. | [ME1 handshake bench](express-me1.md#case-over-ipv6) |
+| The SDK fail-safe context dispatches expiration through Device Layer events. | The hosted commissioning responder uses a System Layer timer and exercises fabric and IPK rollback directly. Production still needs the full Device Layer integration. | [ME1 handshake bench](express-me1.md#case-over-ipv6) |
 
 The owner designated [JJDSNT/aros-mdns](https://github.com/JJDSNT/aros-mdns) for any AROSTCP changes arising from this work. The Matter port and bench work stay in `aros-matter`.

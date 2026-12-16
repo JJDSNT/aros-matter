@@ -72,7 +72,9 @@ After PASE, the initiator sends two `CertificateChainRequest` commands to fetch 
 
 Both fabric tables are still empty at this point. The initiator sends `CSRRequest` and verifies the signed response against the attested DAC key, the PASE challenge and a fresh CSR nonce. A different nonce is rejected. The test CA issues a node certificate for the responder's CSR. The initiator sends `AddTrustedRootCertificate` and `AddNOC` over PASE, and the responder stages the certificates and IPK. The initiator installs its own credentials locally under the same CA.
 
-Both peers completed Sigma over native IPv6 UDP loopback and reported the expected authenticated node and fabric. The initiator then sent an SDK Echo request using the negotiated session, and the responder returned the payload over its matching secure session. A dedicated test handler serves the commissioning commands, and the bench commits the responder's pending fabric after the successful `AddNOC` response. The full fail-safe and `CommissioningComplete` flow, administrator ACL, discovery, production trust and revocation, and interoperability with a separate device remain to be tested.
+The bench arms a fail-safe with `ArmFailSafe` over PASE and keeps the responder's fabric pending after `AddNOC`. It checks that `CommissioningComplete` is rejected over PASE. On the first attempt, the timer expires and the bench verifies removal of the fabric, pending key and IPK. A second attempt establishes CASE with the pending credentials. `CommissioningComplete` from the expected administrator on that CASE session commits the fabric and disarms the timer. The peers then exchange an encrypted Echo request and response.
+
+The bench serves a subset of the commissioning commands with a dedicated responder. Its timer and rollback use the AROS System Layer and the SDK fabric and group stores. Production integration of the full General Commissioning server, administrator ACL, discovery, production trust and revocation, and interoperability with a separate device remain to be tested.
 
 ## Remaining controller work
 
