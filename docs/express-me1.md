@@ -48,8 +48,16 @@ The [last-known-good-time patch](../ports/connectedhomeip/aros/last-known-good-t
 
 Build with `build-aros.py --fabric` using the same inputs as the native crypto test. Pass `test-fabric` as the fourth argument to the three-boot runner. The bench uses disposable credentials and no controller session with a physical device.
 
+## Secure session transport
+
+`build-aros.py --sessions` builds the SDK's `TestSecureSession` and `TestSessionKeystore` suites plus an AROS IPv6 [secure UDP test](../tests/ipv6/matter-secure-udp.cpp). In hosted AROS, all seven tests passed. The UDP case derived initiator and responder keys with the SDK's ephemeral P-256 path, encrypted a real Matter packet with `SecureMessageCodec`, sent it between two native IPv6 sockets, and decoded the payload and exchange ID. Changing the authentication tag caused decryption to fail. The test supplies the two crypto contexts directly. It exercises encrypted packet transport with disposable keys and leaves CASE establishment and interoperability unverified.
+
+Run the resulting `test-sessions` binary with [run-aros.sh](../tests/crypto-host/run-aros.sh), passing the same hosted pair and an existing registered output directory.
+
+The official `SessionManager.cpp` compiled to an AROS object with the pinned SDK's generated `zzz_generated/app-common` headers and the native socket include order. The `CASESession.cpp` probe reached the SDK Device Layer and failed at the missing AROS `ChipDevicePlatformEvent` and `PlatformManagerImpl`. CASE's Sigma work path needs both background scheduling and a way to return completed work to the Matter task. The existing AROS select layer provides the owner-task wakeup that this integration can use.
+
 ## Remaining controller work
 
 - Connect the SDK's general interface iterators to the native snapshot. The UDP bench already uses the snapshot to select its scoped IPv6 interface.
-- Wire the validated fabric table, certificate store and keystore into the controller session manager.
+- Link the compiled session manager with the tested fabric table, certificate store and keystore. Provide the AROS Device Layer event and work scheduling contracts for CASE.
 - Use the [ME0 bench](express-me0.md) for native discovery and authenticated controller checks once the controller runs.

@@ -37,6 +37,7 @@ def main():
     target = parser.add_mutually_exclusive_group()
     target.add_argument("--keystore", action="store_true", help="build the operational key persistence test")
     target.add_argument("--fabric", action="store_true", help="build the fabric and certificate persistence test")
+    target.add_argument("--sessions", action="store_true", help="build the secure-session and UDP tests")
     args = parser.parse_args()
     sdk, mbedtls, config, hooks, pair, output = (
         path.resolve() for path in
@@ -86,6 +87,8 @@ def main():
     _, *source_list = (fixtures / "srcs.txt").read_text().splitlines()
     if args.keystore or args.fabric:
         source_list = [name for name in source_list if "/tests/" not in name and not name.endswith("/TestPAAStore.cpp")]
+    if args.sessions:
+        source_list = [name for name in source_list if not name.endswith("/TestChipCryptoPAL.cpp")]
     chip_sources = [
         fixtures / "host-glue/LoggingHost.cpp",
         *(sdk / name for name in source_list),
@@ -128,6 +131,22 @@ def main():
             "-DGTEST_HAS_POSIX_RE=0", f"-I{gtest}", f"-I{gtest / 'include'}",
         ))
         chip_sources.extend((gtest / "src/gtest-all.cc", gtest / "src/gtest_main.cc"))
+        if args.sessions:
+            binary_name = "test-sessions"
+            repo = fixtures.parents[1]
+            port = repo / "ports/connectedhomeip/aros"
+            cpp_flags.extend((f"-I{port}", "-include", str(port / "ArosSocketHeaders.h")))
+            chip_sources.extend((
+                sdk / "src/crypto/tests/TestSessionKeystore.cpp",
+                sdk / "src/transport/tests/TestSecureSession.cpp",
+                sdk / "src/transport/CryptoContext.cpp",
+                sdk / "src/transport/SecureMessageCodec.cpp",
+                sdk / "src/transport/raw/MessageHeader.cpp",
+                sdk / "src/system/SystemPacketBuffer.cpp",
+                sdk / "src/system/SystemMutex.cpp",
+                port / "SocketContext.cpp",
+                repo / "tests/ipv6/matter-secure-udp.cpp",
+            ))
     c_flags = [*common, f"-I{mbedtls / 'library'}", "-Wno-pointer-sign"]
     units = [
         (cc, c_flags, path, mbed_objects / f"{path.stem}.o") for path in mbed_sources
