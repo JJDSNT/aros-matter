@@ -28,8 +28,16 @@ The port's [IPv6 snapshot](../ports/connectedhomeip/aros/InterfaceSnapshot.cpp) 
 
 A public BSD-compatible API remains a separate AROS contribution. It needs an agreed header and allocator/free contract, complete variable-length snapshots, and accurate IPv4 and IPv6 masks for aliases. The `aros-mdns` repository remains untouched because the current gap and proposed public API belong to the AROSTCP/SDK boundary.
 
+## Persistent storage
+
+[FileStorage](../ports/connectedhomeip/aros/FileStorage.cpp) implements the SDK's synchronous `PersistentStorageDelegate` in a private directory owned exclusively by the controller task. Keys are hex-encoded so that separators and case do not alias. Each key has two generation slots. The delegate flushes and closes a staging file before publishing it to the inactive slot, leaving the current generation readable throughout a failed update. Deletion publishes a tombstone and attempts to remove the obsolete value.
+
+The [storage smoke test](../tests/matter-storage/run.sh) compiled against the pinned SDK and passed in three boots of the same private overlay. It verified binary and zero-length values, a maximum-length key, partial reads, replacement, retention of the committed value when publication was blocked, and deletion across reboot. Pass the pinned SDK checkout, hosted pair and existing private output directory to reproduce it.
+
+These files use the caller's private storage directory and request owner-only permissions on creation. The delegate stores bytes without encryption and provides per-key commits. The hosted run verifies restart behavior and a blocked update. Physical power-loss durability and secure erasure are unqualified.
+
 ## Remaining controller work
 
 - Connect the SDK's general interface iterators to the native snapshot. The UDP bench already uses the snapshot to select its scoped IPv6 interface.
-- Implement the SDK's platform storage interface with restart and failure checks, then link the controller slice with the qualified crypto backend.
+- Wire the tested storage delegate into the controller and link the controller slice with the qualified crypto backend.
 - Use the [ME0 bench](express-me0.md) for native discovery and authenticated controller checks once the controller runs.
