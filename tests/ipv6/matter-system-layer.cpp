@@ -136,6 +136,7 @@ struct WorkProbe {
     std::thread::id owner = std::this_thread::get_id();
     bool ranOnWorker = false;
     bool completedOnOwner = false;
+    bool lambdaOnOwner = false;
 };
 
 void CompleteWork(intptr_t data)
@@ -157,15 +158,19 @@ bool CheckWorkQueue(LayerImplSelect &layer, WorkProbe &probe)
     bool expired = false;
     if (layer.StartTimer(Milliseconds32(1000), TimerFired, &expired) != CHIP_NO_ERROR)
         return false;
+    const CHIP_ERROR lambdaScheduled = layer.ScheduleLambda([&] {
+        probe.lambdaOnOwner = std::this_thread::get_id() == probe.owner;
+    });
     const CHIP_ERROR scheduled = probe.queue.ScheduleBackgroundWork(BackgroundWork, reinterpret_cast<intptr_t>(&probe));
-    if (scheduled == CHIP_NO_ERROR) {
+    if (scheduled == CHIP_NO_ERROR && lambdaScheduled == CHIP_NO_ERROR) {
         do {
             PollOnce(layer);
-        } while (!probe.completedOnOwner && !expired && layer.IsSelectResultValid());
+        } while ((!probe.completedOnOwner || !probe.lambdaOnOwner) && !expired && layer.IsSelectResultValid());
     }
     layer.CancelTimer(TimerFired, &expired);
-    if (!probe.completedOnOwner || expired)
+    if (!probe.completedOnOwner || !probe.lambdaOnOwner || expired)
         return false;
+    std::puts("PASS SDK lambda executed on the owner task");
     std::puts("PASS SDK background work returned to the owner task");
     return true;
 }

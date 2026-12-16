@@ -99,8 +99,17 @@ bool CheckMatterUdpEndpoint(LayerImplSelect &layer, const char *interfaceName)
     const bool initialized = manager.Init(layer) == CHIP_NO_ERROR;
     in6_addr loopback{};
     loopback.s6_addr[15] = 1;
+    in6_addr parsed{};
+    char formatted[INET6_ADDRSTRLEN]{};
+    auto &sockets = layer.GetArosSocketContext();
+    const bool addressText = sockets.ParseAddress(AF_INET6, "::1", &parsed) == 1 &&
+        IN6_IS_ADDR_LOOPBACK(&parsed) &&
+        sockets.FormatAddress(AF_INET6, &parsed, formatted, sizeof(formatted)) != nullptr &&
+        std::strcmp(formatted, "::1") == 0 &&
+        sockets.ParseAddress(AF_INET6, "invalid", &parsed) == 0;
+    std::puts(addressText ? "PASS native IPv6 address conversion" : "FAIL native IPv6 address conversion");
     ReceiveState local{IPAddress(loopback), IPAddress(loopback), InterfaceId::Null()};
-    bool passed = initialized && Exchange(layer, manager, local);
+    bool passed = initialized && addressText && Exchange(layer, manager, local);
     std::puts(passed ? "PASS SDK UDPEndPoint IPv6 loopback exchange" : "FAIL SDK UDPEndPoint IPv6 loopback");
     if (passed && interfaceName != nullptr) {
         std::vector<matter::aros::IPv6InterfaceAddress> addresses;
@@ -115,7 +124,14 @@ bool CheckMatterUdpEndpoint(LayerImplSelect &layer, const char *interfaceName)
                     IN6_IS_ADDR_LINKLOCAL(&entry.address.sin6_addr)) {
                     ReceiveState scoped{IPAddress(entry.address.sin6_addr), IPAddress(peer), InterfaceId(entry.index)};
                     scoped.peerPort = 5541;
-                    passed = Exchange(layer, manager, scoped);
+                    char name[IFNAMSIZ];
+                    InterfaceId resolved;
+                    const bool nameMatches = scoped.interface.GetInterfaceName(name, sizeof(name)) == CHIP_NO_ERROR &&
+                        std::strcmp(name, interfaceName) == 0 &&
+                        InterfaceId::InterfaceNameToId(name, resolved) == CHIP_NO_ERROR && resolved == scoped.interface &&
+                        scoped.interface.GetInterfaceName(name, 1) == CHIP_ERROR_BUFFER_TOO_SMALL;
+                    std::puts(nameMatches ? "PASS SDK interface name lookup" : "FAIL SDK interface name lookup");
+                    passed = nameMatches && Exchange(layer, manager, scoped);
                     break;
                 }
             }

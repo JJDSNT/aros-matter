@@ -50,5 +50,8 @@ INNER
 
 cat "$run/upper/out/udp.log" "$run/peer.log"
 grep -q '^PASS SDK UDPEndPoint scoped IPv6 exchange$' "$run/upper/out/udp.log"
+grep -q '^PASS native IPv6 address conversion$' "$run/upper/out/udp.log"
+grep -q '^PASS SDK interface name lookup$' "$run/upper/out/udp.log"
+grep -q '^PASS SDK lambda executed on the owner task$' "$run/upper/out/udp.log"
 grep -q '^PASS SDK work queue drained on shutdown$' "$run/upper/out/udp.log"
 grep -q '^PASS Linux peer' "$run/peer.log"

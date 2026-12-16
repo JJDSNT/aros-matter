@@ -1,7 +1,7 @@
 #!/bin/bash
 set -euo pipefail
-if [[ $# != 4 ]]; then
-    echo "Usage: bash $0 CONNECTEDHOMEIP APP_COMMON HOSTED_PAIR OUTPUT_DIR" >&2
+if [[ $# != 4 && $# != 5 ]]; then
+    echo "Usage: bash $0 CONNECTEDHOMEIP APP_COMMON HOSTED_PAIR OUTPUT_DIR [FABRIC_BUILD]" >&2
     exit 2
 fi
 
@@ -30,4 +30,36 @@ flags=(-std=gnu++17 -DCHIP_HAVE_CONFIG_H=1 -include "$port/ArosSocketHeaders.h"
        -I"$sdk/third_party/nlio/repo/include" -I"$sdk/third_party/nlassert/repo/include")
 "$pair/bin/x86_64-aros-g++" "${flags[@]}" -c "$build/src/protocols/secure_channel/CASESession.cpp" -o "$build/CASESession.o"
 "$pair/bin/x86_64-aros-g++" "${flags[@]}" -c "$sdk/src/transport/SessionManager.cpp" -o "$build/SessionManager.o"
-echo "$build"
+if [[ $# == 4 ]]; then
+    echo "$build"
+    exit 0
+fi
+
+fabric=$(realpath "$5")
+if [[ ! -f "$fabric/chip/fabric.o" || ! -f "$fabric/libmbedmatter.a" ]]; then
+    echo "Expected build-aros.py --fabric output in $fabric" >&2
+    exit 1
+fi
+
+mkdir -p "$build/src/"{messaging,inet} "$build/generated/app/icd/server"
+cp "$sdk/src/messaging/"{ReliableMessageContext,ReliableMessageMgr,ReliableMessageProtocolConfig}.cpp "$build/src/messaging/"
+cp "$sdk/src/protocols/secure_channel/PairingSession.cpp" "$build/src/protocols/secure_channel/"
+cp "$sdk/src/inet/IPAddress-StringFuncts.cpp" "$build/src/inet/"
+patch --batch --forward -p1 -d "$build" -i "$port/case-link.patch"
+# The hosted controller bench does not provide an ICD server.
+printf '%s\n' '#pragma once' '#define CHIP_CONFIG_ENABLE_ICD_SERVER 0' >"$build/generated/app/icd/server/ICDServerBuildConfig.h"
+
+(
+    cd "$build"
+    "$pair/bin/x86_64-aros-g++" "${flags[@]}" -DCHIP_DEVICE_CONFIG_MAX_DISCOVERED_IP_ADDRESSES=5 -c \
+        "$build/src/messaging/"*.cpp "$sdk/src/messaging/"{ApplicationExchangeDispatch,ErrorCategory,ExchangeContext,ExchangeMessageDispatch,ExchangeMgr}.cpp \
+        "$sdk/src/transport/"{CryptoContext,GroupPeerMessageCounter,SecureMessageCodec,SecureSession,SecureSessionTable,Session,SessionHolder,TransportMgrBase}.cpp \
+        "$sdk/src/transport/raw/"{GroupcastTesting,MessageHeader,PeerAddress}.cpp \
+        "$sdk/src/protocols/Protocols.cpp" "$build/src/protocols/secure_channel/PairingSession.cpp" \
+        "$sdk/src/protocols/secure_channel/"{CASEDestinationId,MessageCounterManager,SessionEstablishmentExchangeDispatch,StatusReport}.cpp \
+        "$sdk/src/credentials/GroupDataProviderImpl.cpp" "$sdk/src/inet/IPAddress.cpp" "$build/src/inet/IPAddress-StringFuncts.cpp" \
+        "$sdk/src/lib/support/Pool.cpp" "$sdk/src/system/"{SystemClock,SystemLayer,SystemTimer,SystemError,SystemPacketBuffer,SystemMutex,TLVPacketBufferBackingStore}.cpp \
+        "$build/src/system/SystemLayerImplSelect.cpp" "$port/"{InetInterfaceName,InterfaceSnapshot,PlatformEventSupport,SocketContext,TaskWakeup,TaskWorkQueue}.cpp
+    "$pair/bin/x86_64-aros-g++" -o test-case-link ./*.o "$fabric/chip/"*.o "$fabric/libmbedmatter.a" -lpthread
+)
+echo "$build/test-case-link"

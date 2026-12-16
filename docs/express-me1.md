@@ -56,10 +56,14 @@ Run the resulting `test-sessions` binary with [run-aros.sh](../tests/crypto-host
 
 The first `CASESession.cpp` build hit missing AROS Device Layer types (`ChipDevicePlatformEvent` and `PlatformManagerImpl`). The [CASE scheduler patch](../ports/connectedhomeip/aros/case-scheduler.patch) routes Sigma work through the AROS select layer. A dedicated worker runs the background callback and uses the existing wakeup to return the completion to the Matter task. The hosted system-layer bench verified both task identities, drained pending work on shutdown and passed the existing timer and IPv6 UDP checks.
 
-Run [build-case-objects.sh](../ports/connectedhomeip/aros/build-case-objects.sh) with the pinned SDK checkout, its generated `zzz_generated/app-common` directory, the qualified hosted pair and the registered output directory. It applies the patches to copies and compiles `CASESession.cpp` and `SessionManager.cpp` to AROS objects. CASE linkage and the Sigma handshake are still pending.
+Run [build-case-objects.sh](../ports/connectedhomeip/aros/build-case-objects.sh) with the pinned SDK checkout, its generated `zzz_generated/app-common` directory, the qualified hosted pair and the registered output directory. It applies the patches to copies and compiles `CASESession.cpp` and `SessionManager.cpp` to AROS objects. Pass the dedicated output directory from `build-aros.py --fabric` as a fifth argument to link `test-case-link`, which includes CASE, session transport, exchanges, MRP and the fabric storage bench. Run that binary as the fourth argument to [the three-boot storage runner](../tests/matter-storage/run.sh).
+
+The hosted configuration disables the ICD server and uses the session establishment delegate for completion. The AROS build omits the separate Device Layer event from `PairingSession::Finish` and runs System Layer lambda callbacks on the owner task. Address conversion uses the Roadshow-compatible vectors in AROSTCP's `bsdsocket.library`. Scoped interface lookups use the IPv6 snapshot for index-to-name and `SIOCGIFINDEX` for name-to-index, since the hosted stack does not implement `SIOCGIFNAME`.
+
+The linked binary passed the write, read and deleted phases across three hosted boots. The network bench also passed IPv6 text conversion, scoped interface lookups, UDP and owner-task lambda execution. The storage bench exercises the fabric with CASE linked into the executable. A Sigma handshake remains to be tested.
 
 ## Remaining controller work
 
 - Connect the SDK's general interface iterators to the native snapshot. The UDP bench already uses the snapshot to select its scoped IPv6 interface.
-- Link CASE and the session manager with the tested fabric table, certificate store and keystore, then exercise a Sigma handshake.
+- Run a Sigma handshake between two Matter peers and verify that the negotiated session carries encrypted application messages.
 - Use the [ME0 bench](express-me0.md) for native discovery and authenticated controller checks once the controller runs.

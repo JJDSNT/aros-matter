@@ -34,9 +34,10 @@ flags=(-std=gnu++17 -DCHIP_HAVE_CONFIG_H=1 '-DINET_UDP_END_POINT_IMPL_CONFIG_FIL
     "$repo/tests/ipv6/matter-udp-endpoint.cpp" "$build/src/inet/UDPEndPointImplSockets.cpp" \
     "$sdk/src/inet/UDPEndPoint.cpp" "$sdk/src/inet/IPAddress.cpp" "$sdk/src/inet/InetError.cpp" "$sdk/src/inet/IPPacketInfo.cpp" \
     "$sdk/src/system/SystemPacketBuffer.cpp" "$sdk/src/lib/support/CHIPMem.cpp" "$sdk/src/lib/support/CHIPMem-Malloc.cpp" \
-    "$sdk/src/system/SystemClock.cpp" "$sdk/src/system/SystemTimer.cpp" "$sdk/src/system/SystemError.cpp" \
+    "$sdk/src/system/SystemClock.cpp" "$sdk/src/system/SystemLayer.cpp" "$sdk/src/system/SystemTimer.cpp" "$sdk/src/system/SystemError.cpp" \
     "$sdk/src/system/SystemMutex.cpp" \
     "$sdk/src/lib/support/Pool.cpp" "$sdk/src/lib/core/ErrorStr.cpp" "$sdk/src/lib/support/TimeUtils.cpp" \
     "$sdk/src/lib/support/logging/TextOnlyLogging.cpp" "$repo/tests/crypto-host/host-glue/LoggingHost.cpp" \
-    "$port/SocketContext.cpp" "$port/TaskWakeup.cpp" "$port/TaskWorkQueue.cpp" "$port/InterfaceSnapshot.cpp" -lpthread
+    "$port/SocketContext.cpp" "$port/TaskWakeup.cpp" "$port/TaskWorkQueue.cpp" "$port/InterfaceSnapshot.cpp" \
+    "$port/InetInterfaceName.cpp" "$port/PlatformEventSupport.cpp" -lpthread
 echo "$build/matter-system-layer"

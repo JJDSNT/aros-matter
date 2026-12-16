@@ -1,0 +1,148 @@
+--- a/src/messaging/ReliableMessageContext.cpp
++++ b/src/messaging/ReliableMessageContext.cpp
+@@ -31,11 +31,9 @@
+ #include <messaging/Flags.h>
+ #include <messaging/ReliableMessageContext.h>
+ #include <messaging/ReliableMessageMgr.h>
+-#include <platform/PlatformManager.h>
+ #include <protocols/Protocols.h>
+ #include <protocols/secure_channel/Constants.h>
+
+-using namespace chip::DeviceLayer;
+
+ namespace chip {
+ namespace Messaging {
+--- a/src/messaging/ReliableMessageProtocolConfig.cpp
++++ b/src/messaging/ReliableMessageProtocolConfig.cpp
+@@ -25,7 +25,6 @@
+
+ #include <app/icd/server/ICDServerConfig.h>
+ #include <platform/CHIPDeviceConfig.h>
+-#include <platform/CHIPDeviceLayer.h>
+ #include <system/SystemClock.h>
+
+ #if CHIP_CONFIG_ENABLE_ICD_SERVER
+--- a/src/messaging/ReliableMessageMgr.cpp
++++ b/src/messaging/ReliableMessageMgr.cpp
+@@ -35,7 +35,6 @@
+ #include <messaging/Flags.h>
+ #include <messaging/ReliableMessageContext.h>
+ #include <messaging/ReliableMessageMgr.h>
+-#include <platform/ConnectivityManager.h>
+ #include <tracing/metric_event.h>
+
+ #if CHIP_CONFIG_ENABLE_ICD_SERVER
+--- a/src/protocols/secure_channel/PairingSession.cpp
++++ b/src/protocols/secure_channel/PairingSession.cpp
+@@ -23,8 +23,10 @@
+ #include <lib/core/TLVTypes.h>
+ #include <lib/support/SafeInt.h>
+ #include <lib/support/TypeTraits.h>
++#ifndef __AROS__
+ #include <platform/CHIPDeviceEvent.h>
+ #include <platform/PlatformManager.h>
++#endif
+ #include <transport/SessionManager.h>
+
+ namespace chip {
+@@ -81,6 +83,7 @@
+     if (err == CHIP_NO_ERROR)
+     {
+         VerifyOrDie(mSecureSessionHolder);
++#ifndef __AROS__
+         DeviceLayer::ChipDeviceEvent event{ .Type = DeviceLayer::DeviceEventType::kSecureSessionEstablished };
+         event.SecureSessionEstablished.TransportType = to_underlying(address.GetTransportType());
+         event.SecureSessionEstablished.SecureSessionType =
+@@ -92,6 +95,7 @@
+         {
+             ChipLogError(SecureChannel, "Failed to post Secure Session established event");
+         }
++#endif
+         // Make sure to null out mDelegate so we don't send it any other
+         // notifications.
+         auto * delegate = mDelegate;
+--- a/src/inet/IPAddress-StringFuncts.cpp
++++ b/src/inet/IPAddress-StringFuncts.cpp
+@@ -38,6 +38,10 @@
+ #include <arpa/inet.h>
+ #endif
+
++#ifdef __AROS__
++#include "SocketContext.h"
++#endif
++
+ namespace chip {
+ namespace Inet {
+
+@@ -73,6 +77,11 @@
+         NormalizeIp6ToLower(buf);
+     }
+ #elif CHIP_SYSTEM_CONFIG_USE_SOCKETS || CHIP_SYSTEM_CONFIG_USE_NETWORK_FRAMEWORK
++#ifdef __AROS__
++    matter::aros::SocketContext sockets;
++    if (!sockets.Open())
++        return nullptr;
++#endif
+     // socklen_t is sometimes signed, sometimes not, so the only safe way to do
+     // this is to promote everything to an unsigned type that's known to be big
+     // enough for everything, then cast back to uint32_t after taking the min.
+@@ -82,7 +91,11 @@
+     if (IsIPv4())
+     {
+         const void * addr = &Addr[3];
++#ifdef __AROS__
++        const char * s    = sockets.FormatAddress(AF_INET, addr, buf, static_cast<socklen_t>(bufSize));
++#else
+         const char * s    = inet_ntop(AF_INET, addr, buf, static_cast<socklen_t>(bufSize));
++#endif
+         // This cast is safe because |s| points into |buf| which is not const.
+         buf = const_cast<char *>(s);
+     }
+@@ -90,7 +103,11 @@
+ #endif // INET_CONFIG_ENABLE_IPV4
+     {
+         const void * addr = &Addr[0];
++#ifdef __AROS__
++        const char * s    = sockets.FormatAddress(AF_INET6, addr, buf, static_cast<socklen_t>(bufSize));
++#else
+         const char * s    = inet_ntop(AF_INET6, addr, buf, static_cast<socklen_t>(bufSize));
++#endif
+         // This cast is safe because |s| points into |buf| which is not const.
+         buf = const_cast<char *>(s);
+     }
+@@ -134,6 +151,11 @@
+
+ bool IPAddress::FromString(const char * str, IPAddress & output)
+ {
++#ifdef __AROS__
++    matter::aros::SocketContext sockets;
++    if (!sockets.Open())
++        return false;
++#endif
+ #if INET_CONFIG_ENABLE_IPV4
+     if (strchr(str, ':') == nullptr)
+     {
+@@ -143,7 +165,11 @@
+             return false;
+ #elif CHIP_SYSTEM_CONFIG_USE_SOCKETS || CHIP_SYSTEM_CONFIG_USE_NETWORK_FRAMEWORK
+         struct in_addr ipv4Addr;
++#ifdef __AROS__
++        if (sockets.ParseAddress(AF_INET, str, &ipv4Addr) < 1)
++#else
+         if (inet_pton(AF_INET, str, &ipv4Addr) < 1)
++#endif
+             return false;
+ #endif // !CHIP_SYSTEM_CONFIG_USE_LWIP
+         output = IPAddress(ipv4Addr);
+@@ -157,7 +183,11 @@
+             return false;
+ #elif CHIP_SYSTEM_CONFIG_USE_SOCKETS || CHIP_SYSTEM_CONFIG_USE_NETWORK_FRAMEWORK
+         struct in6_addr ipv6Addr;
++#ifdef __AROS__
++        if (sockets.ParseAddress(AF_INET6, str, &ipv6Addr) < 1)
++#else
+         if (inet_pton(AF_INET6, str, &ipv6Addr) < 1)
++#endif
+             return false;
+ #elif CHIP_SYSTEM_CONFIG_USE_OPENTHREAD_ENDPOINT
+         otIp6Address ipv6Addr;

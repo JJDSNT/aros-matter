@@ -6,7 +6,10 @@
 #include <memory>
 #include <net/if.h>
 #include <new>
+// AROSTCP exposes the address conversion vectors through its Roadshow ABI.
+#define __CONFIG_ROADSHOW__
 #include <proto/bsdsocket.h>
+#undef __CONFIG_ROADSHOW__
 #include <proto/exec.h>
 #include <sys/ioctl.h>
 
@@ -119,16 +122,14 @@ int SocketContext::Control(int fd, unsigned long request, void *argument) const
     return __IoctlSocket_WB(mBase, fd, request, static_cast<char *>(argument));
 }
 
-int SocketContext::InterfaceName(int fd, unsigned int index, char *name) const
+const char *SocketContext::FormatAddress(int family, const void *address, char *text, socklen_t size) const
 {
-    ifreq request{};
-    request.ifr_index = index;
-    const int result = Control(fd, SIOCGIFNAME, &request);
-    if (result == 0) {
-        std::memcpy(name, request.ifr_name, sizeof(request.ifr_name));
-        name[sizeof(request.ifr_name) - 1] = '\0';
-    }
-    return result;
+    return __inet_ntop_WB(mBase, family, const_cast<void *>(address), text, size);
+}
+
+int SocketContext::ParseAddress(int family, const char *text, void *address) const
+{
+    return __inet_pton_WB(mBase, family, text, address);
 }
 
 int SocketContext::Send(int fd, const msghdr &message, int flags) const
