@@ -31,7 +31,10 @@ if [[ ${6:-} == --handshake ]]; then
     sed 's/^#define INET_CONFIG_ENABLE_IPV4 1$/#define INET_CONFIG_ENABLE_IPV4 0/' \
         "$repo/tests/crypto-host/gen/inet/InetBuildConfig.h" >"$build/generated/inet/InetBuildConfig.h"
     udp_sources=("$build/src/inet/UDPEndPointImplSockets.cpp" "$sdk/src/inet/"{UDPEndPoint,InetError,IPPacketInfo}.cpp
-                 "$sdk/src/transport/raw/UDP.cpp" "$repo/tests/ipv6/matter-case.cpp")
+                 "$sdk/src/transport/raw/UDP.cpp" "$sdk/src/protocols/secure_channel/PASESession.cpp"
+                 "$sdk/src/setup_payload/"{SetupPayload,ManualSetupPayloadParser,QRCodeSetupPayloadParser,Base38Decode}.cpp
+                 "$sdk/src/lib/core/TLVUtilities.cpp" "$sdk/src/lib/support/verhoeff/"{Verhoeff,Verhoeff10}.cpp
+                 "$repo/tests/ipv6/matter-case.cpp")
 fi
 
 flags=(-std=gnu++17 -DCHIP_HAVE_CONFIG_H=1 -include "$port/ArosSocketHeaders.h"

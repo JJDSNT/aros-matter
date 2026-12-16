@@ -11,6 +11,8 @@
 #include <protocols/echo/Echo.h>
 #include <protocols/secure_channel/CASESession.h>
 #include <protocols/secure_channel/MessageCounterManager.h>
+#include <protocols/secure_channel/PASESession.h>
+#include <setup_payload/ManualSetupPayloadParser.h>
 #include <system/SystemLayerImplSelect.h>
 #include <transport/TransportMgrBase.h>
 #include <transport/raw/UDP.h>
@@ -44,13 +46,21 @@ bool Check(CHIP_ERROR err, const char *stage)
 struct Peer {
     explicit Peer(const char *directory) : storage(directory) {}
 
-    bool Init(LayerImplSelect &layer, Inet::UDPEndPointManagerImpl &endpoints,
-              TestOnlyLocalCertificateAuthority &ca, NodeId node)
+    bool Init(LayerImplSelect &layer, Inet::UDPEndPointManagerImpl &endpoints)
     {
         if (!Check(keys.Init(&storage), "keystore") ||
             !Check(certs.Init(&storage), "certificate store") ||
             !Check(fabrics.Init({&storage, &keys, &certs}), "fabric table"))
             return false;
+        Transport::UdpListenParameters udpParams(&endpoints);
+        udpParams.SetListenPort(0);
+        return Check(udp.Init(udpParams), "UDP listen") && Check(transport.Init(&udp), "transport") &&
+            Check(sessions.Init(&layer, &transport, &counters, &storage, &fabrics, sessionKeys), "session manager") &&
+            Check(exchanges.Init(&sessions), "exchange manager") && Check(counters.Init(&exchanges), "message counters");
+    }
+
+    bool Provision(TestOnlyLocalCertificateAuthority &ca, NodeId node)
+    {
         uint8_t csrBuffer[Crypto::kMIN_CSR_Buffer_Size]{};
         MutableByteSpan csr(csrBuffer);
         if (!Check(fabrics.AllocatePendingOperationalKey(NullOptional, csr), "CSR") ||
@@ -65,14 +75,9 @@ struct Peer {
         uint8_t compressedBytes[sizeof(uint64_t)]{};
         MutableByteSpan compressed(compressedBytes);
         const auto *fabric = fabrics.FindFabricWithIndex(index);
-        Transport::UdpListenParameters udpParams(&endpoints);
-        udpParams.SetListenPort(0);
         return fabric != nullptr && Check(groups.Init(), "group data") &&
             Check(fabric->GetCompressedFabricIdBytes(compressed), "compressed fabric ID") &&
-            Check(SetSingleIpkEpochKey(&groups, index, ByteSpan(kIpk), compressed), "install IPK") &&
-            Check(udp.Init(udpParams), "UDP listen") && Check(transport.Init(&udp), "transport") &&
-            Check(sessions.Init(&layer, &transport, &counters, &storage, &fabrics, sessionKeys), "session manager") &&
-            Check(exchanges.Init(&sessions), "exchange manager") && Check(counters.Init(&exchanges), "message counters");
+            Check(SetSingleIpkEpochKey(&groups, index, ByteSpan(kIpk), compressed), "install IPK");
     }
 
     ~Peer()
@@ -104,12 +109,12 @@ struct Established : SessionEstablishmentDelegate {
     void OnSessionEstablished(const SessionHandle &session) override { holder.Grab(session); }
     void OnSessionEstablishmentError(CHIP_ERROR error, SessionEstablishmentStage stage) override
     {
-        std::printf("CASE failed at stage %u\n", static_cast<unsigned>(stage));
-        Check(error, "CASE establishment");
-        failed = true;
+        std::printf("Session establishment ended at stage %u (0x%lx)\n",
+                    static_cast<unsigned>(stage), static_cast<unsigned long>(error.AsInteger()));
+        failure = error;
     }
     SessionHolder holder;
-    bool failed = false;
+    CHIP_ERROR failure = CHIP_NO_ERROR;
 };
 
 struct EchoExchange : ExchangeDelegate, UnsolicitedMessageHandler {
@@ -154,16 +159,97 @@ bool PollUntil(LayerImplSelect &layer, Done done)
     return !expired && done();
 }
 
+Optional<SessionHandle> NewUnauthenticatedSession(Peer &initiator, Peer &responder)
+{
+    in6_addr loopback{};
+    loopback.s6_addr[15] = 1;
+    const auto address = Transport::PeerAddress::UDP(Inet::IPAddress(loopback), responder.udp.GetBoundPort());
+    return initiator.sessions.CreateUnauthenticatedSession(address, GetDefaultMRPConfig());
+}
+
+bool CheckEcho(LayerImplSelect &layer, Peer &initiator, Peer &responder, const SessionHandle &session)
+{
+    EchoExchange echo;
+    const auto request = Echo::MsgType::EchoRequest;
+    auto payload = Packet::NewWithData(kPayload, sizeof(kPayload));
+    if (payload.IsNull() ||
+        !Check(responder.exchanges.RegisterUnsolicitedMessageHandlerForType(request, &echo), "register echo"))
+        return false;
+    auto *exchange = initiator.exchanges.NewContext(session, &echo);
+    const bool passed = exchange != nullptr &&
+        Check(exchange->SendMessage(request, std::move(payload), SendMessageFlags::kExpectResponse), "send echo") &&
+        PollUntil(layer, [&] { return echo.receivedResponse || echo.failed; }) &&
+        echo.receivedRequest && echo.receivedResponse;
+    static_cast<void>(responder.exchanges.UnregisterUnsolicitedMessageHandlerForType(request));
+    initiator.exchanges.CloseAllContextsForDelegate(&echo);
+    responder.exchanges.CloseAllContextsForDelegate(&echo);
+    return passed;
+}
+
+bool ExchangeWithPase(LayerImplSelect &layer, Peer &initiator, Peer &responder, bool wrongPin)
+{
+    constexpr uint32_t kIterations = 1000;
+    constexpr uint8_t kSalt[16] = {0x4d, 0x45, 0x33};
+    uint32_t pin = 20202021; // Disposable test setup code.
+    SetupPayload payload;
+    if (!Check(ManualSetupPayloadParser("34970112332").populatePayload(payload), "parse manual setup code") ||
+        payload.setUpPINCode != pin)
+        return false;
+    Crypto::Spake2pVerifier verifier;
+    if (!Check(PASESession::GeneratePASEVerifier(verifier, kIterations, ByteSpan(kSalt), false, pin), "generate verifier"))
+        return false;
+
+    Established client, server;
+    PASESession initiate, accept;
+    const auto request = SecureChannel::MsgType::PBKDFParamRequest;
+    const auto mrp = MakeOptional(GetDefaultMRPConfig());
+    if (!Check(responder.exchanges.RegisterUnsolicitedMessageHandlerForType(request, &accept), "register PBKDF request"))
+        return false;
+    const bool passed = [&] {
+        if (!Check(accept.WaitForPairing(responder.sessions, verifier, kIterations, ByteSpan(kSalt), mrp, &server),
+                   "prepare PASE responder"))
+            return false;
+        auto session = NewUnauthenticatedSession(initiator, responder);
+        if (!session.HasValue())
+            return false;
+        auto *exchange = initiator.exchanges.NewContext(session.Value(), &initiate);
+        if (exchange == nullptr ||
+            !Check(initiate.Pair(initiator.sessions, payload.setUpPINCode + (wrongPin ? 1 : 0), mrp, exchange, &client),
+                   "start PASE"))
+            return false;
+        if (!PollUntil(layer, [&] {
+                return (client.holder && server.holder) ||
+                    (wrongPin ? client.failure != CHIP_NO_ERROR && server.failure != CHIP_NO_ERROR
+                              : client.failure != CHIP_NO_ERROR || server.failure != CHIP_NO_ERROR);
+            }))
+            return false;
+        if (wrongPin) {
+            return !client.holder && !server.holder && client.failure == CHIP_ERROR_INTERNAL &&
+                server.failure == CHIP_ERROR_INVALID_PASE_PARAMETER;
+        }
+        return client.holder && server.holder && client.holder->IsSecureSession() && server.holder->IsSecureSession() &&
+            client.holder->AsSecureSession()->IsPASESession() &&
+            server.holder->AsSecureSession()->IsPASESession() &&
+            CheckEcho(layer, initiator, responder, client.holder.Get().Value());
+    }();
+    static_cast<void>(responder.exchanges.UnregisterUnsolicitedMessageHandlerForType(request));
+    initiate.Clear();
+    accept.Clear();
+    initiator.sessions.ExpireAllSecureSessions();
+    responder.sessions.ExpireAllSecureSessions();
+    if (passed)
+        std::puts(wrongPin ? "PASS PASE rejected incorrect setup PIN" : "PASS PASE encrypted echo over IPv6 UDP");
+    return passed;
+}
+
 bool ExchangeWithCase(LayerImplSelect &layer, Peer &initiator, Peer &responder)
 {
     Established client, server;
     CASESession initiate, accept;
-    EchoExchange echo;
     initiate.SetGroupDataProvider(&initiator.groups);
     accept.SetGroupDataProvider(&responder.groups);
     const auto mrp = GetDefaultMRPConfig();
     const auto sigma1 = SecureChannel::MsgType::CASE_Sigma1;
-    const auto request = Echo::MsgType::EchoRequest;
     if (!Check(responder.exchanges.RegisterUnsolicitedMessageHandlerForType(sigma1, &accept), "register Sigma1"))
         return false;
 
@@ -171,10 +257,7 @@ bool ExchangeWithCase(LayerImplSelect &layer, Peer &initiator, Peer &responder)
         if (!Check(accept.PrepareForSessionEstablishment(responder.sessions, &responder.fabrics, nullptr, nullptr,
                                                         &server, ScopedNodeId(), MakeOptional(mrp)), "prepare responder"))
             return false;
-        in6_addr loopback{};
-        loopback.s6_addr[15] = 1;
-        auto peer = Transport::PeerAddress::UDP(Inet::IPAddress(loopback), responder.udp.GetBoundPort());
-        auto unauthenticated = initiator.sessions.CreateUnauthenticatedSession(peer, mrp);
+        auto unauthenticated = NewUnauthenticatedSession(initiator, responder);
         if (!unauthenticated.HasValue())
             return false;
         auto *exchange = initiator.exchanges.NewContext(unauthenticated.Value(), &initiate);
@@ -183,27 +266,15 @@ bool ExchangeWithCase(LayerImplSelect &layer, Peer &initiator, Peer &responder)
                                             exchange, nullptr, nullptr, &client, MakeOptional(mrp)), "start CASE"))
             return false;
 
-        if (!PollUntil(layer, [&] { return (client.holder && server.holder) || client.failed || server.failed; }) ||
+        if (!PollUntil(layer, [&] { return (client.holder && server.holder) || client.failure != CHIP_NO_ERROR || server.failure != CHIP_NO_ERROR; }) ||
             !client.holder || !server.holder || client.holder->GetPeer() != ScopedNodeId(kResponder, initiator.index) ||
             server.holder->GetPeer() != ScopedNodeId(kInitiator, responder.index))
             return false;
         std::puts("PASS CASE Sigma established mutually authenticated sessions");
 
-        auto payload = Packet::NewWithData(kPayload, sizeof(kPayload));
-        if (payload.IsNull() ||
-            !Check(responder.exchanges.RegisterUnsolicitedMessageHandlerForType(request, &echo), "register echo"))
-            return false;
-        auto *secure = initiator.exchanges.NewContext(client.holder.Get().Value(), &echo);
-        if (secure == nullptr)
-            return false;
-        return Check(secure->SendMessage(request, std::move(payload), SendMessageFlags::kExpectResponse), "send echo") &&
-            PollUntil(layer, [&] { return echo.receivedResponse || echo.failed; }) &&
-            echo.receivedRequest && echo.receivedResponse;
+        return CheckEcho(layer, initiator, responder, client.holder.Get().Value());
     }();
-    static_cast<void>(responder.exchanges.UnregisterUnsolicitedMessageHandlerForType(request));
     static_cast<void>(responder.exchanges.UnregisterUnsolicitedMessageHandlerForType(sigma1));
-    initiator.exchanges.CloseAllContextsForDelegate(&echo);
-    responder.exchanges.CloseAllContextsForDelegate(&echo);
     accept.Clear();
     initiate.Clear();
     // If the guard timer expired, let outstanding Sigma work finish while both peers still exist.
@@ -224,8 +295,12 @@ bool Run()
     const bool passed = initialized && [&] {
         TestOnlyLocalCertificateAuthority ca;
         Peer initiator("SYS:out/initiator"), responder("SYS:out/responder");
-        return Check(ca.Init().GetStatus(), "test CA") && initiator.Init(layer, endpoints, ca, kInitiator) &&
-            responder.Init(layer, endpoints, ca, kResponder) && ExchangeWithCase(layer, initiator, responder);
+        return initiator.Init(layer, endpoints) && responder.Init(layer, endpoints) &&
+            ExchangeWithPase(layer, initiator, responder, true) &&
+            ExchangeWithPase(layer, initiator, responder, false) &&
+            initiator.fabrics.FabricCount() == 0 && responder.fabrics.FabricCount() == 0 &&
+            Check(ca.Init().GetStatus(), "test CA") && initiator.Provision(ca, kInitiator) &&
+            responder.Provision(ca, kResponder) && ExchangeWithCase(layer, initiator, responder);
     }();
     if (initialized)
         endpoints.Shutdown();
