@@ -8,6 +8,7 @@
 
 #include <algorithm>
 #include <cstring>
+#include <functional>
 #include <proto/dnssd.h>
 #include <proto/exec.h>
 
@@ -47,12 +48,15 @@ public:
         constexpr uint8_t commissioningTxt[] = {6, 'D', '=', '3', '8', '4', '0', 4, 'C', 'M', '=', '1'};
         constexpr uint8_t operationalTxt[] = {7, 'S', 'I', 'I', '=', '5', '0', '0'};
         const ByteSpan txt = type == MatterService::Commissionable ? ByteSpan(commissioningTxt) : ByteSpan(operationalTxt);
+        const Tag subtype = type == MatterService::Commissionable ? static_cast<Tag>(DNSSD_Subtype) : TAG_IGNORE;
         TagItem tags[] = {
             {DNSSD_Interface, address.index},
             {DNSSD_Host, reinterpret_cast<IPTR>("matter-session-bench")},
             {DNSSD_HostAddress, reinterpret_cast<IPTR>(&native)},
             {DNSSD_TXT, reinterpret_cast<IPTR>(txt.data())},
             {DNSSD_TXTLength, txt.size()},
+            {subtype, reinterpret_cast<IPTR>("_S15")},
+            {subtype, reinterpret_cast<IPTR>("_L3840")},
             {TAG_DONE, 0},
         };
         DNSSDOperationRef operation = nullptr;
@@ -68,8 +72,7 @@ private:
     MsgPort *port = nullptr;
 };
 
-CHIP_ERROR DiscoverBenchPeer(System::LayerImplSelect &layer, MatterService type, const char *name, uint16_t port,
-                            const SetupDiscriminator *discriminator, Transport::PeerAddress &destination)
+CHIP_ERROR BenchLink(System::LayerImplSelect &layer, IPv6InterfaceAddress &address)
 {
     std::vector<IPv6InterfaceAddress> interfaces;
     VerifyOrReturnError(ReadIPv6Interfaces(layer.GetArosSocketContext(), interfaces), CHIP_ERROR_INTERNAL);
@@ -77,9 +80,19 @@ CHIP_ERROR DiscoverBenchPeer(System::LayerImplSelect &layer, MatterService type,
         return std::strcmp(entry.name, "eth0") == 0 && IN6_IS_ADDR_LINKLOCAL(&entry.address.sin6_addr);
     });
     VerifyOrReturnError(link != interfaces.end(), CHIP_ERROR_NOT_FOUND);
+    address = *link;
+    return CHIP_NO_ERROR;
+}
 
+constexpr char kCommissionableName[] = "A101000000000001";
+
+CHIP_ERROR DiscoverBenchPeer(System::LayerImplSelect &layer, MatterService type, const char *name, uint16_t port,
+                            const SetupDiscriminator *discriminator, Transport::PeerAddress &destination)
+{
+    IPv6InterfaceAddress address{};
+    ReturnErrorOnFailure(BenchLink(layer, address));
     Advertisement advertisement;
-    ReturnErrorOnFailure(advertisement.Register(type, name, port, *link));
+    ReturnErrorOnFailure(advertisement.Register(type, name, port, address));
     std::vector<MatterServiceInstance> instances;
     ReturnErrorOnFailure(BrowseMatterServices(type, 2500ms, instances));
     for (const auto &instance : instances) {
@@ -105,7 +118,17 @@ CHIP_ERROR DiscoverCommissionableBenchPeer(chip::System::LayerImplSelect &layer,
                                            const chip::SetupDiscriminator &discriminator,
                                            chip::Transport::PeerAddress &destination)
 {
-    return DiscoverBenchPeer(layer, MatterService::Commissionable, "A101000000000001", port, &discriminator, destination);
+    return DiscoverBenchPeer(layer, MatterService::Commissionable, kCommissionableName, port, &discriminator, destination);
+}
+
+CHIP_ERROR WithCommissionableBenchAdvertisement(chip::System::LayerImplSelect &layer, uint16_t port,
+                                                const std::function<CHIP_ERROR()> &serve)
+{
+    IPv6InterfaceAddress address{};
+    ReturnErrorOnFailure(BenchLink(layer, address));
+    Advertisement advertisement;
+    ReturnErrorOnFailure(advertisement.Register(MatterService::Commissionable, kCommissionableName, port, address));
+    return serve();
 }
 
 CHIP_ERROR DiscoverOperationalBenchPeer(chip::System::LayerImplSelect &layer, uint16_t port, const chip::PeerId &peer,

@@ -21,12 +21,15 @@
 
 #include <cstdio>
 #include <cstring>
+#include <functional>
 
 CHIP_ERROR DiscoverCommissionableBenchPeer(chip::System::LayerImplSelect &layer, uint16_t port,
                                            const chip::SetupDiscriminator &discriminator,
                                            chip::Transport::PeerAddress &destination);
 CHIP_ERROR DiscoverOperationalBenchPeer(chip::System::LayerImplSelect &layer, uint16_t port, const chip::PeerId &peer,
                                         chip::Transport::PeerAddress &destination);
+CHIP_ERROR WithCommissionableBenchAdvertisement(chip::System::LayerImplSelect &layer, uint16_t port,
+                                                const std::function<CHIP_ERROR()> &serve);
 
 namespace {
 
@@ -164,11 +167,11 @@ struct EchoExchange : ExchangeDelegate, UnsolicitedMessageHandler {
 };
 
 template <class Done>
-bool PollUntil(LayerImplSelect &layer, Done done)
+bool PollUntil(LayerImplSelect &layer, Done done, Clock::Timeout deadline = Clock::Milliseconds32(8000))
 {
     bool expired = false;
     const auto timeout = [](Layer *, void *arg) { *static_cast<bool *>(arg) = true; };
-    if (!Check(layer.StartTimer(Clock::Milliseconds32(8000), timeout, &expired), "start guard timer"))
+    if (!Check(layer.StartTimer(deadline, timeout, &expired), "start guard timer"))
         return false;
     while (!done() && !expired) {
         layer.PrepareEvents();
@@ -325,7 +328,46 @@ bool ExchangeWithCase(LayerImplSelect &layer, Peer &initiator, Peer &responder, 
     return passed;
 }
 
-bool Run(bool restored)
+bool ServeExternalPase(LayerImplSelect &layer, Inet::UDPEndPointManagerImpl &endpoints)
+{
+    Peer responder("SYS:out/responder");
+    if (!responder.Init(layer, endpoints))
+        return false;
+    constexpr uint32_t iterations = 1000;
+    constexpr uint8_t salt[16] = {0x4d, 0x45, 0x33};
+    uint32_t pin = 20202021;
+    Crypto::Spake2pVerifier verifier;
+    if (!Check(PASESession::GeneratePASEVerifier(verifier, iterations, ByteSpan(salt), false, pin), "interop verifier"))
+        return false;
+    Established server;
+    PASESession accept;
+    const auto request = SecureChannel::MsgType::PBKDFParamRequest;
+    if (!Check(responder.exchanges.RegisterUnsolicitedMessageHandlerForType(request, &accept), "interop PBKDF handler"))
+        return false;
+    const CHIP_ERROR result = WithCommissionableBenchAdvertisement(layer, responder.udp.GetBoundPort(), [&]() -> CHIP_ERROR {
+        ReturnErrorOnFailure(accept.WaitForPairing(responder.sessions, verifier, iterations, ByteSpan(salt),
+                                                   MakeOptional(GetDefaultMRPConfig()), &server));
+        std::puts("READY AROS PASE responder");
+        std::fflush(stdout);
+        VerifyOrReturnError(PollUntil(layer, [&] { return server.holder || server.failure != CHIP_NO_ERROR; },
+                                      Clock::Milliseconds32(30000)), CHIP_ERROR_TIMEOUT);
+        ReturnErrorOnFailure(server.failure);
+        VerifyOrReturnError(server.holder && server.holder->IsSecureSession() &&
+                            server.holder->AsSecureSession()->IsPASESession() &&
+                            server.holder->AsSecureSession()->GetPeerAddress().GetIPAddress().IsIPv6LinkLocal(),
+                            CHIP_ERROR_INTERNAL);
+        return CHIP_NO_ERROR;
+    });
+    static_cast<void>(responder.exchanges.UnregisterUnsolicitedMessageHandlerForType(request));
+    accept.Clear();
+    responder.sessions.ExpireAllSecureSessions();
+    if (!Check(result, "external PASE"))
+        return false;
+    std::puts("PASS AROS established PASE with the Linux reference commissioner");
+    return true;
+}
+
+bool Run(bool restored, bool external)
 {
     LayerImplSelect layer;
     if (!Check(layer.Init(), "system layer"))
@@ -333,6 +375,8 @@ bool Run(bool restored)
     Inet::UDPEndPointManagerImpl endpoints;
     const bool initialized = Check(endpoints.Init(layer), "endpoint manager");
     const bool passed = initialized && [&] {
+        if (external)
+            return ServeExternalPase(layer, endpoints);
         TestOnlyLocalCertificateAuthority ca;
         Peer initiator("SYS:out/initiator"), responder("SYS:out/responder"), other("SYS:out/other");
         CommissioningBench commissioning(layer, responder.fabrics, responder.groups);
@@ -403,12 +447,14 @@ bool Run(bool restored)
 int main(int argc, char **argv)
 {
     const bool restored = argc == 2 && std::strcmp(argv[1], "restore") == 0;
-    if (argc != 1 && !restored)
+    const bool external = argc == 2 && std::strcmp(argv[1], "external-pase") == 0;
+    if (argc != 1 && !restored && !external)
         return 20;
     if (!Check(chip::Platform::MemoryInit(), "CHIP memory"))
         return 20;
-    const bool passed = Run(restored);
+    const bool passed = Run(restored, external);
     chip::Platform::MemoryShutdown();
-    std::puts(passed ? "PASS CASE encrypted echo over IPv6 UDP" : "FAIL CASE bench");
+    if (!external || !passed)
+        std::puts(passed ? "PASS CASE encrypted echo over IPv6 UDP" : "FAIL Matter session bench");
     return passed ? 0 : 20;
 }

@@ -78,6 +78,12 @@ The bench uses the SDK's in-memory ACL delegate with `DefaultAclStorage` backed 
 
 The bench serves a subset of the commissioning commands with a dedicated responder. Its timer and rollback use the AROS System Layer and the SDK fabric and group stores. Production integration of the full General Commissioning server, discovery, production trust and revocation, and interoperability with a separate device remain to be tested.
 
+### Linux reference PASE
+
+[run-matter-pase-interop.sh](../tests/ipv6/run-matter-pase-interop.sh) starts an AROS responder and the Linux `chip-tool` reference commissioner on opposite sides of a private TAP. The reference binary is the `v1.5.1.0+snap` build recorded in [ME0](express-me0.md). Pass the handshake binary, the Linux executable, the qualified hosted pair and a registered output directory. The AROS responder advertises the commissioning instance and discriminator subtypes. The Linux commissioner discovers it and completes `pairing code-paseonly` with the disposable manual setup code. Both peers report PASE success.
+
+The interoperability test ends at PASE. Attestation, fabric installation and CASE with an independent commissioning implementation remain to be tested.
+
 ### Operational OnOff control
 
 In the second boot, the administrator reads the root Descriptor `PartsList` and probes each listed endpoint's `ServerList`. The first endpoint serves Descriptor only. The controller discovers OnOff on the second endpoint and uses the returned ID to read `OnOff`, invoke `On`, `Toggle` twice and `Off`, and read the expected state after each command.
