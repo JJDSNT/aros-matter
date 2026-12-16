@@ -1,0 +1,9 @@
+# ME2 — native Matter discovery
+
+[MatterDiscovery](../ports/connectedhomeip/aros/MatterDiscovery.h) uses AROS `dnssd.library` to browse `_matterc._udp` and `_matter._tcp`. Browse results carry the instance label and interface. Resolution is constrained to that interface and returns the SRV host and port, addresses on that link, and TXT metadata parsed by connectedhomeip. The functions are synchronous and bounded for use from an owning AROS task.
+
+The hosted test uses a Linux peer on an isolated TAP. It checks commissioning TXT fields and a scoped IPv6 address, then resolves an operational service and sends a UDP echo to the advertised address, scope and port. Both services are synthetic. The operational echo establishes reachability of the resolved destination.
+
+Build with [build-discovery-test.sh](../ports/connectedhomeip/aros/build-discovery-test.sh), passing the pinned connectedhomeip checkout, qualified hosted pair and registered output directory. Run [run-matter-discovery.sh](../tests/ipv6/run-matter-discovery.sh) with the resulting binary, pair and output directory.
+
+The controller still needs to feed discovery results into PASE and CASE and validate those flows with the S505D. The [ME0 LAN notes](express-me0.md) record the WSL multicast workaround used with the physical dimmer.
