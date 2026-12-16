@@ -80,7 +80,9 @@ The bench serves a subset of the commissioning commands with a dedicated respond
 
 ### Operational OnOff control
 
-In the second boot, the administrator reads the `OnOff` attribute on endpoint 1, invokes `On`, `Toggle` twice and `Off`, and reads the expected state after each command. The test uses the SDK's Invoke and Read/Report messages over CASE. A second CASE node from the same fabric receives `UnsupportedAccess` for both the invoke and the read. The responder keeps a simulated light state in memory. This test uses a fixed endpoint and leaves endpoint discovery and control of a physical device for the interoperability bench.
+In the second boot, the administrator reads the root Descriptor `PartsList` and probes each listed endpoint's `ServerList`. The first endpoint serves Descriptor only. The controller discovers OnOff on the second endpoint and uses the returned ID to read `OnOff`, invoke `On`, `Toggle` twice and `Off`, and read the expected state after each command.
+
+The test uses the SDK's Invoke and Read/Report messages over CASE. A second CASE node from the same fabric receives `UnsupportedAccess` for both the invoke and the read on that endpoint. The responder keeps a simulated light state in memory. LAN discovery and control of a physical device remain for the interoperability bench.
 
 ## Remaining controller work
 

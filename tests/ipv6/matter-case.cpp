@@ -263,8 +263,9 @@ bool ExchangeWithPase(LayerImplSelect &layer, Peer &initiator, Peer &responder, 
 }
 
 bool ExchangeWithCase(LayerImplSelect &layer, Peer &initiator, Peer &responder, CommissioningBench &commissioning,
-                      NodeId initiatorNode, bool administrator, bool restored = false)
+                      NodeId initiatorNode, bool administrator, EndpointId *discovered = nullptr)
 {
+    const bool restored = discovered != nullptr;
     Established client, server;
     CASESession initiate, accept;
     initiate.SetGroupDataProvider(&initiator.groups);
@@ -296,19 +297,19 @@ bool ExchangeWithCase(LayerImplSelect &layer, Peer &initiator, Peer &responder, 
             return CheckCommissioningAccessDenied(commissioning, initiator.exchanges, responder.exchanges,
                                                   client.holder.Get().Value()) &&
                 (!restored || CheckLightControl(commissioning, initiator.exchanges, responder.exchanges,
-                                                client.holder.Get().Value(), false));
+                                                client.holder.Get().Value(), false, *discovered));
         std::puts("PASS CASE Sigma established mutually authenticated sessions");
         return CompleteCommissioning(commissioning, initiator.exchanges, responder.exchanges,
                                      client.holder.Get().Value(), restored) &&
             (!restored || CheckLightControl(commissioning, initiator.exchanges, responder.exchanges,
-                                            client.holder.Get().Value(), true)) &&
+                                            client.holder.Get().Value(), true, *discovered)) &&
             CheckEcho(layer, initiator, responder, client.holder.Get().Value());
     }();
     static_cast<void>(responder.exchanges.UnregisterUnsolicitedMessageHandlerForType(sigma1));
     accept.Clear();
     initiate.Clear();
     // If the guard timer expired, let outstanding Sigma work finish while both peers still exist.
-    if (!passed || administrator)
+    if (!passed || administrator != restored)
         layer.GetArosWorkQueue().Close();
     // Close any timed-out exchange before its delegate goes out of scope.
     initiator.sessions.ExpireAllSecureSessions();
@@ -333,11 +334,12 @@ bool Run(bool restored)
 
         if (restored) {
             size_t count = 0;
+            EndpointId discovered = kInvalidEndpointId;
             return initiator.Restore(kInitiator) && responder.Restore(kResponder) && other.Restore(kOtherNode) &&
                 Check(commissioning.accessControl.GetEntryCount(responder.index, count), "read restored ACL") &&
                 count == 1 &&
-                ExchangeWithCase(layer, other, responder, commissioning, kOtherNode, false, true) &&
-                ExchangeWithCase(layer, initiator, responder, commissioning, kInitiator, true, true);
+                ExchangeWithCase(layer, initiator, responder, commissioning, kInitiator, true, &discovered) &&
+                ExchangeWithCase(layer, other, responder, commissioning, kOtherNode, false, &discovered);
         }
 
         if (!ExchangeWithPase(layer, initiator, responder, commissioning, ca, 0, true) ||

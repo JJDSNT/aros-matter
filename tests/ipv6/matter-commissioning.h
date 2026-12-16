@@ -56,4 +56,5 @@ bool CheckCommissioningAccessDenied(CommissioningBench &installation, chip::Mess
                                     chip::Messaging::ExchangeManager &server, const chip::SessionHandle &session);
 
 bool CheckLightControl(CommissioningBench &installation, chip::Messaging::ExchangeManager &client,
-                       chip::Messaging::ExchangeManager &server, const chip::SessionHandle &session, bool administrator);
+                       chip::Messaging::ExchangeManager &server, const chip::SessionHandle &session, bool administrator,
+                       chip::EndpointId &endpoint);
