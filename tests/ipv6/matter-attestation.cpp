@@ -11,6 +11,8 @@
 #include <credentials/CHIPCert.h>
 #include <credentials/DeviceAttestationConstructor.h>
 #include <credentials/DeviceAttestationVendorReserved.h>
+#include <credentials/GroupDataProvider.h>
+#include <credentials/TestOnlyLocalCertificateAuthority.h>
 #include <credentials/attestation_verifier/DefaultDeviceAttestationVerifier.h>
 #include <credentials/examples/DeviceAttestationCredsExample.h>
 #include <platform/CHIPDeviceConfig.h>
@@ -53,7 +55,8 @@ CHIP_ERROR EncodeCommand(CommandDataIB::Builder &command, Writer &writer, const 
     return command.EndOfCommandDataIB();
 }
 
-CHIP_ERROR ReadPath(CommandDataIB::Parser &command, CommandId &id)
+template <class Parser>
+CHIP_ERROR ReadPath(Parser &command, CommandId &id)
 {
     CommandPathIB::Parser path;
     ConcreteCommandPath concrete;
@@ -64,8 +67,8 @@ CHIP_ERROR ReadPath(CommandDataIB::Parser &command, CommandId &id)
     return CHIP_NO_ERROR;
 }
 
-template <class Response>
-CHIP_ERROR SendResponse(ExchangeContext &exchange, const Response &response)
+template <class Encode>
+CHIP_ERROR SendInvokeReply(ExchangeContext &exchange, Encode encode)
 {
     auto packet = PacketBufferHandle::New(1024);
     VerifyOrReturnError(!packet.IsNull(), CHIP_ERROR_NO_MEMORY);
@@ -75,8 +78,7 @@ CHIP_ERROR SendResponse(ExchangeContext &exchange, const Response &response)
     ReturnErrorOnFailure(message.Init(&writer));
     auto &responses = message.SuppressResponse(false).CreateInvokeResponses();
     auto &entry = responses.CreateInvokeResponse();
-    DataModel::FabricAwareTLVWriter responseWriter(writer, exchange.GetSessionHandle()->GetFabricIndex());
-    ReturnErrorOnFailure(EncodeCommand(entry.CreateCommand(), responseWriter, response));
+    ReturnErrorOnFailure(encode(entry, writer));
     ReturnErrorOnFailure(entry.EndOfInvokeResponseIB());
     ReturnErrorOnFailure(responses.EndOfInvokeResponses());
     ReturnErrorOnFailure(message.EndOfInvokeResponseMessage());
@@ -84,7 +86,89 @@ CHIP_ERROR SendResponse(ExchangeContext &exchange, const Response &response)
     return exchange.SendMessage(MsgType::InvokeCommandResponse, std::move(packet));
 }
 
-CHIP_ERROR Respond(ExchangeContext &exchange, PacketBufferHandle &&packet)
+template <class Response>
+CHIP_ERROR SendResponse(ExchangeContext &exchange, const Response &response)
+{
+    return SendInvokeReply(exchange, [&](InvokeResponseIB::Builder &entry, TLV::TLVWriter &writer) {
+        DataModel::FabricAwareTLVWriter responseWriter(writer, exchange.GetSessionHandle()->GetFabricIndex());
+        return EncodeCommand(entry.CreateCommand(), responseWriter, response);
+    });
+}
+
+CHIP_ERROR SendStatus(ExchangeContext &exchange, CommandId id)
+{
+    return SendInvokeReply(exchange, [&](InvokeResponseIB::Builder &entry, TLV::TLVWriter &) -> CHIP_ERROR {
+        auto &status = entry.CreateStatus();
+        ReturnErrorOnFailure(status.CreatePath().Encode(ConcreteCommandPath(0, OC::Id, id)));
+        ReturnErrorOnFailure(status.CreateErrorStatus().EncodeStatusIB(StatusIB()).GetError());
+        return status.EndOfCommandStatusIB();
+    });
+}
+
+CHIP_ERROR SignElements(ExchangeContext &exchange, MutableByteSpan elements, MutableByteSpan &signature)
+{
+    const ByteSpan challenge = exchange.GetSessionHandle()->AsSecureSession()->GetCryptoContext().GetAttestationChallenge();
+    // Callers reserve one challenge's worth of space after the elements.
+    std::memcpy(elements.data() + elements.size(), challenge.data(), challenge.size());
+    return Examples::GetExampleDACProvider()->SignWithDeviceAttestationKey(
+        ByteSpan(elements.data(), elements.size() + challenge.size()), signature);
+}
+
+struct Installation {
+    FabricTable &fabrics;
+    GroupDataProvider &groups;
+    FabricIndex staged = kUndefinedFabricIndex;
+};
+
+CHIP_ERROR RespondToCredentialCommand(ExchangeContext &exchange, Installation &install, CommandId id, TLV::TLVReader &fields)
+{
+    if (id == Commands::CSRRequest::Id) {
+        Commands::CSRRequest::DecodableType request;
+        ReturnErrorOnFailure(request.Decode(fields));
+        VerifyOrReturnError(request.CSRNonce.size() == 32 && !request.isForUpdateNOC.ValueOr(false),
+                            CHIP_ERROR_INVALID_ARGUMENT);
+        uint8_t csrBytes[Crypto::kMIN_CSR_Buffer_Size];
+        MutableByteSpan csr(csrBytes);
+        ReturnErrorOnFailure(install.fabrics.AllocatePendingOperationalKey(NullOptional, csr));
+        uint8_t buffer[512 + Crypto::CHIP_CRYPTO_SYMMETRIC_KEY_LENGTH_BYTES];
+        MutableByteSpan elements(buffer, 512);
+        ReturnErrorOnFailure(ConstructNOCSRElements(csr, request.CSRNonce, ByteSpan(), ByteSpan(), ByteSpan(), elements));
+        uint8_t signatureBytes[Crypto::kP256_ECDSA_Signature_Length_Raw];
+        MutableByteSpan signature(signatureBytes);
+        ReturnErrorOnFailure(SignElements(exchange, elements, signature));
+        Commands::CSRResponse::Type response;
+        response.NOCSRElements = elements;
+        response.attestationSignature = signature;
+        return SendResponse(exchange, response);
+    }
+    if (id == Commands::AddTrustedRootCertificate::Id) {
+        Commands::AddTrustedRootCertificate::DecodableType request;
+        ReturnErrorOnFailure(request.Decode(fields));
+        ReturnErrorOnFailure(install.fabrics.AddNewPendingTrustedRootCert(request.rootCACertificate));
+        return SendStatus(exchange, id);
+    }
+    VerifyOrReturnError(id == Commands::AddNOC::Id, CHIP_ERROR_INVALID_MESSAGE_TYPE);
+    Commands::AddNOC::DecodableType request;
+    ReturnErrorOnFailure(request.Decode(fields));
+    VerifyOrReturnError(IsOperationalNodeId(request.caseAdminSubject) &&
+                        request.IPKValue.size() == Crypto::CHIP_CRYPTO_SYMMETRIC_KEY_LENGTH_BYTES,
+                        CHIP_ERROR_INVALID_ARGUMENT);
+    ReturnErrorOnFailure(install.fabrics.AddNewPendingFabricWithOperationalKeystore(
+        request.NOCValue, request.ICACValue.ValueOr(ByteSpan()), request.adminVendorId, &install.staged));
+    const FabricInfo *fabric = install.fabrics.FindFabricWithIndex(install.staged);
+    VerifyOrReturnError(fabric != nullptr, CHIP_ERROR_INTERNAL);
+    uint8_t compressedBytes[sizeof(uint64_t)];
+    MutableByteSpan compressed(compressedBytes);
+    ReturnErrorOnFailure(fabric->GetCompressedFabricIdBytes(compressed));
+    ReturnErrorOnFailure(SetSingleIpkEpochKey(&install.groups, install.staged, request.IPKValue, compressed));
+
+    Commands::NOCResponse::Type response;
+    response.statusCode = OC::NodeOperationalCertStatusEnum::kOk;
+    response.fabricIndex.SetValue(install.staged);
+    return SendResponse(exchange, response);
+}
+
+CHIP_ERROR Respond(ExchangeContext &exchange, PacketBufferHandle &&packet, Installation &install)
 {
     PacketBufferTLVReader reader;
     reader.Init(std::move(packet));
@@ -128,22 +212,21 @@ CHIP_ERROR Respond(ExchangeContext &exchange, PacketBufferHandle &&packet)
         response.certificate = cert;
         return SendResponse(exchange, response);
     }
-    VerifyOrReturnError(id == Commands::AttestationRequest::Id, CHIP_ERROR_INVALID_MESSAGE_TYPE);
+    if (id != Commands::AttestationRequest::Id)
+        return RespondToCredentialCommand(exchange, install, id, fields);
     Commands::AttestationRequest::DecodableType request;
     ReturnErrorOnFailure(request.Decode(fields));
     VerifyOrReturnError(request.attestationNonce.size() == 32, CHIP_ERROR_INVALID_ARGUMENT);
     uint8_t cdBytes[kMaxCMSSignedCDMessage];
     MutableByteSpan cd(cdBytes);
     ReturnErrorOnFailure(provider->GetCertificationDeclaration(cd));
-    const ByteSpan challenge = exchange.GetSessionHandle()->AsSecureSession()->GetCryptoContext().GetAttestationChallenge();
     uint8_t buffer[1024];
-    MutableByteSpan elements(buffer, sizeof(buffer) - challenge.size());
+    MutableByteSpan elements(buffer, sizeof(buffer) - Crypto::CHIP_CRYPTO_SYMMETRIC_KEY_LENGTH_BYTES);
     DeviceAttestationVendorReservedConstructor empty(nullptr, 0);
     ReturnErrorOnFailure(ConstructAttestationElements(cd, request.attestationNonce, 0, ByteSpan(), empty, elements));
-    std::memcpy(buffer + elements.size(), challenge.data(), challenge.size());
     uint8_t signatureBytes[Crypto::kP256_ECDSA_Signature_Length_Raw];
     MutableByteSpan signature(signatureBytes);
-    ReturnErrorOnFailure(provider->SignWithDeviceAttestationKey(ByteSpan(buffer, elements.size() + challenge.size()), signature));
+    ReturnErrorOnFailure(SignElements(exchange, elements, signature));
     Commands::AttestationResponse::Type response;
     response.attestationElements = elements;
     response.attestationSignature = signature;
@@ -153,6 +236,8 @@ CHIP_ERROR Respond(ExchangeContext &exchange, PacketBufferHandle &&packet)
 class AttestationExchange : public ExchangeDelegate, public UnsolicitedMessageHandler
 {
 public:
+    explicit AttestationExchange(Installation &install) : mInstallation(install) {}
+
     CHIP_ERROR OnUnsolicitedMessageReceived(const PayloadHeader &, ExchangeDelegate *&delegate) override
     {
         delegate = this;
@@ -165,7 +250,7 @@ public:
         VerifyOrReturnError(session->IsSecureSession() && session->AsSecureSession()->IsPASESession(),
                             CHIP_ERROR_INCORRECT_STATE);
         if (header.HasMessageType(MsgType::InvokeCommandRequest)) {
-            mError = Respond(*exchange, std::move(packet));
+            mError = Respond(*exchange, std::move(packet), mInstallation);
             return mError;
         }
         VerifyOrReturnError(header.HasMessageType(MsgType::InvokeCommandResponse), CHIP_ERROR_INVALID_MESSAGE_TYPE);
@@ -175,11 +260,11 @@ public:
 
     void OnResponseTimeout(ExchangeContext *) override { mError = CHIP_ERROR_TIMEOUT; }
 
-    template <class Request, class Response>
-    CHIP_ERROR Invoke(LayerImplSelect &layer, ExchangeManager &client, const SessionHandle &session,
-                      const Request &request, PacketBufferTLVReader &responseStorage, Response &response)
+    template <class Request, class Decode>
+    CHIP_ERROR InvokeEntry(LayerImplSelect &layer, ExchangeManager &client, const SessionHandle &session,
+                           const Request &request, PacketBufferTLVReader &responseStorage, Decode decode)
     {
-        auto packet = PacketBufferHandle::New(128);
+        auto packet = PacketBufferHandle::New(1024);
         VerifyOrReturnError(!packet.IsNull(), CHIP_ERROR_NO_MEMORY);
         PacketBufferTLVWriter writer;
         writer.Init(std::move(packet));
@@ -214,17 +299,46 @@ public:
         InvokeResponseIB::Parser entry;
         ReturnErrorOnFailure(entry.Init(item));
         VerifyOrReturnError(item.Next() == CHIP_END_OF_TLV, CHIP_ERROR_INVALID_ARGUMENT);
-        CommandDataIB::Parser command;
-        ReturnErrorOnFailure(entry.GetCommand(&command));
-        CommandId id;
-        ReturnErrorOnFailure(ReadPath(command, id));
-        VerifyOrReturnError(id == Response::GetCommandId(), CHIP_ERROR_INVALID_MESSAGE_TYPE);
-        TLV::TLVReader fields;
-        ReturnErrorOnFailure(command.GetFields(&fields));
-        return response.Decode(fields);
+        return decode(entry);
+    }
+
+    template <class Request, class Response>
+    CHIP_ERROR Invoke(LayerImplSelect &layer, ExchangeManager &client, const SessionHandle &session,
+                      const Request &request, PacketBufferTLVReader &storage, Response &response)
+    {
+        return InvokeEntry(layer, client, session, request, storage, [&](InvokeResponseIB::Parser &entry) -> CHIP_ERROR {
+            CommandDataIB::Parser command;
+            ReturnErrorOnFailure(entry.GetCommand(&command));
+            CommandId id;
+            ReturnErrorOnFailure(ReadPath(command, id));
+            VerifyOrReturnError(id == Response::GetCommandId(), CHIP_ERROR_INVALID_MESSAGE_TYPE);
+            TLV::TLVReader fields;
+            ReturnErrorOnFailure(command.GetFields(&fields));
+            return response.Decode(fields);
+        });
+    }
+
+    template <class Request>
+    CHIP_ERROR InvokeStatus(LayerImplSelect &layer, ExchangeManager &client, const SessionHandle &session,
+                           const Request &request)
+    {
+        PacketBufferTLVReader storage;
+        return InvokeEntry(layer, client, session, request, storage, [&](InvokeResponseIB::Parser &entry) -> CHIP_ERROR {
+            CommandStatusIB::Parser command;
+            ReturnErrorOnFailure(entry.GetStatus(&command));
+            CommandId id;
+            ReturnErrorOnFailure(ReadPath(command, id));
+            VerifyOrReturnError(id == Request::GetCommandId(), CHIP_ERROR_INVALID_MESSAGE_TYPE);
+            StatusIB::Parser parser;
+            ReturnErrorOnFailure(command.GetErrorStatus(&parser));
+            StatusIB status;
+            ReturnErrorOnFailure(parser.DecodeStatusIB(status));
+            return status.ToChipError();
+        });
     }
 
 private:
+    Installation &mInstallation;
     PacketBufferHandle mResponse;
     CHIP_ERROR mError = CHIP_NO_ERROR;
 };
@@ -271,10 +385,13 @@ bool VerifyReceivedAttestation(ByteSpan clientChallenge, ByteSpan nonce, ByteSpa
 
 } // namespace
 
-bool CheckDeviceAttestation(chip::System::LayerImplSelect &layer, chip::Messaging::ExchangeManager &client,
-                            chip::Messaging::ExchangeManager &server, const chip::SessionHandle &session)
+bool InstallOperationalCredentials(LayerImplSelect &layer, ExchangeManager &client, ExchangeManager &server,
+                                   const SessionHandle &session, FabricTable &fabrics, GroupDataProvider &groups,
+                                   TestOnlyLocalCertificateAuthority &ca, FabricId fabricId, NodeId node, NodeId admin,
+                                   ByteSpan ipk, FabricIndex &index)
 {
-    AttestationExchange handler;
+    Installation installation{fabrics, groups};
+    AttestationExchange handler(installation);
     if (server.RegisterUnsolicitedMessageHandlerForType(MsgType::InvokeCommandRequest, &handler) != CHIP_NO_ERROR)
         return false;
     const CHIP_ERROR result = [&]() -> CHIP_ERROR {
@@ -295,12 +412,57 @@ bool CheckDeviceAttestation(chip::System::LayerImplSelect &layer, chip::Messagin
         const ByteSpan challenge = session->AsSecureSession()->GetCryptoContext().GetAttestationChallenge();
         VerifyOrReturnError(VerifyReceivedAttestation(challenge, ByteSpan(nonce), dac.certificate, pai.certificate, response),
                             CHIP_ERROR_INTERNAL);
+        Crypto::P256PublicKey dacKey;
+        ReturnErrorOnFailure(Crypto::ExtractPubkeyFromX509Cert(dac.certificate, dacKey));
+        uint8_t csrNonce[32];
+        ReturnErrorOnFailure(Crypto::DRBG_get_bytes(csrNonce, sizeof(csrNonce)));
+        Commands::CSRRequest::Type csrRequest;
+        csrRequest.CSRNonce = ByteSpan(csrNonce);
+        PacketBufferTLVReader csrStorage;
+        Commands::CSRResponse::DecodableType csrResponse;
+        ReturnErrorOnFailure(handler.Invoke(layer, client, session, csrRequest, csrStorage, csrResponse));
+        DefaultDACVerifier verifier(GetTestAttestationTrustStore());
+        ReturnErrorOnFailure(verifier.VerifyNodeOperationalCSRInformation(csrResponse.NOCSRElements, challenge,
+            csrResponse.attestationSignature, dacKey, ByteSpan(csrNonce)));
+        csrNonce[0] ^= 1;
+        VerifyOrReturnError(verifier.VerifyNodeOperationalCSRInformation(csrResponse.NOCSRElements, challenge,
+            csrResponse.attestationSignature, dacKey, ByteSpan(csrNonce)) == CHIP_ERROR_INVALID_ARGUMENT,
+            CHIP_ERROR_INTERNAL);
+        std::puts("PASS Matter CSR rejects a changed nonce");
+        ByteSpan csr, echoedNonce, reserved1, reserved2, reserved3;
+        ReturnErrorOnFailure(DeconstructNOCSRElements(csrResponse.NOCSRElements, csr, echoedNonce,
+                                                    reserved1, reserved2, reserved3));
+        ReturnErrorOnFailure(ca.SetIncludeIcac(true).GenerateNocChain(fabricId, node, csr).GetStatus());
+
+        Commands::AddTrustedRootCertificate::Type addRoot;
+        addRoot.rootCACertificate = ca.GetRcac();
+        ReturnErrorOnFailure(handler.InvokeStatus(layer, client, session, addRoot));
+        Commands::AddNOC::Type addNoc;
+        addNoc.NOCValue = ca.GetNoc();
+        addNoc.ICACValue.SetValue(ca.GetIcac());
+        addNoc.IPKValue = ipk;
+        addNoc.caseAdminSubject = admin;
+        addNoc.adminVendorId = VendorId::TestVendor1;
+        PacketBufferTLVReader nocStorage;
+        Commands::NOCResponse::DecodableType nocResponse;
+        ReturnErrorOnFailure(handler.Invoke(layer, client, session, addNoc, nocStorage, nocResponse));
+        VerifyOrReturnError(nocResponse.statusCode == OC::NodeOperationalCertStatusEnum::kOk &&
+                            nocResponse.fabricIndex.HasValue() && nocResponse.fabricIndex.Value() == installation.staged,
+                            CHIP_ERROR_INTERNAL);
+        // The bench owns the transaction boundary. A full server commits on CommissioningComplete.
+        ReturnErrorOnFailure(fabrics.CommitPendingFabricData());
+        index = installation.staged;
+        std::puts("PASS Matter operational credentials installed over PASE");
         return CHIP_NO_ERROR;
     }();
     static_cast<void>(server.UnregisterUnsolicitedMessageHandlerForType(MsgType::InvokeCommandRequest));
     client.CloseAllContextsForDelegate(&handler);
     server.CloseAllContextsForDelegate(&handler);
-    if (result != CHIP_NO_ERROR)
-        std::printf("FAIL attestation invoke (0x%lx)\n", static_cast<unsigned long>(result.AsInteger()));
+    if (result != CHIP_NO_ERROR) {
+        if (installation.staged != kUndefinedFabricIndex)
+            static_cast<void>(groups.RemoveFabric(installation.staged));
+        fabrics.RevertPendingFabricData();
+        std::printf("FAIL commissioning invoke (0x%lx)\n", static_cast<unsigned long>(result.AsInteger()));
+    }
     return result == CHIP_NO_ERROR;
 }

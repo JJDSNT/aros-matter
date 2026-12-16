@@ -20,8 +20,11 @@
 #include <cstdio>
 #include <cstring>
 
-bool CheckDeviceAttestation(chip::System::LayerImplSelect &layer, chip::Messaging::ExchangeManager &client,
-                            chip::Messaging::ExchangeManager &server, const chip::SessionHandle &session);
+bool InstallOperationalCredentials(chip::System::LayerImplSelect &layer, chip::Messaging::ExchangeManager &client,
+                                   chip::Messaging::ExchangeManager &server, const chip::SessionHandle &session,
+                                   chip::FabricTable &fabrics, chip::Credentials::GroupDataProvider &groups,
+                                   chip::Credentials::TestOnlyLocalCertificateAuthority &ca, chip::FabricId fabricId,
+                                   chip::NodeId node, chip::NodeId admin, chip::ByteSpan ipk, chip::FabricIndex &index);
 
 namespace {
 
@@ -55,6 +58,10 @@ struct Peer {
             !Check(certs.Init(&storage), "certificate store") ||
             !Check(fabrics.Init({&storage, &keys, &certs}), "fabric table"))
             return false;
+        groups.SetStorageDelegate(&storage);
+        groups.SetSessionKeystore(&sessionKeys);
+        if (!Check(groups.Init(), "group data"))
+            return false;
         Transport::UdpListenParameters udpParams(&endpoints);
         udpParams.SetListenPort(0);
         return Check(udp.Init(udpParams), "UDP listen") && Check(transport.Init(&udp), "transport") &&
@@ -73,12 +80,10 @@ struct Peer {
                                                                      VendorId::TestVendor1, &index), "stage fabric") ||
             !Check(fabrics.CommitPendingFabricData(), "commit fabric"))
             return false;
-        groups.SetStorageDelegate(&storage);
-        groups.SetSessionKeystore(&sessionKeys);
         uint8_t compressedBytes[sizeof(uint64_t)]{};
         MutableByteSpan compressed(compressedBytes);
         const auto *fabric = fabrics.FindFabricWithIndex(index);
-        return fabric != nullptr && Check(groups.Init(), "group data") &&
+        return fabric != nullptr &&
             Check(fabric->GetCompressedFabricIdBytes(compressed), "compressed fabric ID") &&
             Check(SetSingleIpkEpochKey(&groups, index, ByteSpan(kIpk), compressed), "install IPK");
     }
@@ -189,7 +194,8 @@ bool CheckEcho(LayerImplSelect &layer, Peer &initiator, Peer &responder, const S
     return passed;
 }
 
-bool ExchangeWithPase(LayerImplSelect &layer, Peer &initiator, Peer &responder, bool wrongPin)
+bool ExchangeWithPase(LayerImplSelect &layer, Peer &initiator, Peer &responder, TestOnlyLocalCertificateAuthority &ca,
+                      bool wrongPin)
 {
     constexpr uint32_t kIterations = 1000;
     constexpr uint8_t kSalt[16] = {0x4d, 0x45, 0x33};
@@ -234,7 +240,9 @@ bool ExchangeWithPase(LayerImplSelect &layer, Peer &initiator, Peer &responder, 
             client.holder->AsSecureSession()->IsPASESession() &&
             server.holder->AsSecureSession()->IsPASESession() &&
             CheckEcho(layer, initiator, responder, client.holder.Get().Value()) &&
-            CheckDeviceAttestation(layer, initiator.exchanges, responder.exchanges, client.holder.Get().Value());
+            InstallOperationalCredentials(layer, initiator.exchanges, responder.exchanges, client.holder.Get().Value(),
+                                          responder.fabrics, responder.groups, ca, kFabricId, kResponder, kInitiator,
+                                          ByteSpan(kIpk), responder.index);
     }();
     static_cast<void>(responder.exchanges.UnregisterUnsolicitedMessageHandlerForType(request));
     initiate.Clear();
@@ -300,11 +308,12 @@ bool Run()
         TestOnlyLocalCertificateAuthority ca;
         Peer initiator("SYS:out/initiator"), responder("SYS:out/responder");
         return initiator.Init(layer, endpoints) && responder.Init(layer, endpoints) &&
-            ExchangeWithPase(layer, initiator, responder, true) &&
-            ExchangeWithPase(layer, initiator, responder, false) &&
+            ExchangeWithPase(layer, initiator, responder, ca, true) &&
             initiator.fabrics.FabricCount() == 0 && responder.fabrics.FabricCount() == 0 &&
-            Check(ca.Init().GetStatus(), "test CA") && initiator.Provision(ca, kInitiator) &&
-            responder.Provision(ca, kResponder) && ExchangeWithCase(layer, initiator, responder);
+            Check(ca.Init().GetStatus(), "test CA") &&
+            ExchangeWithPase(layer, initiator, responder, ca, false) &&
+            responder.fabrics.FabricCount() == 1 && initiator.Provision(ca, kInitiator) &&
+            ExchangeWithCase(layer, initiator, responder);
     }();
     if (initialized)
         endpoints.Shutdown();
