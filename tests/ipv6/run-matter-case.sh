@@ -31,6 +31,6 @@ log=$run/upper/out/case.log
 cat "$log"
 grep -q '^PASS PASE rejected incorrect setup PIN$' "$log"
 grep -q '^PASS PASE encrypted echo over IPv6 UDP$' "$log"
-grep -q '^PASS Matter attestation bound to PASE session$' "$log"
+grep -q '^PASS Matter attestation commands over PASE$' "$log"
 grep -q '^PASS CASE Sigma established mutually authenticated sessions$' "$log"
 grep -q '^PASS CASE encrypted echo over IPv6 UDP$' "$log"

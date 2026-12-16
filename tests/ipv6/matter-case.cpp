@@ -20,7 +20,8 @@
 #include <cstdio>
 #include <cstring>
 
-bool CheckDeviceAttestation(chip::ByteSpan clientChallenge, chip::ByteSpan serverChallenge);
+bool CheckDeviceAttestation(chip::System::LayerImplSelect &layer, chip::Messaging::ExchangeManager &client,
+                            chip::Messaging::ExchangeManager &server, const chip::SessionHandle &session);
 
 namespace {
 
@@ -233,8 +234,7 @@ bool ExchangeWithPase(LayerImplSelect &layer, Peer &initiator, Peer &responder, 
             client.holder->AsSecureSession()->IsPASESession() &&
             server.holder->AsSecureSession()->IsPASESession() &&
             CheckEcho(layer, initiator, responder, client.holder.Get().Value()) &&
-            CheckDeviceAttestation(client.holder->AsSecureSession()->GetCryptoContext().GetAttestationChallenge(),
-                                   server.holder->AsSecureSession()->GetCryptoContext().GetAttestationChallenge());
+            CheckDeviceAttestation(layer, initiator.exchanges, responder.exchanges, client.holder.Get().Value());
     }();
     static_cast<void>(responder.exchanges.UnregisterUnsolicitedMessageHandlerForType(request));
     initiate.Clear();

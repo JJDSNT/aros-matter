@@ -68,11 +68,11 @@ Add `--handshake` after the fabric build directory to build `test-case-handshake
 
 Before installing any fabric credentials, the bench uses the SDK's PASE implementation to reject an incorrect setup PIN without establishing a session. A new attempt with the PIN parsed from a manual setup code establishes PASE and carries an encrypted Echo round trip over native IPv6 UDP.
 
-After PASE, the SDK's example device signs the attestation elements using the responder's session challenge. The SDK verifier uses the initiator's challenge, validates the DAC/PAI/PAA chain and checks the signed Certification Declaration. The bench also checks rejection when the development root is absent or the reported product ID, session challenge or nonce differs. The bench passes attestation data locally between the two roles.
+After PASE, the initiator sends two `CertificateChainRequest` commands to fetch the DAC and PAI, then sends `AttestationRequest` with a fresh nonce. The bench uses the SDK's Interaction Model Invoke builders, parsers and generated Operational Credentials command codecs over the encrypted IPv6 session. The responder signs with its session challenge. The initiator verifies the received response with its own challenge, the DAC/PAI/PAA chain and the signed Certification Declaration. The bench checks rejection when the development root is absent or the reported product ID, session challenge or nonce differs.
 
 Both fabric tables are still empty at this point. The bench then installs distinct operational keys and node certificates issued by the same disposable CA for its CASE phase.
 
-Both peers completed Sigma over native IPv6 UDP loopback and reported the expected authenticated node and fabric. The initiator then sent an SDK Echo request using the negotiated session, and the responder returned the payload over its matching secure session. The bench provisions credentials locally. Discovery, attestation commands over the commissioning session, production roots and revocation, remote credential installation, and CASE interoperability with a separate device remain to be tested.
+Both peers completed Sigma over native IPv6 UDP loopback and reported the expected authenticated node and fabric. The initiator then sent an SDK Echo request using the negotiated session, and the responder returned the payload over its matching secure session. The attestation commands use a dedicated test handler, and the bench provisions fabric credentials locally. Discovery, production roots and revocation, remote credential installation, and interoperability with a separate device remain to be tested.
 
 ## Remaining controller work
 
