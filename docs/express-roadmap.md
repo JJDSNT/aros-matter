@@ -26,9 +26,15 @@ ME6 is the Express completion boundary. All gates are pending formal acceptance.
 
 Prefer official connectedhomeip and reusable AROS platform adaptations. Keep protocol and credential handling outside the Zune UI. Reuse bsdsocket.library, entropy.resource and existing mbedTLS infrastructure where qualified; evaluate SDK crypto compatibility (including the 2.28 versus 3.6.x differences noted in ISSUE-0003). Matter secure operational sessions are not TLS sessions; do not assume TLS server support is required for Matter. Use native DNS-SD where its contract meets discovery requirements. No dependency on libwebsockets, HTTP.library, QUIC or MQTT is expected for this scope. BLE is conditional on commissioning requirements, not operational control. Generic AROS fixes remain separate upstream candidates, not automatic changes.
 
+## ME6 pairing input
+
+Manual Matter setup-code entry is mandatory and must be qualified against the real device. QR-code image import is desirable but optional: evaluate the effort of integrating a reusable decoder (such as ZXing-C++) and implement it only if practical without delaying Express completion. Live webcam scanning is optional and conditional on qualified AROS UVC/capture support.
+
+If QR input is deferred, the Zune UI may expose a disabled option explicitly labelled "Not implemented". Neither QR image import nor live scanning is an acceptance blocker. If implemented, decode locally, use the official SDK setup-payload parser and the same commissioning flow as manual entry, validate malformed or unsupported payloads, and qualify the implemented path. Never log setup codes or QR payloads. Keep capture and decoding separate from Matter protocol handling. This refines ME6 without adding a milestone.
+
 ## Final acceptance
 
-- Discover and commission a real Matter light using its setup code, with an explicit attestation/trust policy.
+- Discover and commission a real Matter light using its setup code, with an explicit attestation/trust policy. Qualify manual code entry in the Zune application. QR image import and live webcam scanning are optional and do not block Express acceptance.
 - Physically turn it on and off from the Zune application and verify its reported state, not merely optimistic UI state.
 - Recover from network interruption and report failures without freezing the UI.
 - Restart AROS, restore the fabric and control the light without pairing again.
