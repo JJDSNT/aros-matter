@@ -22,5 +22,6 @@
 | The SDK ACL requires generated access configuration. | Generate the hosted configuration and use the SDK's in-memory example delegate to verify CASE administrator grants and fail-safe cleanup. | [ME1 handshake bench](express-me1.md#case-over-ipv6) |
 | The SDK rejects ReadRequest and ReportData structures with out-of-order context tags. | Encode the attribute path or report list before the fabric-filter or suppress-response flag. | [ME1 OnOff bench](express-me1.md#operational-onoff-control) |
 | `DNSSD_NameToText` returns the decoded name length on success. Commissionable and operational instance names also have different maximum lengths. | Accept a positive SRV target length, keep the original browse name and interface, and only copy commissioning names into the SDK's commissioning field. | [ME2 discovery bench](express-me2.md) |
+| Native Exec macros can collide with Matter declarations, and the IPv6-only session build omits the SDK IPv4 address constructor. | Include the Exec bindings after the SDK headers in the advertiser, and compile IPv4 DNS-SD address conversion only when enabled. | [ME2 discovery bench](express-me2.md) |
 
 The owner designated [JJDSNT/aros-mdns](https://github.com/JJDSNT/aros-mdns) for any AROSTCP changes arising from this work. The Matter port and bench work stay in `aros-matter`.

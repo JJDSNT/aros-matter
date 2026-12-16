@@ -22,6 +22,12 @@
 #include <cstdio>
 #include <cstring>
 
+CHIP_ERROR DiscoverCommissionableBenchPeer(chip::System::LayerImplSelect &layer, uint16_t port,
+                                           const chip::SetupDiscriminator &discriminator,
+                                           chip::Transport::PeerAddress &destination);
+CHIP_ERROR DiscoverOperationalBenchPeer(chip::System::LayerImplSelect &layer, uint16_t port, const chip::PeerId &peer,
+                                        chip::Transport::PeerAddress &destination);
+
 namespace {
 
 using namespace chip;
@@ -175,12 +181,13 @@ bool PollUntil(LayerImplSelect &layer, Done done)
     return !expired && done();
 }
 
-Optional<SessionHandle> NewUnauthenticatedSession(Peer &initiator, Peer &responder)
+bool ResolveOperationalPeer(LayerImplSelect &layer, Peer &initiator, Peer &responder, Transport::PeerAddress &destination)
 {
-    in6_addr loopback{};
-    loopback.s6_addr[15] = 1;
-    const auto address = Transport::PeerAddress::UDP(Inet::IPAddress(loopback), responder.udp.GetBoundPort());
-    return initiator.sessions.CreateUnauthenticatedSession(address, GetDefaultMRPConfig());
+    const auto *fabric = initiator.fabrics.FindFabricWithIndex(initiator.index);
+    return fabric != nullptr &&
+        Check(DiscoverOperationalBenchPeer(layer, responder.udp.GetBoundPort(),
+              PeerId().SetCompressedFabricId(fabric->GetCompressedFabricId()).SetNodeId(kResponder), destination),
+              "discover operational peer");
 }
 
 bool CheckEcho(LayerImplSelect &layer, Peer &initiator, Peer &responder, const SessionHandle &session)
@@ -203,15 +210,12 @@ bool CheckEcho(LayerImplSelect &layer, Peer &initiator, Peer &responder, const S
 }
 
 bool ExchangeWithPase(LayerImplSelect &layer, Peer &initiator, Peer &responder, CommissioningBench &commissioning,
-                      TestOnlyLocalCertificateAuthority &ca, uint16_t failSafeSeconds, bool wrongPin)
+                      TestOnlyLocalCertificateAuthority &ca, const Transport::PeerAddress &destination,
+                      uint32_t setupPin, uint16_t failSafeSeconds, bool wrongPin)
 {
     constexpr uint32_t kIterations = 1000;
     constexpr uint8_t kSalt[16] = {0x4d, 0x45, 0x33};
     uint32_t pin = 20202021; // Disposable test setup code.
-    SetupPayload payload;
-    if (!Check(ManualSetupPayloadParser("34970112332").populatePayload(payload), "parse manual setup code") ||
-        payload.setUpPINCode != pin)
-        return false;
     Crypto::Spake2pVerifier verifier;
     if (!Check(PASESession::GeneratePASEVerifier(verifier, kIterations, ByteSpan(kSalt), false, pin), "generate verifier"))
         return false;
@@ -226,12 +230,12 @@ bool ExchangeWithPase(LayerImplSelect &layer, Peer &initiator, Peer &responder, 
         if (!Check(accept.WaitForPairing(responder.sessions, verifier, kIterations, ByteSpan(kSalt), mrp, &server),
                    "prepare PASE responder"))
             return false;
-        auto session = NewUnauthenticatedSession(initiator, responder);
+        auto session = initiator.sessions.CreateUnauthenticatedSession(destination, mrp.Value());
         if (!session.HasValue())
             return false;
         auto *exchange = initiator.exchanges.NewContext(session.Value(), &initiate);
         if (exchange == nullptr ||
-            !Check(initiate.Pair(initiator.sessions, payload.setUpPINCode + (wrongPin ? 1 : 0), mrp, exchange, &client),
+            !Check(initiate.Pair(initiator.sessions, setupPin + (wrongPin ? 1 : 0), mrp, exchange, &client),
                    "start PASE"))
             return false;
         if (!PollUntil(layer, [&] {
@@ -257,13 +261,16 @@ bool ExchangeWithPase(LayerImplSelect &layer, Peer &initiator, Peer &responder, 
     accept.Clear();
     initiator.sessions.ExpireAllSecureSessions();
     responder.sessions.ExpireAllSecureSessions();
+    if (passed && !wrongPin)
+        std::puts("PASS PASE used the DNS-SD destination");
     if (passed)
         std::puts(wrongPin ? "PASS PASE rejected incorrect setup PIN" : "PASS PASE encrypted echo over IPv6 UDP");
     return passed;
 }
 
 bool ExchangeWithCase(LayerImplSelect &layer, Peer &initiator, Peer &responder, CommissioningBench &commissioning,
-                      NodeId initiatorNode, bool administrator, EndpointId *discovered = nullptr)
+                      const Transport::PeerAddress &destination, NodeId initiatorNode, bool administrator,
+                      EndpointId *discovered = nullptr)
 {
     const bool restored = discovered != nullptr;
     Established client, server;
@@ -279,7 +286,7 @@ bool ExchangeWithCase(LayerImplSelect &layer, Peer &initiator, Peer &responder, 
         if (!Check(accept.PrepareForSessionEstablishment(responder.sessions, &responder.fabrics, nullptr, nullptr,
                                                         &server, ScopedNodeId(), MakeOptional(mrp)), "prepare responder"))
             return false;
-        auto unauthenticated = NewUnauthenticatedSession(initiator, responder);
+        auto unauthenticated = initiator.sessions.CreateUnauthenticatedSession(destination, mrp);
         if (!unauthenticated.HasValue())
             return false;
         auto *exchange = initiator.exchanges.NewContext(unauthenticated.Value(), &initiate);
@@ -293,6 +300,7 @@ bool ExchangeWithCase(LayerImplSelect &layer, Peer &initiator, Peer &responder, 
             server.holder->GetPeer() != ScopedNodeId(initiatorNode, responder.index))
             return false;
 
+        std::puts("PASS CASE used the DNS-SD destination");
         if (!administrator)
             return CheckCommissioningAccessDenied(commissioning, initiator.exchanges, responder.exchanges,
                                                   client.holder.Get().Value()) &&
@@ -332,19 +340,26 @@ bool Run(bool restored)
             !other.Init(layer, endpoints) || !Check(commissioning.InitAccessControl(responder.storage), "access control"))
             return false;
 
+        Transport::PeerAddress operational;
         if (restored) {
             size_t count = 0;
             EndpointId discovered = kInvalidEndpointId;
             return initiator.Restore(kInitiator) && responder.Restore(kResponder) && other.Restore(kOtherNode) &&
                 Check(commissioning.accessControl.GetEntryCount(responder.index, count), "read restored ACL") &&
-                count == 1 &&
-                ExchangeWithCase(layer, initiator, responder, commissioning, kInitiator, true, &discovered) &&
-                ExchangeWithCase(layer, other, responder, commissioning, kOtherNode, false, &discovered);
+                count == 1 && ResolveOperationalPeer(layer, initiator, responder, operational) &&
+                ExchangeWithCase(layer, initiator, responder, commissioning, operational, kInitiator, true, &discovered) &&
+                ExchangeWithCase(layer, other, responder, commissioning, operational, kOtherNode, false, &discovered);
         }
 
-        if (!ExchangeWithPase(layer, initiator, responder, commissioning, ca, 0, true) ||
+        SetupPayload payload;
+        Transport::PeerAddress commissionable;
+        if (!Check(ManualSetupPayloadParser("34970112332").populatePayload(payload), "parse manual setup code") ||
+            payload.setUpPINCode != 20202021 ||
+            !Check(DiscoverCommissionableBenchPeer(layer, responder.udp.GetBoundPort(), payload.discriminator, commissionable),
+                   "discover commissionable peer") ||
+            !ExchangeWithPase(layer, initiator, responder, commissioning, ca, commissionable, payload.setUpPINCode, 0, true) ||
             !Check(ca.Init().GetStatus(), "test CA") ||
-            !ExchangeWithPase(layer, initiator, responder, commissioning, ca, 4, false))
+            !ExchangeWithPase(layer, initiator, responder, commissioning, ca, commissionable, payload.setUpPINCode, 4, false))
             return false;
 
         const FabricIndex expiredIndex = commissioning.staged;
@@ -369,12 +384,13 @@ bool Run(bool restored)
             return false;
         std::puts("PASS Matter fail-safe expiry reverted the pending fabric");
 
-        if (!ExchangeWithPase(layer, initiator, responder, commissioning, ca, 30, false) ||
+        if (!ExchangeWithPase(layer, initiator, responder, commissioning, ca, commissionable, payload.setUpPINCode, 30, false) ||
             !initiator.Provision(ca, kInitiator) || !other.Provision(ca, kOtherNode))
             return false;
         responder.index = commissioning.staged;
-        return ExchangeWithCase(layer, other, responder, commissioning, kOtherNode, false) &&
-            ExchangeWithCase(layer, initiator, responder, commissioning, kInitiator, true);
+        return ResolveOperationalPeer(layer, initiator, responder, operational) &&
+            ExchangeWithCase(layer, other, responder, commissioning, operational, kOtherNode, false) &&
+            ExchangeWithCase(layer, initiator, responder, commissioning, operational, kInitiator, true);
     }();
     if (initialized)
         endpoints.Shutdown();

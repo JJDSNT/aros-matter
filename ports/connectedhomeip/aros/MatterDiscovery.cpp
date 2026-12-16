@@ -134,11 +134,14 @@ bool ReadResolution(Library *base, MatterService type, const DNSSDEvent &event, 
             in6_addr native{};
             std::memcpy(&native, address.da_Bytes, sizeof(native));
             result.ipAddress[result.numIPs++] = IPAddress(native);
-        } else if (address.da_Family == DNSSD_FAMILY_IPV4 && address.da_Length == 4) {
+        }
+#if INET_CONFIG_ENABLE_IPV4
+        else if (address.da_Family == DNSSD_FAMILY_IPV4 && address.da_Length == 4) {
             in_addr native{};
             std::memcpy(&native, address.da_Bytes, sizeof(native));
             result.ipAddress[result.numIPs++] = IPAddress(native);
         }
+#endif
     }
     return result.IsValid();
 }

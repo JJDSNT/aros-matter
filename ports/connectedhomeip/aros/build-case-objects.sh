@@ -45,8 +45,9 @@ if [[ ${6:-} == --handshake ]]; then
                  "$sdk/src/app/data-model/"{StructDecodeIterator,WrappedStructEncoder}.cpp
                  "$sdk/src/protocols/interaction_model/StatusCode.cpp"
                  "$sdk/src/access/AccessControl.cpp" "$sdk/src/access/examples/ExampleAccessControlDelegate.cpp"
+                 "$port/MatterDiscovery.cpp" "$sdk/src/lib/dnssd/"{ServiceNaming,TxtFields}.cpp
                  "$sdk/src/app/server/"{AclStorage,DefaultAclStorage}.cpp
-                 "$repo/tests/ipv6/"{matter-case,matter-attestation}.cpp)
+                 "$repo/tests/ipv6/"{matter-case,matter-attestation,matter-session-discovery}.cpp)
 fi
 
 flags=(-std=gnu++17 -DCHIP_HAVE_CONFIG_H=1 -include "$port/ArosSocketHeaders.h"

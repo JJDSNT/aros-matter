@@ -6,4 +6,6 @@ The hosted test uses a Linux peer on an isolated TAP. It checks commissioning TX
 
 Build with [build-discovery-test.sh](../ports/connectedhomeip/aros/build-discovery-test.sh), passing the pinned connectedhomeip checkout, qualified hosted pair and registered output directory. Run [run-matter-discovery.sh](../tests/ipv6/run-matter-discovery.sh) with the resulting binary, pair and output directory.
 
-The controller still needs to feed discovery results into PASE and CASE and validate those flows with the S505D. The [ME0 LAN notes](express-me0.md) record the WSL multicast workaround used with the physical dimmer.
+The [ME1 session runner](express-me1.md#case-over-ipv6) also advertises its responder using the native DNS-SD stack on the private TAP. The initiator matches the commissioning discriminator from the manual setup code and builds the operational instance name from its fabric and the responder node ID. PASE and CASE use the resolved link-local IPv6 address, SRV port and interface. After reboot, the test rediscovers the operational service before setting up fresh CASE sessions and exercising OnOff.
+
+The session runner places its Matter nodes in the same AROS guest. Validation with an independent Matter implementation and with the S505D remains pending. The [ME0 LAN notes](express-me0.md) record the WSL multicast workaround used with the physical dimmer.

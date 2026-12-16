@@ -64,7 +64,7 @@ The linked binary passed the write, read and deleted phases across three hosted 
 
 ### CASE over IPv6
 
-Add `--handshake` after the fabric build directory to build `test-case-handshake`. Run it with [run-matter-case.sh](../tests/ipv6/run-matter-case.sh), passing the binary, qualified hosted pair and registered output directory. It boots a private guest and creates two peers with separate file stores.
+Add `--handshake` after the fabric build directory to build `test-case-handshake`. Run it with [run-matter-case.sh](../tests/ipv6/run-matter-case.sh), passing the binary, qualified hosted pair and registered output directory. It boots a private guest with an isolated TAP and creates peers with separate file stores. The initiator uses [native DNS-SD discovery](express-me2.md) to obtain the responder's scoped IPv6 destination for PASE and CASE.
 
 Before installing any fabric credentials, the bench uses the SDK's PASE implementation to reject an incorrect setup PIN without establishing a session. A new attempt with the PIN parsed from a manual setup code establishes PASE and carries an encrypted Echo round trip over native IPv6 UDP.
 
