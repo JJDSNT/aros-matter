@@ -26,6 +26,14 @@ ME6 is the Express completion boundary. All gates are pending formal acceptance;
 
 Prefer official connectedhomeip and reusable AROS platform adaptations. Keep protocol and credential handling outside the Zune UI. Reuse bsdsocket.library, entropy.resource and existing mbedTLS infrastructure where qualified; evaluate SDK crypto compatibility (including the 2.28 versus 3.6.x differences noted in ISSUE-0003). Matter secure operational sessions are not TLS sessions; do not assume TLS server support is required for Matter. Use native DNS-SD where its contract meets discovery requirements. No dependency on libwebsockets, HTTP.library, QUIC or MQTT is expected for this scope. BLE is conditional on commissioning requirements, not operational control. Generic AROS fixes remain separate upstream candidates, not automatic changes.
 
+## ME6 discovery UI
+
+Provide a user-initiated scan/refresh for commissionable Matter devices using the qualified ME2 discovery path. Display discovered candidates separately from the persistent list of commissioned devices. Show the advertised friendly name, vendor/product identifiers and device type when available; use a meaningful fallback identifier when optional metadata is absent. Do not require a vendor/product name database or invent missing metadata.
+
+Allow the user to select a candidate and initiate pairing through the manual setup-code flow. Match the supplied setup payload against discovery information as required by the SDK; discovery alone does not authenticate a device or expose its secret setup code. Keep scanning responsive and report progress, empty results and errors. Refresh the candidate list without duplicating entries or confusing discovered candidates with authenticated commissioned devices.
+
+Qualify scan, selection and manual pairing with the real device. This is a refinement of ME6, not an additional milestone or a requirement to support new discovery transports.
+
 ## ME6 pairing input
 
 Manual Matter setup-code entry is mandatory and must be qualified against the real device. QR-code image import is desirable but optional: evaluate the effort of integrating a reusable decoder (such as ZXing-C++) and implement it only if practical without delaying Express completion. Live webcam scanning is optional and conditional on qualified AROS UVC/capture support.
