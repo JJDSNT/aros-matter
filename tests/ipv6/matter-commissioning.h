@@ -1,6 +1,7 @@
 #pragma once
 
 #include <access/AccessControl.h>
+#include <app/server/DefaultAclStorage.h>
 #include <credentials/GroupDataProvider.h>
 #include <credentials/TestOnlyLocalCertificateAuthority.h>
 #include <messaging/ExchangeMgr.h>
@@ -16,7 +17,7 @@ public:
     {}
     ~CommissioningBench();
 
-    CHIP_ERROR InitAccessControl();
+    CHIP_ERROR InitAccessControl(chip::PersistentStorageDelegate &storage);
     CHIP_ERROR GrantAdministrator(chip::NodeId subject);
     CHIP_ERROR Arm(uint16_t seconds);
     CHIP_ERROR Complete();
@@ -35,6 +36,7 @@ private:
     struct NoDeviceTypes : chip::Access::AccessControl::DeviceTypeResolver {
         bool IsDeviceTypeOnEndpoint(chip::DeviceTypeId, chip::EndpointId) override { return false; }
     } deviceTypes;
+    chip::app::DefaultAclStorage aclStorage;
 
     static void Expire(chip::System::Layer *, void *context);
 };
@@ -45,7 +47,8 @@ bool StageOperationalCredentials(CommissioningBench &installation, chip::Messagi
                                  chip::NodeId node, chip::NodeId admin, chip::ByteSpan ipk, uint16_t failSafeSeconds);
 
 bool CompleteCommissioning(CommissioningBench &installation, chip::Messaging::ExchangeManager &client,
-                           chip::Messaging::ExchangeManager &server, const chip::SessionHandle &session);
+                           chip::Messaging::ExchangeManager &server, const chip::SessionHandle &session,
+                           bool restored);
 
 bool CheckCommissioningAccessDenied(CommissioningBench &installation, chip::Messaging::ExchangeManager &client,
                                     chip::Messaging::ExchangeManager &server, const chip::SessionHandle &session);

@@ -74,7 +74,9 @@ Both fabric tables are still empty at this point. The initiator sends `CSRReques
 
 The bench arms a fail-safe with `ArmFailSafe` over PASE and keeps the responder's fabric pending after `AddNOC`. The SDK ACL grants `Administer` access to the CASE subject named in `AddNOC`. The bench checks that `CommissioningComplete` is rejected over PASE. On the first attempt, the timer expires and the bench verifies removal of the fabric, pending key, IPK and ACL entry. On the second attempt, a third node with valid certificates for the same fabric establishes CASE and receives `UnsupportedAccess`. The administrator then establishes CASE, completes commissioning and exchanges an encrypted Echo request and response.
 
-The bench serves a subset of the commissioning commands with a dedicated responder. Its timer and rollback use the AROS System Layer and the SDK fabric and group stores. The ACL uses the SDK's in-memory example delegate. Production integration of the full General Commissioning server, ACL persistence, discovery, production trust and revocation, and interoperability with a separate device remain to be tested.
+The bench uses the SDK's in-memory ACL delegate with `DefaultAclStorage` backed by AROS `FileStorage`. On fail-safe expiry it checks that the ACL record was deleted from disk. The runner boots the guest a second time with the same stores and establishes fresh CASE sessions with the restored fabrics and keys. The restored administrator passes the ACL check and receives `NoFailSafe` because commissioning already completed. The other CASE node still receives `UnsupportedAccess`.
+
+The bench serves a subset of the commissioning commands with a dedicated responder. Its timer and rollback use the AROS System Layer and the SDK fabric and group stores. Production integration of the full General Commissioning server, discovery, production trust and revocation, and interoperability with a separate device remain to be tested.
 
 ## Remaining controller work
 

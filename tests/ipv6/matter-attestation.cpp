@@ -137,9 +137,7 @@ CHIP_ERROR RespondToGeneralCommissioning(ExchangeContext &exchange, Commissionin
     GC::Commands::CommissioningComplete::DecodableType request;
     ReturnErrorOnFailure(request.Decode(fields, session->GetFabricIndex()));
     GC::Commands::CommissioningCompleteResponse::Type response;
-    if (!install.armed) {
-        response.errorCode = GC::CommissioningErrorEnum::kNoFailSafe;
-    } else if (!session->IsCASESession() || session->GetFabricIndex() != install.staged) {
+    if (!session->IsCASESession() || (install.armed && session->GetFabricIndex() != install.staged)) {
         response.errorCode = GC::CommissioningErrorEnum::kInvalidAuthentication;
     } else {
         const Access::RequestPath path{GC::Id, 0, Access::RequestType::kCommandInvokeRequest, id};
@@ -148,7 +146,10 @@ CHIP_ERROR RespondToGeneralCommissioning(ExchangeContext &exchange, Commissionin
         if (access == CHIP_ERROR_ACCESS_DENIED)
             return SendStatus(exchange, GC::Id, id, Protocols::InteractionModel::Status::UnsupportedAccess);
         ReturnErrorOnFailure(access);
-        ReturnErrorOnFailure(install.Complete());
+        if (install.armed)
+            ReturnErrorOnFailure(install.Complete());
+        else
+            response.errorCode = GC::CommissioningErrorEnum::kNoFailSafe;
     }
     return SendResponse(exchange, response);
 }
@@ -434,11 +435,14 @@ CommissioningBench::~CommissioningBench()
     if (armed)
         Revert();
     accessControl.Finish();
+    Access::ResetAccessControlToDefault();
 }
 
-CHIP_ERROR CommissioningBench::InitAccessControl()
+CHIP_ERROR CommissioningBench::InitAccessControl(PersistentStorageDelegate &storage)
 {
-    return accessControl.Init(Access::Examples::GetAccessControlDelegate(), deviceTypes);
+    ReturnErrorOnFailure(accessControl.Init(Access::Examples::GetAccessControlDelegate(), deviceTypes));
+    Access::SetAccessControl(accessControl);
+    return aclStorage.Init(storage, fabrics.begin(), fabrics.end());
 }
 
 CHIP_ERROR CommissioningBench::GrantAdministrator(NodeId subject)
@@ -582,7 +586,7 @@ bool StageOperationalCredentials(CommissioningBench &installation, ExchangeManag
 }
 
 bool CompleteCommissioning(CommissioningBench &installation, ExchangeManager &client, ExchangeManager &server,
-                           const SessionHandle &session)
+                           const SessionHandle &session, bool restored)
 {
     AttestationExchange handler(installation);
     if (server.RegisterUnsolicitedMessageHandlerForType(MsgType::InvokeCommandRequest, &handler) != CHIP_NO_ERROR)
@@ -594,10 +598,12 @@ bool CompleteCommissioning(CommissioningBench &installation, ExchangeManager &cl
     static_cast<void>(server.UnregisterUnsolicitedMessageHandlerForType(MsgType::InvokeCommandRequest));
     client.CloseAllContextsForDelegate(&handler);
     server.CloseAllContextsForDelegate(&handler);
-    if (result != CHIP_NO_ERROR || response.errorCode != GC::CommissioningErrorEnum::kOk || installation.armed ||
+    const auto expected = restored ? GC::CommissioningErrorEnum::kNoFailSafe : GC::CommissioningErrorEnum::kOk;
+    if (result != CHIP_NO_ERROR || response.errorCode != expected || installation.armed ||
         installation.fabrics.GetPendingNewFabricIndex() != kUndefinedFabricIndex)
         return false;
-    std::puts("PASS Matter CommissioningComplete committed the fabric over CASE");
+    std::puts(restored ? "PASS Matter restored ACL authorized the administrator over CASE" :
+                         "PASS Matter CommissioningComplete committed the fabric over CASE");
     return true;
 }
 
@@ -612,9 +618,11 @@ bool CheckCommissioningAccessDenied(CommissioningBench &installation, ExchangeMa
     static_cast<void>(server.UnregisterUnsolicitedMessageHandlerForType(MsgType::InvokeCommandRequest));
     client.CloseAllContextsForDelegate(&handler);
     server.CloseAllContextsForDelegate(&handler);
-    if (result != CHIP_IM_GLOBAL_STATUS(UnsupportedAccess) || !installation.armed ||
-        installation.fabrics.GetPendingNewFabricIndex() != installation.staged)
+    const FabricIndex pending = installation.armed ? installation.staged : kUndefinedFabricIndex;
+    if (result != CHIP_IM_GLOBAL_STATUS(UnsupportedAccess) ||
+        installation.fabrics.GetPendingNewFabricIndex() != pending)
         return false;
-    std::puts("PASS Matter ACL denied CommissioningComplete to a different CASE node");
+    std::puts(installation.armed ? "PASS Matter ACL denied CommissioningComplete to a different CASE node" :
+                                  "PASS Matter restored ACL denied the other CASE node");
     return true;
 }

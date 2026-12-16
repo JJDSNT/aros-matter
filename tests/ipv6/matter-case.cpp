@@ -8,6 +8,7 @@
 #include <crypto/PersistentStorageOperationalKeystore.h>
 #include <inet/UDPEndPointImpl.h>
 #include <lib/support/CHIPMem.h>
+#include <lib/support/DefaultStorageKeyAllocator.h>
 #include <messaging/ExchangeMgr.h>
 #include <protocols/echo/Echo.h>
 #include <protocols/secure_channel/CASESession.h>
@@ -82,6 +83,17 @@ struct Peer {
         return fabric != nullptr &&
             Check(fabric->GetCompressedFabricIdBytes(compressed), "compressed fabric ID") &&
             Check(SetSingleIpkEpochKey(&groups, index, ByteSpan(kIpk), compressed), "install IPK");
+    }
+
+    bool Restore(NodeId node)
+    {
+        if (fabrics.FabricCount() != 1)
+            return false;
+        const FabricInfo &fabric = *fabrics.begin();
+        if (fabric.GetFabricId() != kFabricId || fabric.GetNodeId() != node)
+            return false;
+        index = fabric.GetFabricIndex();
+        return keys.HasOpKeypairForFabric(index);
     }
 
     ~Peer()
@@ -251,7 +263,7 @@ bool ExchangeWithPase(LayerImplSelect &layer, Peer &initiator, Peer &responder, 
 }
 
 bool ExchangeWithCase(LayerImplSelect &layer, Peer &initiator, Peer &responder, CommissioningBench &commissioning,
-                      NodeId initiatorNode, bool administrator)
+                      NodeId initiatorNode, bool administrator, bool restored = false)
 {
     Established client, server;
     CASESession initiate, accept;
@@ -284,7 +296,8 @@ bool ExchangeWithCase(LayerImplSelect &layer, Peer &initiator, Peer &responder, 
             return CheckCommissioningAccessDenied(commissioning, initiator.exchanges, responder.exchanges,
                                                   client.holder.Get().Value());
         std::puts("PASS CASE Sigma established mutually authenticated sessions");
-        return CompleteCommissioning(commissioning, initiator.exchanges, responder.exchanges, client.holder.Get().Value()) &&
+        return CompleteCommissioning(commissioning, initiator.exchanges, responder.exchanges,
+                                     client.holder.Get().Value(), restored) &&
             CheckEcho(layer, initiator, responder, client.holder.Get().Value());
     }();
     static_cast<void>(responder.exchanges.UnregisterUnsolicitedMessageHandlerForType(sigma1));
@@ -299,7 +312,7 @@ bool ExchangeWithCase(LayerImplSelect &layer, Peer &initiator, Peer &responder, 
     return passed;
 }
 
-bool Run()
+bool Run(bool restored)
 {
     LayerImplSelect layer;
     if (!Check(layer.Init(), "system layer"))
@@ -311,8 +324,19 @@ bool Run()
         Peer initiator("SYS:out/initiator"), responder("SYS:out/responder"), other("SYS:out/other");
         CommissioningBench commissioning(layer, responder.fabrics, responder.groups);
         if (!initiator.Init(layer, endpoints) || !responder.Init(layer, endpoints) ||
-            !other.Init(layer, endpoints) || !Check(commissioning.InitAccessControl(), "access control") ||
-            !ExchangeWithPase(layer, initiator, responder, commissioning, ca, 0, true) ||
+            !other.Init(layer, endpoints) || !Check(commissioning.InitAccessControl(responder.storage), "access control"))
+            return false;
+
+        if (restored) {
+            size_t count = 0;
+            return initiator.Restore(kInitiator) && responder.Restore(kResponder) && other.Restore(kOtherNode) &&
+                Check(commissioning.accessControl.GetEntryCount(responder.index, count), "read restored ACL") &&
+                count == 1 &&
+                ExchangeWithCase(layer, other, responder, commissioning, kOtherNode, false, true) &&
+                ExchangeWithCase(layer, initiator, responder, commissioning, kInitiator, true, true);
+        }
+
+        if (!ExchangeWithPase(layer, initiator, responder, commissioning, ca, 0, true) ||
             !Check(ca.Init().GetStatus(), "test CA") ||
             !ExchangeWithPase(layer, initiator, responder, commissioning, ca, 4, false))
             return false;
@@ -320,15 +344,21 @@ bool Run()
         const FabricIndex expiredIndex = commissioning.staged;
         GroupDataProvider::KeySet ipk;
         size_t aclCount = 0;
+        uint8_t aclBytes[128];
+        uint16_t aclSize = sizeof(aclBytes);
+        const auto aclKey = DefaultStorageKeyAllocator::AccessControlAclEntry(expiredIndex, 0);
         if (!Check(commissioning.accessControl.GetEntryCount(expiredIndex, aclCount), "read pending ACL") || aclCount != 1 ||
+            !Check(responder.storage.SyncGetKeyValue(aclKey.KeyName(), aclBytes, aclSize), "read persisted pending ACL") ||
             !Check(responder.groups.GetIpkKeySet(expiredIndex, ipk), "read pending IPK") ||
             !PollUntil(layer, [&] { return commissioning.expired; }))
             return false;
         bool isUpdate = false;
+        aclSize = sizeof(aclBytes);
         if (!Check(commissioning.cleanupError, "remove expired IPK") || responder.fabrics.FabricCount() != 0 ||
             responder.fabrics.HasPendingOperationalKey(isUpdate) ||
             responder.fabrics.GetPendingNewFabricIndex() != kUndefinedFabricIndex ||
             !Check(commissioning.accessControl.GetEntryCount(expiredIndex, aclCount), "read expired ACL") || aclCount != 0 ||
+            responder.storage.SyncGetKeyValue(aclKey.KeyName(), aclBytes, aclSize) != CHIP_ERROR_PERSISTED_STORAGE_VALUE_NOT_FOUND ||
             responder.groups.GetIpkKeySet(expiredIndex, ipk) != CHIP_ERROR_NOT_FOUND)
             return false;
         std::puts("PASS Matter fail-safe expiry reverted the pending fabric");
@@ -348,11 +378,14 @@ bool Run()
 
 } // namespace
 
-int main()
+int main(int argc, char **argv)
 {
+    const bool restored = argc == 2 && std::strcmp(argv[1], "restore") == 0;
+    if (argc != 1 && !restored)
+        return 20;
     if (!Check(chip::Platform::MemoryInit(), "CHIP memory"))
         return 20;
-    const bool passed = Run();
+    const bool passed = Run(restored);
     chip::Platform::MemoryShutdown();
     std::puts(passed ? "PASS CASE encrypted echo over IPv6 UDP" : "FAIL CASE bench");
     return passed ? 0 : 20;

@@ -44,6 +44,7 @@ if [[ ${6:-} == --handshake ]]; then
                  "$sdk/src/app/data-model/"{StructDecodeIterator,WrappedStructEncoder}.cpp
                  "$sdk/src/protocols/interaction_model/StatusCode.cpp"
                  "$sdk/src/access/AccessControl.cpp" "$sdk/src/access/examples/ExampleAccessControlDelegate.cpp"
+                 "$sdk/src/app/server/"{AclStorage,DefaultAclStorage}.cpp
                  "$repo/tests/ipv6/"{matter-case,matter-attestation}.cpp)
 fi
 
@@ -102,6 +103,8 @@ if [[ ${6:-} == --handshake ]]; then
         "$app_common/clusters/OperationalCredentials/Commands.ipp" -o "$build/OperationalCredentialsCommands.o"
     "$pair/bin/x86_64-aros-g++" "${flags[@]}" -x c++ -c \
         "$app_common/clusters/GeneralCommissioning/Commands.ipp" -o "$build/GeneralCommissioningCommands.o"
+    "$pair/bin/x86_64-aros-g++" "${flags[@]}" -x c++ -c \
+        "$app_common/clusters/AccessControl/Structs.ipp" -o "$build/AccessControlStructs.o"
 fi
 "$pair/bin/x86_64-aros-g++" -o "$binary" "$build/"*.o "${fabric_objects[@]}" "$fabric/libmbedmatter.a" -lpthread
 echo "$binary"
