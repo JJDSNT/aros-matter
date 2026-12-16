@@ -4,6 +4,10 @@
 #include <clusters/GeneralCommissioning/Commands.h>
 #include <app/MessageDef/InvokeRequestMessage.h>
 #include <app/MessageDef/InvokeResponseMessage.h>
+#include <app/MessageDef/ReadRequestMessage.h>
+#include <app/MessageDef/ReportDataMessage.h>
+#include <clusters/OnOff/AttributeIds.h>
+#include <clusters/OnOff/Commands.h>
 #include <app/data-model/Encode.h>
 #include <clusters/OperationalCredentials/Commands.h>
 #include <messaging/ExchangeMgr.h>
@@ -51,11 +55,20 @@ namespace OC = chip::app::Clusters::OperationalCredentials;
 namespace Commands = OC::Commands;
 namespace GC = chip::app::Clusters::GeneralCommissioning;
 using chip::Protocols::InteractionModel::MsgType;
+using chip::Protocols::InteractionModel::Status;
+namespace OnOff = chip::app::Clusters::OnOff;
+constexpr EndpointId kLightEndpoint = 1;
+constexpr AttributeId kOnOffAttribute = OnOff::Attributes::OnOff::Id;
+
+constexpr EndpointId EndpointFor(ClusterId cluster)
+{
+    return cluster == OnOff::Id ? kLightEndpoint : 0;
+}
 
 template <class Writer, class Command>
 CHIP_ERROR EncodeCommand(CommandDataIB::Builder &command, Writer &writer, const Command &fields)
 {
-    ReturnErrorOnFailure(command.CreatePath().Encode(ConcreteCommandPath(0, Command::GetClusterId(), Command::GetCommandId())));
+    ReturnErrorOnFailure(command.CreatePath().Encode(ConcreteCommandPath(EndpointFor(Command::GetClusterId()), Command::GetClusterId(), Command::GetCommandId())));
     ReturnErrorOnFailure(fields.Encode(writer, TLV::ContextTag(to_underlying(CommandDataIB::Tag::kFields))));
     return command.EndOfCommandDataIB();
 }
@@ -67,7 +80,7 @@ CHIP_ERROR ReadPath(Parser &command, ClusterId &cluster, CommandId &id)
     ConcreteCommandPath concrete;
     ReturnErrorOnFailure(command.GetPath(&path));
     ReturnErrorOnFailure(path.GetConcreteCommandPath(concrete));
-    VerifyOrReturnError(concrete.mEndpointId == 0, CHIP_ERROR_INVALID_MESSAGE_TYPE);
+    VerifyOrReturnError(concrete.mEndpointId == EndpointFor(concrete.mClusterId), CHIP_ERROR_INVALID_MESSAGE_TYPE);
     cluster = concrete.mClusterId;
     id = concrete.mCommandId;
     return CHIP_NO_ERROR;
@@ -106,7 +119,7 @@ CHIP_ERROR SendStatus(ExchangeContext &exchange, ClusterId cluster, CommandId id
 {
     return SendInvokeReply(exchange, [&](InvokeResponseIB::Builder &entry, TLV::TLVWriter &) -> CHIP_ERROR {
         auto &status = entry.CreateStatus();
-        ReturnErrorOnFailure(status.CreatePath().Encode(ConcreteCommandPath(0, cluster, id)));
+        ReturnErrorOnFailure(status.CreatePath().Encode(ConcreteCommandPath(EndpointFor(cluster), cluster, id)));
         ReturnErrorOnFailure(status.CreateErrorStatus().EncodeStatusIB(StatusIB(code)).GetError());
         return status.EndOfCommandStatusIB();
     });
@@ -204,6 +217,108 @@ CHIP_ERROR RespondToCredentialCommand(ExchangeContext &exchange, CommissioningBe
     return SendResponse(exchange, response);
 }
 
+CHIP_ERROR RespondToOnOff(ExchangeContext &exchange, CommissioningBench &install, CommandId id, TLV::TLVReader &fields)
+{
+    const auto session = exchange.GetSessionHandle();
+    VerifyOrReturnError(session->AsSecureSession()->IsCASESession(), CHIP_ERROR_INCORRECT_STATE);
+    const Access::RequestPath path{OnOff::Id, kLightEndpoint, Access::RequestType::kCommandInvokeRequest, id};
+    const CHIP_ERROR access = install.accessControl.Check(session->GetSubjectDescriptor(), path, Access::Privilege::kOperate);
+    if (access == CHIP_ERROR_ACCESS_DENIED)
+        return SendStatus(exchange, OnOff::Id, id, Status::UnsupportedAccess);
+    ReturnErrorOnFailure(access);
+
+    bool value = install.lightOn;
+    switch (id) {
+    case OnOff::Commands::On::Id: {
+        OnOff::Commands::On::DecodableType request;
+        ReturnErrorOnFailure(request.Decode(fields));
+        value = true;
+        break;
+    }
+    case OnOff::Commands::Off::Id: {
+        OnOff::Commands::Off::DecodableType request;
+        ReturnErrorOnFailure(request.Decode(fields));
+        value = false;
+        break;
+    }
+    case OnOff::Commands::Toggle::Id: {
+        OnOff::Commands::Toggle::DecodableType request;
+        ReturnErrorOnFailure(request.Decode(fields));
+        value = !value;
+        break;
+    }
+    default:
+        return SendStatus(exchange, OnOff::Id, id, Status::UnsupportedCommand);
+    }
+    if (value != install.lightOn) {
+        install.lightOn = value;
+        ++install.lightVersion;
+    }
+    return SendStatus(exchange, OnOff::Id, id);
+}
+
+CHIP_ERROR CheckLightPath(const AttributePathIB::Parser &path)
+{
+    EndpointId endpoint;
+    ClusterId cluster;
+    AttributeId attribute;
+    ReturnErrorOnFailure(path.GetEndpoint(&endpoint));
+    ReturnErrorOnFailure(path.GetCluster(&cluster));
+    ReturnErrorOnFailure(path.GetAttribute(&attribute));
+    VerifyOrReturnError(endpoint == kLightEndpoint && cluster == OnOff::Id && attribute == kOnOffAttribute,
+                        CHIP_ERROR_INVALID_ARGUMENT);
+    return CHIP_NO_ERROR;
+}
+
+CHIP_ERROR RespondToLightRead(ExchangeContext &exchange, PacketBufferHandle &&packet, CommissioningBench &install)
+{
+    const auto session = exchange.GetSessionHandle();
+    VerifyOrReturnError(session->AsSecureSession()->IsCASESession(), CHIP_ERROR_INCORRECT_STATE);
+    PacketBufferTLVReader reader;
+    reader.Init(std::move(packet));
+    ReadRequestMessage::Parser request;
+    ReturnErrorOnFailure(request.Init(reader));
+    AttributePathIBs::Parser paths;
+    ReturnErrorOnFailure(request.GetAttributeRequests(&paths));
+    TLV::TLVReader item;
+    paths.GetReader(&item);
+    ReturnErrorOnFailure(item.Next());
+    AttributePathIB::Parser path;
+    ReturnErrorOnFailure(path.Init(item));
+    ReturnErrorOnFailure(CheckLightPath(path));
+    VerifyOrReturnError(item.Next() == CHIP_END_OF_TLV, CHIP_ERROR_INVALID_ARGUMENT);
+
+    const Access::RequestPath readPath{OnOff::Id, kLightEndpoint, Access::RequestType::kAttributeReadRequest, kOnOffAttribute};
+    const CHIP_ERROR access = install.accessControl.Check(session->GetSubjectDescriptor(), readPath, Access::Privilege::kView);
+    packet = PacketBufferHandle::New(128);
+    VerifyOrReturnError(!packet.IsNull(), CHIP_ERROR_NO_MEMORY);
+    PacketBufferTLVWriter writer;
+    writer.Init(std::move(packet));
+    ReportDataMessage::Builder message;
+    ReturnErrorOnFailure(message.Init(&writer));
+    auto &reports = message.CreateAttributeReportIBs();
+    auto &report = reports.CreateAttributeReport();
+    const ConcreteDataAttributePath responsePath(kLightEndpoint, OnOff::Id, kOnOffAttribute);
+    if (access == CHIP_ERROR_ACCESS_DENIED) {
+        auto &status = report.CreateAttributeStatus();
+        ReturnErrorOnFailure(status.CreatePath().Encode(responsePath));
+        ReturnErrorOnFailure(status.CreateErrorStatus().EncodeStatusIB(StatusIB(Status::UnsupportedAccess)).GetError());
+        ReturnErrorOnFailure(status.EndOfAttributeStatusIB());
+    } else {
+        ReturnErrorOnFailure(access);
+        auto &data = report.CreateAttributeData().DataVersion(install.lightVersion);
+        ReturnErrorOnFailure(data.CreatePath().Encode(responsePath));
+        ReturnErrorOnFailure(writer.PutBoolean(TLV::ContextTag(to_underlying(AttributeDataIB::Tag::kData)), install.lightOn));
+        ReturnErrorOnFailure(data.EndOfAttributeDataIB());
+    }
+    ReturnErrorOnFailure(report.EndOfAttributeReportIB());
+    ReturnErrorOnFailure(reports.EndOfAttributeReportIBs());
+    message.SuppressResponse(true);
+    ReturnErrorOnFailure(message.EndOfReportDataMessage());
+    ReturnErrorOnFailure(writer.Finalize(&packet));
+    return exchange.SendMessage(MsgType::ReportData, std::move(packet));
+}
+
 CHIP_ERROR Respond(ExchangeContext &exchange, PacketBufferHandle &&packet, CommissioningBench &install)
 {
     PacketBufferTLVReader reader;
@@ -229,6 +344,8 @@ CHIP_ERROR Respond(ExchangeContext &exchange, PacketBufferHandle &&packet, Commi
     TLV::TLVReader fields;
     ReturnErrorOnFailure(command.GetFields(&fields));
 
+    if (cluster == OnOff::Id)
+        return RespondToOnOff(exchange, install, id, fields);
     if (cluster == GC::Id)
         return RespondToGeneralCommissioning(exchange, install, id, fields);
     VerifyOrReturnError(cluster == OC::Id && exchange.GetSessionHandle()->AsSecureSession()->IsPASESession(),
@@ -294,7 +411,11 @@ public:
             mError = Respond(*exchange, std::move(packet), mInstallation);
             return mError;
         }
-        VerifyOrReturnError(header.HasMessageType(MsgType::InvokeCommandResponse), CHIP_ERROR_INVALID_MESSAGE_TYPE);
+        if (header.HasMessageType(MsgType::ReadRequest)) {
+            mError = RespondToLightRead(*exchange, std::move(packet), mInstallation);
+            return mError;
+        }
+        VerifyOrReturnError(header.HasMessageType(mExpectedResponse), CHIP_ERROR_INVALID_MESSAGE_TYPE);
         mResponse = std::move(packet);
         return CHIP_NO_ERROR;
     }
@@ -317,19 +438,8 @@ public:
         ReturnErrorOnFailure(message.EndOfInvokeRequestMessage());
         ReturnErrorOnFailure(writer.Finalize(&packet));
 
-        auto *exchange = client.NewContext(session, this);
-        VerifyOrReturnError(exchange != nullptr, CHIP_ERROR_NO_MEMORY);
-        exchange->SetResponseTimeout(Clock::Milliseconds32(4000));
-        ReturnErrorOnFailure(exchange->SendMessage(MsgType::InvokeCommandRequest, std::move(packet),
-                                                  SendMessageFlags::kExpectResponse));
-        while (mResponse.IsNull() && mError == CHIP_NO_ERROR) {
-            layer.PrepareEvents();
-            layer.WaitForEvents();
-            layer.HandleEvents();
-            VerifyOrReturnError(layer.IsSelectResultValid(), CHIP_ERROR_INTERNAL);
-        }
-        ReturnErrorOnFailure(mError);
-        responseStorage.Init(std::move(mResponse));
+        ReturnErrorOnFailure(SendRequest(layer, client, session, MsgType::InvokeCommandRequest,
+                                         MsgType::InvokeCommandResponse, std::move(packet), responseStorage));
         InvokeResponseMessage::Parser responseMessage;
         ReturnErrorOnFailure(responseMessage.Init(responseStorage));
         InvokeResponseIBs::Parser responses;
@@ -382,7 +492,77 @@ public:
         });
     }
 
+    CHIP_ERROR ReadLight(LayerImplSelect &layer, ExchangeManager &client, const SessionHandle &session, bool &value)
+    {
+        auto packet = PacketBufferHandle::New(128);
+        VerifyOrReturnError(!packet.IsNull(), CHIP_ERROR_NO_MEMORY);
+        PacketBufferTLVWriter writer;
+        writer.Init(std::move(packet));
+        ReadRequestMessage::Builder message;
+        ReturnErrorOnFailure(message.Init(&writer));
+        auto &paths = message.CreateAttributeRequests();
+        ReturnErrorOnFailure(paths.CreatePath().Encode(ConcreteDataAttributePath(kLightEndpoint, OnOff::Id, kOnOffAttribute)));
+        ReturnErrorOnFailure(paths.EndOfAttributePathIBs());
+        message.IsFabricFiltered(true);
+        ReturnErrorOnFailure(message.EndOfReadRequestMessage());
+        ReturnErrorOnFailure(writer.Finalize(&packet));
+
+        PacketBufferTLVReader storage;
+        ReturnErrorOnFailure(SendRequest(layer, client, session, MsgType::ReadRequest, MsgType::ReportData,
+                                         std::move(packet), storage));
+        ReportDataMessage::Parser report;
+        ReturnErrorOnFailure(report.Init(storage));
+        AttributeReportIBs::Parser reports;
+        ReturnErrorOnFailure(report.GetAttributeReportIBs(&reports));
+        TLV::TLVReader item;
+        reports.GetReader(&item);
+        ReturnErrorOnFailure(item.Next());
+        AttributeReportIB::Parser entry;
+        ReturnErrorOnFailure(entry.Init(item));
+        VerifyOrReturnError(item.Next() == CHIP_END_OF_TLV, CHIP_ERROR_INVALID_ARGUMENT);
+        AttributeStatusIB::Parser error;
+        if (entry.GetAttributeStatus(&error) == CHIP_NO_ERROR) {
+            AttributePathIB::Parser path;
+            ReturnErrorOnFailure(error.GetPath(&path));
+            ReturnErrorOnFailure(CheckLightPath(path));
+            StatusIB::Parser status;
+            ReturnErrorOnFailure(error.GetErrorStatus(&status));
+            StatusIB decoded;
+            ReturnErrorOnFailure(status.DecodeStatusIB(decoded));
+            return decoded.ToChipError();
+        }
+        AttributeDataIB::Parser data;
+        ReturnErrorOnFailure(entry.GetAttributeData(&data));
+        AttributePathIB::Parser path;
+        ReturnErrorOnFailure(data.GetPath(&path));
+        ReturnErrorOnFailure(CheckLightPath(path));
+        TLV::TLVReader field;
+        ReturnErrorOnFailure(data.GetData(&field));
+        return field.Get(value);
+    }
+
 private:
+    CHIP_ERROR SendRequest(LayerImplSelect &layer, ExchangeManager &client, const SessionHandle &session, MsgType type,
+                           MsgType responseType, PacketBufferHandle &&packet, PacketBufferTLVReader &responseStorage)
+    {
+        mExpectedResponse = responseType;
+        auto *exchange = client.NewContext(session, this);
+        VerifyOrReturnError(exchange != nullptr, CHIP_ERROR_NO_MEMORY);
+        exchange->SetResponseTimeout(Clock::Milliseconds32(4000));
+        ReturnErrorOnFailure(exchange->SendMessage(type, std::move(packet),
+                                                  SendMessageFlags::kExpectResponse));
+        while (mResponse.IsNull() && mError == CHIP_NO_ERROR) {
+            layer.PrepareEvents();
+            layer.WaitForEvents();
+            layer.HandleEvents();
+            VerifyOrReturnError(layer.IsSelectResultValid(), CHIP_ERROR_INTERNAL);
+        }
+        ReturnErrorOnFailure(mError);
+        responseStorage.Init(std::move(mResponse));
+        return CHIP_NO_ERROR;
+    }
+
+    MsgType mExpectedResponse = MsgType::InvokeCommandResponse;
     CommissioningBench &mInstallation;
     PacketBufferHandle mResponse;
     CHIP_ERROR mError = CHIP_NO_ERROR;
@@ -625,4 +805,56 @@ bool CheckCommissioningAccessDenied(CommissioningBench &installation, ExchangeMa
     std::puts(installation.armed ? "PASS Matter ACL denied CommissioningComplete to a different CASE node" :
                                   "PASS Matter restored ACL denied the other CASE node");
     return true;
+}
+
+bool CheckLightControl(CommissioningBench &installation, ExchangeManager &client, ExchangeManager &server,
+                       const SessionHandle &session, bool administrator)
+{
+    AttestationExchange handler(installation);
+    if (server.RegisterUnsolicitedMessageHandlerForType(MsgType::InvokeCommandRequest, &handler) != CHIP_NO_ERROR)
+        return false;
+    const bool readRegistered = server.RegisterUnsolicitedMessageHandlerForType(MsgType::ReadRequest, &handler) == CHIP_NO_ERROR;
+    auto &layer = installation.layer;
+    const CHIP_ERROR result = [&]() -> CHIP_ERROR {
+        VerifyOrReturnError(readRegistered, CHIP_ERROR_INCORRECT_STATE);
+        bool state;
+        if (!administrator) {
+            const CHIP_ERROR invoke = handler.InvokeStatus(layer, client, session, OnOff::Commands::On::Type{});
+            if (invoke != CHIP_IM_GLOBAL_STATUS(UnsupportedAccess)) {
+                std::printf("FAIL OnOff invoke ACL (0x%lx)\n", static_cast<unsigned long>(invoke.AsInteger()));
+                return CHIP_ERROR_INTERNAL;
+            }
+            const CHIP_ERROR read = handler.ReadLight(layer, client, session, state);
+            if (read != CHIP_IM_GLOBAL_STATUS(UnsupportedAccess)) {
+                std::printf("FAIL OnOff read ACL (0x%lx)\n", static_cast<unsigned long>(read.AsInteger()));
+                return CHIP_ERROR_INTERNAL;
+            }
+            std::puts("PASS Matter ACL denied OnOff invoke and read to the other CASE node");
+            return CHIP_NO_ERROR;
+        }
+        const auto expect = [&](bool expected) -> CHIP_ERROR {
+            ReturnErrorOnFailure(handler.ReadLight(layer, client, session, state));
+            VerifyOrReturnError(state == expected, CHIP_ERROR_INTERNAL);
+            return CHIP_NO_ERROR;
+        };
+        ReturnErrorOnFailure(expect(false));
+        ReturnErrorOnFailure(handler.InvokeStatus(layer, client, session, OnOff::Commands::On::Type{}));
+        ReturnErrorOnFailure(expect(true));
+        ReturnErrorOnFailure(handler.InvokeStatus(layer, client, session, OnOff::Commands::Toggle::Type{}));
+        ReturnErrorOnFailure(expect(false));
+        ReturnErrorOnFailure(handler.InvokeStatus(layer, client, session, OnOff::Commands::Toggle::Type{}));
+        ReturnErrorOnFailure(expect(true));
+        ReturnErrorOnFailure(handler.InvokeStatus(layer, client, session, OnOff::Commands::Off::Type{}));
+        ReturnErrorOnFailure(expect(false));
+        std::puts("PASS Matter OnOff state read after On, Off and Toggle over CASE");
+        return CHIP_NO_ERROR;
+    }();
+    if (readRegistered)
+        static_cast<void>(server.UnregisterUnsolicitedMessageHandlerForType(MsgType::ReadRequest));
+    static_cast<void>(server.UnregisterUnsolicitedMessageHandlerForType(MsgType::InvokeCommandRequest));
+    client.CloseAllContextsForDelegate(&handler);
+    server.CloseAllContextsForDelegate(&handler);
+    if (result != CHIP_NO_ERROR)
+        std::printf("FAIL OnOff interaction (0x%lx)\n", static_cast<unsigned long>(result.AsInteger()));
+    return result == CHIP_NO_ERROR;
 }

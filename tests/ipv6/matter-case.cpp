@@ -294,10 +294,14 @@ bool ExchangeWithCase(LayerImplSelect &layer, Peer &initiator, Peer &responder, 
 
         if (!administrator)
             return CheckCommissioningAccessDenied(commissioning, initiator.exchanges, responder.exchanges,
-                                                  client.holder.Get().Value());
+                                                  client.holder.Get().Value()) &&
+                (!restored || CheckLightControl(commissioning, initiator.exchanges, responder.exchanges,
+                                                client.holder.Get().Value(), false));
         std::puts("PASS CASE Sigma established mutually authenticated sessions");
         return CompleteCommissioning(commissioning, initiator.exchanges, responder.exchanges,
                                      client.holder.Get().Value(), restored) &&
+            (!restored || CheckLightControl(commissioning, initiator.exchanges, responder.exchanges,
+                                            client.holder.Get().Value(), true)) &&
             CheckEcho(layer, initiator, responder, client.holder.Get().Value());
     }();
     static_cast<void>(responder.exchanges.UnregisterUnsolicitedMessageHandlerForType(sigma1));

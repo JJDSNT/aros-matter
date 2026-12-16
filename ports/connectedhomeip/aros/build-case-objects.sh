@@ -41,6 +41,7 @@ if [[ ${6:-} == --handshake ]]; then
                  "$sdk/src/credentials/attestation_verifier/"{DefaultDeviceAttestationVerifier,DeviceAttestationVerifier,TestPAAStore}.cpp
                  "$sdk/src/credentials/examples/"{DeviceAttestationCredsExample,ExampleDACs,ExamplePAI}.cpp
                  "$sdk/src/app/MessageDef/"{ArrayBuilder,ArrayParser,Builder,CommandDataIB,CommandPathIB,CommandStatusIB,InvokeRequestMessage,InvokeRequests,InvokeResponseIB,InvokeResponseIBs,InvokeResponseMessage,ListBuilder,ListParser,MessageBuilder,MessageDefHelper,MessageParser,Parser,StatusIB,StructBuilder,StructParser}.cpp
+                 "$sdk/src/app/MessageDef/"{ReadRequestMessage,ReportDataMessage,AttributePathIB,AttributePathIBs,AttributeDataIB,AttributeStatusIB,AttributeReportIB,AttributeReportIBs,ClusterPathIB,DataVersionFilterIB,DataVersionFilterIBs,EventPathIB,EventPathIBs,EventFilterIB,EventFilterIBs,EventDataIB,EventStatusIB,EventReportIB,EventReportIBs}.cpp
                  "$sdk/src/app/data-model/"{StructDecodeIterator,WrappedStructEncoder}.cpp
                  "$sdk/src/protocols/interaction_model/StatusCode.cpp"
                  "$sdk/src/access/AccessControl.cpp" "$sdk/src/access/examples/ExampleAccessControlDelegate.cpp"
@@ -105,6 +106,8 @@ if [[ ${6:-} == --handshake ]]; then
         "$app_common/clusters/GeneralCommissioning/Commands.ipp" -o "$build/GeneralCommissioningCommands.o"
     "$pair/bin/x86_64-aros-g++" "${flags[@]}" -x c++ -c \
         "$app_common/clusters/AccessControl/Structs.ipp" -o "$build/AccessControlStructs.o"
+    "$pair/bin/x86_64-aros-g++" "${flags[@]}" -x c++ -c \
+        "$app_common/clusters/OnOff/Commands.ipp" -o "$build/OnOffCommands.o"
 fi
 "$pair/bin/x86_64-aros-g++" -o "$binary" "$build/"*.o "${fabric_objects[@]}" "$fabric/libmbedmatter.a" -lpthread
 echo "$binary"

@@ -78,6 +78,10 @@ The bench uses the SDK's in-memory ACL delegate with `DefaultAclStorage` backed 
 
 The bench serves a subset of the commissioning commands with a dedicated responder. Its timer and rollback use the AROS System Layer and the SDK fabric and group stores. Production integration of the full General Commissioning server, discovery, production trust and revocation, and interoperability with a separate device remain to be tested.
 
+### Operational OnOff control
+
+In the second boot, the administrator reads the `OnOff` attribute on endpoint 1, invokes `On`, `Toggle` twice and `Off`, and reads the expected state after each command. The test uses the SDK's Invoke and Read/Report messages over CASE. A second CASE node from the same fabric receives `UnsupportedAccess` for both the invoke and the read. The responder keeps a simulated light state in memory. This test uses a fixed endpoint and leaves endpoint discovery and control of a physical device for the interoperability bench.
+
 ## Remaining controller work
 
 - Connect the SDK's general interface iterators to the native snapshot. The UDP bench already uses the snapshot to select its scoped IPv6 interface.

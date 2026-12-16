@@ -30,6 +30,8 @@ public:
     chip::Access::AccessControl accessControl;
     bool armed = false;
     bool expired = false;
+    bool lightOn = false;
+    chip::DataVersion lightVersion = 0;
     CHIP_ERROR cleanupError = CHIP_NO_ERROR;
 
 private:
@@ -52,3 +54,6 @@ bool CompleteCommissioning(CommissioningBench &installation, chip::Messaging::Ex
 
 bool CheckCommissioningAccessDenied(CommissioningBench &installation, chip::Messaging::ExchangeManager &client,
                                     chip::Messaging::ExchangeManager &server, const chip::SessionHandle &session);
+
+bool CheckLightControl(CommissioningBench &installation, chip::Messaging::ExchangeManager &client,
+                       chip::Messaging::ExchangeManager &server, const chip::SessionHandle &session, bool administrator);
