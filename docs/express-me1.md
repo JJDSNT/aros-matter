@@ -60,10 +60,16 @@ Run [build-case-objects.sh](../ports/connectedhomeip/aros/build-case-objects.sh)
 
 The hosted configuration disables the ICD server and uses the session establishment delegate for completion. The AROS build omits the separate Device Layer event from `PairingSession::Finish` and runs System Layer lambda callbacks on the owner task. Address conversion uses the Roadshow-compatible vectors in AROSTCP's `bsdsocket.library`. Scoped interface lookups use the IPv6 snapshot for index-to-name and `SIOCGIFINDEX` for name-to-index, since the hosted stack does not implement `SIOCGIFNAME`.
 
-The linked binary passed the write, read and deleted phases across three hosted boots. The network bench also passed IPv6 text conversion, scoped interface lookups, UDP and owner-task lambda execution. The storage bench exercises the fabric with CASE linked into the executable. A Sigma handshake remains to be tested.
+The linked binary passed the write, read and deleted phases across three hosted boots. The network bench also passed IPv6 text conversion, scoped interface lookups, UDP and owner-task lambda execution.
+
+### CASE over IPv6
+
+Add `--handshake` after the fabric build directory to build `test-case-handshake`. Run it with [run-matter-case.sh](../tests/ipv6/run-matter-case.sh), passing the binary, qualified hosted pair and registered output directory. It boots a private guest and creates two peers with separate file stores, distinct operational keys and node certificates from the same disposable CA.
+
+Both peers completed Sigma over native IPv6 UDP loopback and reported the expected authenticated node and fabric. The initiator then sent an SDK Echo request using the negotiated session, and the responder returned the payload over its matching secure session. The bench provisions credentials locally. Discovery, commissioning and CASE interoperability with a separate device remain to be tested.
 
 ## Remaining controller work
 
 - Connect the SDK's general interface iterators to the native snapshot. The UDP bench already uses the snapshot to select its scoped IPv6 interface.
-- Run a Sigma handshake between two Matter peers and verify that the negotiated session carries encrypted application messages.
+- Exercise CASE against a separate commissioned Matter device and use the secure exchange for Interaction Model requests.
 - Use the [ME0 bench](express-me0.md) for native discovery and authenticated controller checks once the controller runs.

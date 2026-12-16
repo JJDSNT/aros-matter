@@ -1,7 +1,7 @@
 #!/bin/bash
 set -euo pipefail
-if [[ $# != 4 && $# != 5 ]]; then
-    echo "Usage: bash $0 CONNECTEDHOMEIP APP_COMMON HOSTED_PAIR OUTPUT_DIR [FABRIC_BUILD]" >&2
+if [[ $# != 4 && $# != 5 && !( $# == 6 && $6 == --handshake ) ]]; then
+    echo "Usage: bash $0 CONNECTEDHOMEIP APP_COMMON HOSTED_PAIR OUTPUT_DIR [FABRIC_BUILD [--handshake]]" >&2
     exit 2
 fi
 
@@ -23,11 +23,24 @@ cp "$sdk/src/protocols/secure_channel/CASESession.cpp" "$build/src/protocols/sec
 patch --batch --forward -p1 -d "$build" -i "$port/system-layer.patch"
 patch --batch --forward -p1 -d "$build" -i "$port/case-scheduler.patch"
 python3 "$sdk/src/lib/asn1/gen_asn1oid.py" --output_file "$build/generated/asn1/ASN1OID.h"
+udp_sources=()
+if [[ ${6:-} == --handshake ]]; then
+    mkdir -p "$build/src/inet" "$build/generated/inet"
+    cp "$sdk/src/inet/UDPEndPointImplSockets.cpp" "$build/src/inet/"
+    patch --batch --forward -p1 -d "$build" -i "$port/udp-endpoint.patch"
+    sed 's/^#define INET_CONFIG_ENABLE_IPV4 1$/#define INET_CONFIG_ENABLE_IPV4 0/' \
+        "$repo/tests/crypto-host/gen/inet/InetBuildConfig.h" >"$build/generated/inet/InetBuildConfig.h"
+    udp_sources=("$build/src/inet/UDPEndPointImplSockets.cpp" "$sdk/src/inet/"{UDPEndPoint,InetError,IPPacketInfo}.cpp
+                 "$sdk/src/transport/raw/UDP.cpp" "$repo/tests/ipv6/matter-case.cpp")
+fi
 
 flags=(-std=gnu++17 -DCHIP_HAVE_CONFIG_H=1 -include "$port/ArosSocketHeaders.h"
        -I"$port" -I"$build/src" -I"$app_common" -I"$build/generated"
        -I"$repo/tests/crypto-host/gen" -I"$sdk/src" -I"$sdk/src/include"
        -I"$sdk/third_party/nlio/repo/include" -I"$sdk/third_party/nlassert/repo/include")
+if [[ ${6:-} == --handshake ]]; then
+    flags+=('-DINET_UDP_END_POINT_IMPL_CONFIG_FILE=<inet/UDPEndPointImplSockets.h>')
+fi
 "$pair/bin/x86_64-aros-g++" "${flags[@]}" -c "$build/src/protocols/secure_channel/CASESession.cpp" -o "$build/CASESession.o"
 "$pair/bin/x86_64-aros-g++" "${flags[@]}" -c "$sdk/src/transport/SessionManager.cpp" -o "$build/SessionManager.o"
 if [[ $# == 4 ]]; then
@@ -59,7 +72,19 @@ printf '%s\n' '#pragma once' '#define CHIP_CONFIG_ENABLE_ICD_SERVER 0' >"$build/
         "$sdk/src/protocols/secure_channel/"{CASEDestinationId,MessageCounterManager,SessionEstablishmentExchangeDispatch,StatusReport}.cpp \
         "$sdk/src/credentials/GroupDataProviderImpl.cpp" "$sdk/src/inet/IPAddress.cpp" "$build/src/inet/IPAddress-StringFuncts.cpp" \
         "$sdk/src/lib/support/Pool.cpp" "$sdk/src/system/"{SystemClock,SystemLayer,SystemTimer,SystemError,SystemPacketBuffer,SystemMutex,TLVPacketBufferBackingStore}.cpp \
-        "$build/src/system/SystemLayerImplSelect.cpp" "$port/"{InetInterfaceName,InterfaceSnapshot,PlatformEventSupport,SocketContext,TaskWakeup,TaskWorkQueue}.cpp
-    "$pair/bin/x86_64-aros-g++" -o test-case-link ./*.o "$fabric/chip/"*.o "$fabric/libmbedmatter.a" -lpthread
+        "$build/src/system/SystemLayerImplSelect.cpp" "$port/"{InetInterfaceName,InterfaceSnapshot,PlatformEventSupport,SocketContext,TaskWakeup,TaskWorkQueue}.cpp \
+        "${udp_sources[@]}"
 )
-echo "$build/test-case-link"
+binary="$build/test-case-link"
+fabric_objects=()
+for object in "$fabric/chip/"*.o; do
+    if [[ ${6:-} == --handshake && $object == "$fabric/chip/fabric.o" ]]; then
+        continue
+    fi
+    fabric_objects+=("$object")
+done
+if [[ ${6:-} == --handshake ]]; then
+    binary="$build/test-case-handshake"
+fi
+"$pair/bin/x86_64-aros-g++" -o "$binary" "$build/"*.o "${fabric_objects[@]}" "$fabric/libmbedmatter.a" -lpthread
+echo "$binary"
