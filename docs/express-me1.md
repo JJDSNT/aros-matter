@@ -14,11 +14,11 @@ With the harness's socket configuration, AROS GCC accepted `SystemLayerImplSelec
 
 The [AROS socket context](../ports/connectedhomeip/aros/SocketContext.cpp) owns a task-local `bsdsocket.library` base, binds errors to that task's `errno`, and fills BSD address lengths for SDK callers. It preserves the caller's scatter/gather vectors because AROSTCP advances them during transfer. The [native probe](../tests/ipv6/matter-sockets.cpp) passed in the pinned guest. It verified loopback datagrams with `sendmsg` and `recvmsg`, IPv6 packet info in both directions, `WaitSelect` readiness, an empty nonblocking read with `EWOULDBLOCK`, and a wakeup through an Exec signal in the same wait API.
 
-A scratch copy of the pinned SDK's `UDPEndPointImplSockets.cpp` also compiled to an AROS object after routing its POSIX calls through this context and providing the AROS header and interface-name compatibility definitions. That compile probe leaves the controller's context accessor unresolved. The upstream source stays unchanged and the adapted endpoint is not yet linked into an AROS controller.
+The [UDP endpoint patch](../ports/connectedhomeip/aros/udp-endpoint.patch) routes the pinned SDK's socket operations through the owning select layer's context. The [system test builder](../ports/connectedhomeip/aros/build-system-test.sh) applies it to a scratch copy and links the actual SDK endpoint manager, UDP endpoint and packet buffers.
 
 The [select-layer patch](../ports/connectedhomeip/aros/system-layer.patch) gives the AROS build of the SDK's `LayerImplSelect` its own socket context. It waits on that context's descriptors and a task-owned Exec signal in one `WaitSelect` call. Worker tasks can notify the loop without sharing the owner's socket base. The [system test builder](../ports/connectedhomeip/aros/build-system-test.sh) applies the patch to two scratch copies of the pinned SDK sources and links the real SDK select layer, timers and clock with the AROS port. It takes the SDK path, hosted pair and private output directory. Stage the resulting `matter-system-layer` in `C:` in a private hosted overlay, start AROSTCP, and run the executable.
 
-The linked SDK test passed on hosted AROS. It dispatched an 80 ms timer, woke promptly when another task signaled it, and invoked the registered UDP readability callback. The separate socket probe also passed a worker-task wakeup and a timed wait with no socket traffic.
+The linked SDK test passed on hosted AROS. It dispatched an 80 ms timer, woke promptly when another task signaled it, and invoked the registered UDP readability callback. The separate socket probe also passed a worker-task wakeup and a timed wait with no socket traffic. The SDK endpoint exchanged a datagram over IPv6 loopback and a scoped link-local datagram with a Linux echo peer on a private TAP. The callback checked the payload, source and destination addresses and ports, and interface index. Use [run-matter-udp.sh](../tests/ipv6/run-matter-udp.sh) with the built test binary, the same hosted pair and a registered output directory to reproduce both cases. This build targets IPv6 only. SDK interface iterator integration and authenticated Matter exchanges are still pending.
 
 ## IPv6 interface enumeration
 
@@ -30,6 +30,6 @@ A public BSD-compatible API remains a separate AROS contribution. It needs an ag
 
 ## Remaining controller work
 
-- Connect the SDK UDP endpoint and IPv6 snapshot to the tested select layer. Qualify scoped IPv6 UDP in the linked controller slice.
+- Connect the SDK's general interface iterators to the native snapshot. The UDP bench already uses the snapshot to select its scoped IPv6 interface.
 - Implement the SDK's platform storage interface with restart and failure checks, then link the controller slice with the qualified crypto backend.
 - Use the [ME0 bench](express-me0.md) for native discovery and authenticated controller checks once the controller runs.

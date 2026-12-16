@@ -4,9 +4,11 @@
 #include <cerrno>
 #include <cstring>
 #include <memory>
+#include <net/if.h>
 #include <new>
 #include <proto/bsdsocket.h>
 #include <proto/exec.h>
+#include <sys/ioctl.h>
 
 namespace matter::aros {
 namespace {
@@ -115,6 +117,18 @@ int SocketContext::SetOption(int fd, int level, int option, const void *value, s
 int SocketContext::Control(int fd, unsigned long request, void *argument) const
 {
     return __IoctlSocket_WB(mBase, fd, request, static_cast<char *>(argument));
+}
+
+int SocketContext::InterfaceName(int fd, unsigned int index, char *name) const
+{
+    ifreq request{};
+    request.ifr_index = index;
+    const int result = Control(fd, SIOCGIFNAME, &request);
+    if (result == 0) {
+        std::memcpy(name, request.ifr_name, sizeof(request.ifr_name));
+        name[sizeof(request.ifr_name) - 1] = '\0';
+    }
+    return result;
 }
 
 int SocketContext::Send(int fd, const msghdr &message, int flags) const

@@ -5,6 +5,8 @@
 #include <netinet/in.h>
 #include <thread>
 
+bool CheckMatterUdpEndpoint(chip::System::LayerImplSelect &layer, const char *interfaceName);
+
 namespace {
 
 using chip::System::Clock::Milliseconds32;
@@ -131,12 +133,13 @@ bool CheckSocketWatch(LayerImplSelect &layer)
 
 } // namespace
 
-int main()
+int main(int argc, char **argv)
 {
     LayerImplSelect layer;
     if (layer.Init() != CHIP_NO_ERROR)
         return 20;
-    const bool passed = CheckLoop(layer) && CheckSocketWatch(layer);
+    const bool passed = CheckLoop(layer) && CheckSocketWatch(layer) &&
+        CheckMatterUdpEndpoint(layer, argc == 2 ? argv[1] : nullptr);
     layer.Shutdown();
     if (!passed)
         std::puts("FAIL SDK select layer");

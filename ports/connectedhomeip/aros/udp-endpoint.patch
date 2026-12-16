@@ -1,0 +1,360 @@
+--- a/src/inet/UDPEndPointImplSockets.cpp
++++ b/src/inet/UDPEndPointImplSockets.cpp
+@@ -24,7 +24,9 @@
+ // Required to properly support underlying RFC3542-related fields to IPV6_PKTINFO
+ // on Darwin.
+ #define __APPLE_USE_RFC_3542
++#include <ArosSocketHeaders.h>
+ #include <inet/UDPEndPointImplSockets.h>
++#include <system/SystemLayerImplSelect.h>
+
+ #include <lib/support/CodeUtils.h>
+ #include <lib/support/SafeInt.h>
+@@ -87,7 +89,12 @@
+
+ namespace {
+
+-CHIP_ERROR IPv6Bind(int socket, const IPAddress & address, uint16_t port, InterfaceId interface)
++matter::aros::SocketContext & NativeSockets(System::Layer & layer)
++{
++    return static_cast<System::LayerImplSelect &>(layer).GetArosSocketContext();
++}
++
++CHIP_ERROR IPv6Bind(matter::aros::SocketContext & sockets, int socket, const IPAddress & address, uint16_t port, InterfaceId interface)
+ {
+     struct sockaddr_in6 sa;
+     memset(&sa, 0, sizeof(sa));
+@@ -104,7 +111,7 @@
+     CHIP_ERROR status = CHIP_NO_ERROR;
+
+     // NOLINTNEXTLINE(clang-analyzer-unix.StdCLibraryFunctions): Function called only with valid socket after GetSocket
+-    if (bind(socket, reinterpret_cast<const sockaddr *>(&sa), static_cast<unsigned>(sizeof(sa))) != 0)
++    if (sockets.Bind(socket, reinterpret_cast<const sockaddr *>(&sa), static_cast<unsigned>(sizeof(sa))) != 0)
+     {
+         status = CHIP_ERROR_POSIX(errno);
+     }
+@@ -113,7 +120,7 @@
+ #ifdef IPV6_MULTICAST_IF
+         // Instruct the kernel that any messages to multicast destinations should be
+         // sent down the interface specified by the caller.
+-        setsockopt(socket, IPPROTO_IPV6, IPV6_MULTICAST_IF, &interfaceId, sizeof(interfaceId));
++        sockets.SetOption(socket, IPPROTO_IPV6, IPV6_MULTICAST_IF, &interfaceId, sizeof(interfaceId));
+ #endif // defined(IPV6_MULTICAST_IF)
+     }
+
+@@ -121,14 +128,14 @@
+     // Instruct the kernel that any messages to multicast destinations should be
+     // set with the configured hop limit value.
+     int hops = INET_CONFIG_IP_MULTICAST_HOP_LIMIT;
+-    setsockopt(socket, IPPROTO_IPV6, IPV6_MULTICAST_HOPS, &hops, sizeof(hops));
++    sockets.SetOption(socket, IPPROTO_IPV6, IPV6_MULTICAST_HOPS, &hops, sizeof(hops));
+ #endif // defined(IPV6_MULTICAST_HOPS)
+
+     return status;
+ }
+
+ #if INET_CONFIG_ENABLE_IPV4
+-CHIP_ERROR IPv4Bind(int socket, const IPAddress & address, uint16_t port)
++CHIP_ERROR IPv4Bind(matter::aros::SocketContext & sockets, int socket, const IPAddress & address, uint16_t port)
+ {
+     struct sockaddr_in sa;
+     memset(&sa, 0, sizeof(sa));
+@@ -139,7 +146,7 @@
+     CHIP_ERROR status = CHIP_NO_ERROR;
+
+     // NOLINTNEXTLINE(clang-analyzer-unix.StdCLibraryFunctions): Function called only with valid socket after GetSocket
+-    if (bind(socket, reinterpret_cast<const sockaddr *>(&sa), static_cast<unsigned>(sizeof(sa))) != 0)
++    if (sockets.Bind(socket, reinterpret_cast<const sockaddr *>(&sa), static_cast<unsigned>(sizeof(sa))) != 0)
+     {
+         status = CHIP_ERROR_POSIX(errno);
+     }
+@@ -147,12 +154,12 @@
+     {
+         // Allow socket transmitting broadcast packets.
+         constexpr int enable = 1;
+-        setsockopt(socket, SOL_SOCKET, SO_BROADCAST, &enable, sizeof(enable));
++        sockets.SetOption(socket, SOL_SOCKET, SO_BROADCAST, &enable, sizeof(enable));
+
+ #ifdef IP_MULTICAST_IF
+         // Instruct the kernel that any messages to multicast destinations should be
+         // sent down the interface to which the specified IPv4 address is bound.
+-        setsockopt(socket, IPPROTO_IP, IP_MULTICAST_IF, &sa, sizeof(sa));
++        sockets.SetOption(socket, IPPROTO_IP, IP_MULTICAST_IF, &sa, sizeof(sa));
+ #endif // defined(IP_MULTICAST_IF)
+     }
+
+@@ -160,7 +167,7 @@
+     // Instruct the kernel that any messages to multicast destinations should be
+     // set with the configured hop limit value.
+     constexpr int ttl = INET_CONFIG_IP_MULTICAST_HOP_LIMIT;
+-    setsockopt(socket, IPPROTO_IP, IP_MULTICAST_TTL, &ttl, sizeof(ttl));
++    sockets.SetOption(socket, IPPROTO_IP, IP_MULTICAST_TTL, &ttl, sizeof(ttl));
+ #endif // defined(IP_MULTICAST_TTL)
+
+     return status;
+@@ -175,17 +182,18 @@
+
+ CHIP_ERROR UDPEndPointImplSockets::BindImpl(IPAddressType addressType, const IPAddress & addr, uint16_t port, InterfaceId interface)
+ {
++    auto & sockets = NativeSockets(GetSystemLayer());
+     // Make sure we have the appropriate type of socket.
+     ReturnErrorOnFailure(GetSocket(addressType));
+
+     if (addressType == IPAddressType::kIPv6)
+     {
+-        ReturnErrorOnFailure(IPv6Bind(mSocket, addr, port, interface));
++        ReturnErrorOnFailure(IPv6Bind(sockets, mSocket, addr, port, interface));
+     }
+ #if INET_CONFIG_ENABLE_IPV4
+     else if (addressType == IPAddressType::kIPv4)
+     {
+-        ReturnErrorOnFailure(IPv4Bind(mSocket, addr, port));
++        ReturnErrorOnFailure(IPv4Bind(sockets, mSocket, addr, port));
+     }
+ #endif // INET_CONFIG_ENABLE_IPV4
+     else
+@@ -202,7 +210,7 @@
+         SockAddr boundAddr;
+         socklen_t boundAddrLen = sizeof(boundAddr);
+
+-        if (getsockname(mSocket, &boundAddr.any, &boundAddrLen) == 0)
++        if (sockets.LocalAddress(mSocket, &boundAddr.any, &boundAddrLen) == 0)
+         {
+             if (boundAddr.any.sa_family == AF_INET)
+             {
+@@ -220,6 +228,7 @@
+
+ CHIP_ERROR UDPEndPointImplSockets::BindInterfaceImpl(IPAddressType addressType, InterfaceId interfaceId)
+ {
++    auto & sockets = NativeSockets(GetSystemLayer());
+     // Make sure we have the appropriate type of socket.
+     ReturnErrorOnFailure(GetSocket(addressType));
+
+@@ -230,11 +239,11 @@
+     {
+         // Start filtering on the passed interface.
+         char interfaceName[IF_NAMESIZE];
+-        if (if_indextoname(interfaceId.GetPlatformInterface(), interfaceName) == nullptr)
++        if (sockets.InterfaceName(mSocket, interfaceId.GetPlatformInterface(), interfaceName) < 0)
+         {
+             status = CHIP_ERROR_POSIX(errno);
+         }
+-        else if (setsockopt(mSocket, SOL_SOCKET, SO_BINDTODEVICE, interfaceName, socklen_t(strlen(interfaceName))) == -1)
++        else if (sockets.SetOption(mSocket, SOL_SOCKET, SO_BINDTODEVICE, interfaceName, socklen_t(strlen(interfaceName))) == -1)
+         {
+             status = CHIP_ERROR_POSIX(errno);
+         }
+@@ -242,7 +251,7 @@
+     else
+     {
+         // Stop interface-based filtering.
+-        if (setsockopt(mSocket, SOL_SOCKET, SO_BINDTODEVICE, "", 0) == -1)
++        if (sockets.SetOption(mSocket, SOL_SOCKET, SO_BINDTODEVICE, "", 0) == -1)
+         {
+             status = CHIP_ERROR_POSIX(errno);
+         }
+@@ -279,6 +288,7 @@
+
+ CHIP_ERROR UDPEndPointImplSockets::SendMsgImpl(const IPPacketInfo * aPktInfo, System::PacketBufferHandle && msg)
+ {
++    auto & sockets = NativeSockets(GetSystemLayer());
+     // Ensure packet buffer is not null
+     VerifyOrReturnError(!msg.IsNull(), CHIP_ERROR_INVALID_ARGUMENT);
+
+@@ -411,7 +421,7 @@
+
+     // Send IP packet.
+     // NOLINTNEXTLINE(clang-analyzer-unix.StdCLibraryFunctions): GetSocket calls ensure mSocket is valid
+-    const ssize_t lenSent = sendmsg(mSocket, &msgHeader, 0);
++    const ssize_t lenSent = sockets.Send(mSocket, msgHeader, 0);
+     if (lenSent == -1)
+     {
+         return CHIP_ERROR_POSIX(errno);
+@@ -428,16 +438,18 @@
+
+ void UDPEndPointImplSockets::CloseImpl()
+ {
++    auto & sockets = NativeSockets(GetSystemLayer());
+     if (mSocket != kInvalidSocketFd)
+     {
+         TEMPORARY_RETURN_IGNORED static_cast<System::LayerSockets *>(&GetSystemLayer())->StopWatchingSocket(&mWatch);
+-        close(mSocket);
++        sockets.Close(mSocket);
+         mSocket = kInvalidSocketFd;
+     }
+ }
+
+ CHIP_ERROR UDPEndPointImplSockets::GetSocket(IPAddressType addressType)
+ {
++    auto & sockets = NativeSockets(GetSystemLayer());
+     if (mSocket == kInvalidSocketFd)
+     {
+         constexpr int type     = (SOCK_DGRAM | SOCK_CLOEXEC);
+@@ -461,7 +473,7 @@
+             return INET_ERROR_WRONG_ADDRESS_TYPE;
+         }
+
+-        mSocket = ::socket(family, type, protocol);
++        mSocket = sockets.Create(family, type, protocol);
+         if (mSocket == -1)
+         {
+             return CHIP_ERROR_POSIX(errno);
+@@ -470,7 +482,7 @@
+         if (err != CHIP_NO_ERROR)
+         {
+             // Our mWatch is not valid; make sure we never use it.
+-            close(mSocket);
++            sockets.Close(mSocket);
+             mSocket = kInvalidSocketFd;
+             return err;
+         }
+@@ -487,11 +499,11 @@
+         // to provide appropriate HAVE_xxxxx definitions accordingly.
+
+         constexpr int one = 1;
+-        int res           = setsockopt(mSocket, SOL_SOCKET, SO_REUSEADDR, &one, sizeof(one));
++        int res           = sockets.SetOption(mSocket, SOL_SOCKET, SO_REUSEADDR, &one, sizeof(one));
+         static_cast<void>(res);
+
+ #ifdef SO_REUSEPORT
+-        res = setsockopt(mSocket, SOL_SOCKET, SO_REUSEPORT, &one, sizeof(one));
++        res = sockets.SetOption(mSocket, SOL_SOCKET, SO_REUSEPORT, &one, sizeof(one));
+         if (res != 0)
+         {
+             ChipLogError(Inet, "SO_REUSEPORT failed: %d", errno);
+@@ -505,7 +517,7 @@
+ #ifdef IPV6_V6ONLY
+         if (addressType == IPAddressType::kIPv6)
+         {
+-            res = setsockopt(mSocket, IPPROTO_IPV6, IPV6_V6ONLY, &one, sizeof(one));
++            res = sockets.SetOption(mSocket, IPPROTO_IPV6, IPV6_V6ONLY, &one, sizeof(one));
+             if (res != 0)
+             {
+                 ChipLogError(Inet, "IPV6_V6ONLY failed: %d", errno);
+@@ -517,7 +529,7 @@
+ #ifdef IP_PKTINFO
+         if (addressType == IPAddressType::kIPv4)
+         {
+-            res = setsockopt(mSocket, IPPROTO_IP, IP_PKTINFO, &one, sizeof(one));
++            res = sockets.SetOption(mSocket, IPPROTO_IP, IP_PKTINFO, &one, sizeof(one));
+             if (res != 0)
+             {
+                 ChipLogError(Inet, "IP_PKTINFO failed: %d", errno);
+@@ -529,7 +541,7 @@
+ #ifdef IPV6_RECVPKTINFO
+         if (addressType == IPAddressType::kIPv6)
+         {
+-            res = setsockopt(mSocket, IPPROTO_IPV6, IPV6_RECVPKTINFO, &one, sizeof(one));
++            res = sockets.SetOption(mSocket, IPPROTO_IPV6, IPV6_RECVPKTINFO, &one, sizeof(one));
+             if (res != 0)
+             {
+                 ChipLogError(Inet, "IPV6_PKTINFO failed: %d", errno);
+@@ -543,7 +555,7 @@
+         // SIGPIPEs on unconnected UDP sockets.
+ #ifdef SO_NOSIGPIPE
+         {
+-            res = setsockopt(mSocket, SOL_SOCKET, SO_NOSIGPIPE, &one, sizeof(one));
++            res = sockets.SetOption(mSocket, SOL_SOCKET, SO_NOSIGPIPE, &one, sizeof(one));
+             if (res != 0)
+             {
+                 ChipLogError(Inet, "SO_NOSIGPIPE failed: %d", errno);
+@@ -569,6 +581,7 @@
+
+ void UDPEndPointImplSockets::HandlePendingIO(System::SocketEvents events)
+ {
++    auto & sockets = NativeSockets(GetSystemLayer());
+     if (mState != State::kListening || OnMessageReceived == nullptr || !events.Has(System::SocketEventFlags::kRead))
+     {
+         return;
+@@ -607,7 +620,7 @@
+         msgHeader.msg_control    = controlData;
+         msgHeader.msg_controllen = sizeof(controlData);
+
+-        ssize_t rcvLen = recvmsg(mSocket, &msgHeader, MSG_DONTWAIT);
++        ssize_t rcvLen = sockets.Receive(mSocket, msgHeader, MSG_DONTWAIT);
+
+         if (rcvLen == -1)
+         {
+@@ -698,10 +711,10 @@
+ }
+
+ #ifdef IPV6_MULTICAST_LOOP
+-static CHIP_ERROR SocketsSetMulticastLoopback(int aSocket, bool aLoopback, int aProtocol, int aOption)
++static CHIP_ERROR SocketsSetMulticastLoopback(matter::aros::SocketContext & sockets, int aSocket, bool aLoopback, int aProtocol, int aOption)
+ {
+     const unsigned int lValue = static_cast<unsigned int>(aLoopback);
+-    if (setsockopt(aSocket, aProtocol, aOption, &lValue, sizeof(lValue)) != 0)
++    if (sockets.SetOption(aSocket, aProtocol, aOption, &lValue, sizeof(lValue)) != 0)
+     {
+         return CHIP_ERROR_POSIX(errno);
+     }
+@@ -710,7 +723,7 @@
+ }
+ #endif // IPV6_MULTICAST_LOOP
+
+-static CHIP_ERROR SocketsSetMulticastLoopback(int aSocket, IPVersion aIPVersion, bool aLoopback)
++static CHIP_ERROR SocketsSetMulticastLoopback(matter::aros::SocketContext & sockets, int aSocket, IPVersion aIPVersion, bool aLoopback)
+ {
+ #ifdef IPV6_MULTICAST_LOOP
+     CHIP_ERROR lRetval;
+@@ -719,12 +732,12 @@
+     {
+
+     case kIPVersion_6:
+-        lRetval = SocketsSetMulticastLoopback(aSocket, aLoopback, IPPROTO_IPV6, IPV6_MULTICAST_LOOP);
++        lRetval = SocketsSetMulticastLoopback(sockets, aSocket, aLoopback, IPPROTO_IPV6, IPV6_MULTICAST_LOOP);
+         break;
+
+ #if INET_CONFIG_ENABLE_IPV4 && defined(IP_MULTICAST_LOOP)
+     case kIPVersion_4:
+-        lRetval = SocketsSetMulticastLoopback(aSocket, aLoopback, IPPROTO_IP, IP_MULTICAST_LOOP);
++        lRetval = SocketsSetMulticastLoopback(sockets, aSocket, aLoopback, IPPROTO_IP, IP_MULTICAST_LOOP);
+         break;
+ #endif // INET_CONFIG_ENABLE_IPV4 && defined(IP_MULTICAST_LOOP)
+
+@@ -741,9 +754,10 @@
+
+ CHIP_ERROR UDPEndPointImplSockets::SetMulticastLoopback(IPVersion aIPVersion, bool aLoopback)
+ {
++    auto & sockets = NativeSockets(GetSystemLayer());
+     CHIP_ERROR lRetval = CHIP_ERROR_NOT_IMPLEMENTED;
+
+-    lRetval = SocketsSetMulticastLoopback(mSocket, aIPVersion, aLoopback);
++    lRetval = SocketsSetMulticastLoopback(sockets, mSocket, aIPVersion, aLoopback);
+     SuccessOrExit(lRetval);
+
+ exit:
+@@ -754,6 +768,7 @@
+
+ CHIP_ERROR UDPEndPointImplSockets::IPv4JoinLeaveMulticastGroupImpl(InterfaceId aInterfaceId, const IPAddress & aAddress, bool join)
+ {
++    auto & sockets = NativeSockets(GetSystemLayer());
+     in_addr interfaceAddr;
+
+     if (aInterfaceId.IsPresent())
+@@ -801,7 +816,7 @@
+ #endif
+
+     const int command = join ? IP_ADD_MEMBERSHIP : IP_DROP_MEMBERSHIP;
+-    if (setsockopt(mSocket, IPPROTO_IP, command, &lMulticastRequest, sizeof(lMulticastRequest)) != 0)
++    if (sockets.SetOption(mSocket, IPPROTO_IP, command, &lMulticastRequest, sizeof(lMulticastRequest)) != 0)
+     {
+         return CHIP_ERROR_POSIX(errno);
+     }
+@@ -812,6 +827,7 @@
+
+ CHIP_ERROR UDPEndPointImplSockets::IPv6JoinLeaveMulticastGroupImpl(InterfaceId aInterfaceId, const IPAddress & aAddress, bool join)
+ {
++    auto & sockets = NativeSockets(GetSystemLayer());
+ #if CHIP_SYSTEM_CONFIG_USE_PLATFORM_MULTICAST_API
+     if (sMulticastGroupHandler != nullptr)
+     {
+@@ -886,7 +902,7 @@
+     lMulticastRequest.ipv6mr_multiaddr = aAddress.ToIPv6();
+
+     const int command = join ? INET_IPV6_ADD_MEMBERSHIP : INET_IPV6_DROP_MEMBERSHIP;
+-    if (setsockopt(mSocket, IPPROTO_IPV6, command, &lMulticastRequest, sizeof(lMulticastRequest)) != 0)
++    if (sockets.SetOption(mSocket, IPPROTO_IPV6, command, &lMulticastRequest, sizeof(lMulticastRequest)) != 0)
+     {
+         return CHIP_ERROR_POSIX(errno);
+     }
