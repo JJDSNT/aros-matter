@@ -1,5 +1,6 @@
 #pragma once
 
+#include <access/AccessControl.h>
 #include <credentials/GroupDataProvider.h>
 #include <credentials/TestOnlyLocalCertificateAuthority.h>
 #include <messaging/ExchangeMgr.h>
@@ -15,6 +16,8 @@ public:
     {}
     ~CommissioningBench();
 
+    CHIP_ERROR InitAccessControl();
+    CHIP_ERROR GrantAdministrator(chip::NodeId subject);
     CHIP_ERROR Arm(uint16_t seconds);
     CHIP_ERROR Complete();
     void Revert();
@@ -23,12 +26,16 @@ public:
     chip::FabricTable &fabrics;
     chip::Credentials::GroupDataProvider &groups;
     chip::FabricIndex staged = chip::kUndefinedFabricIndex;
-    chip::NodeId admin = chip::kUndefinedNodeId;
+    chip::Access::AccessControl accessControl;
     bool armed = false;
     bool expired = false;
     CHIP_ERROR cleanupError = CHIP_NO_ERROR;
 
 private:
+    struct NoDeviceTypes : chip::Access::AccessControl::DeviceTypeResolver {
+        bool IsDeviceTypeOnEndpoint(chip::DeviceTypeId, chip::EndpointId) override { return false; }
+    } deviceTypes;
+
     static void Expire(chip::System::Layer *, void *context);
 };
 
@@ -39,3 +46,6 @@ bool StageOperationalCredentials(CommissioningBench &installation, chip::Messagi
 
 bool CompleteCommissioning(CommissioningBench &installation, chip::Messaging::ExchangeManager &client,
                            chip::Messaging::ExchangeManager &server, const chip::SessionHandle &session);
+
+bool CheckCommissioningAccessDenied(CommissioningBench &installation, chip::Messaging::ExchangeManager &client,
+                                    chip::Messaging::ExchangeManager &server, const chip::SessionHandle &session);

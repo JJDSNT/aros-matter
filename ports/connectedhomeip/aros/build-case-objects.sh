@@ -26,8 +26,9 @@ python3 "$sdk/src/lib/asn1/gen_asn1oid.py" --output_file "$build/generated/asn1/
 udp_sources=()
 if [[ ${6:-} == --handshake ]]; then
     mkdir -p "$build/src/inet" "$build/generated/inet"
-    mkdir -p "$build/generated/app"
+    mkdir -p "$build/generated/app" "$build/generated/access"
     printf '%s\n' '#pragma once' '#define CHIP_CONFIG_IM_PRETTY_PRINT 0' >"$build/generated/app/AppBuildConfig.h"
+    printf '%s\n' '#pragma once' '#define CHIP_CONFIG_USE_ACCESS_RESTRICTIONS 0' >"$build/generated/access/AccessBuildConfig.h"
     cp "$sdk/src/inet/UDPEndPointImplSockets.cpp" "$build/src/inet/"
     patch --batch --forward -p1 -d "$build" -i "$port/udp-endpoint.patch"
     sed 's/^#define INET_CONFIG_ENABLE_IPV4 1$/#define INET_CONFIG_ENABLE_IPV4 0/' \
@@ -42,6 +43,7 @@ if [[ ${6:-} == --handshake ]]; then
                  "$sdk/src/app/MessageDef/"{ArrayBuilder,ArrayParser,Builder,CommandDataIB,CommandPathIB,CommandStatusIB,InvokeRequestMessage,InvokeRequests,InvokeResponseIB,InvokeResponseIBs,InvokeResponseMessage,ListBuilder,ListParser,MessageBuilder,MessageDefHelper,MessageParser,Parser,StatusIB,StructBuilder,StructParser}.cpp
                  "$sdk/src/app/data-model/"{StructDecodeIterator,WrappedStructEncoder}.cpp
                  "$sdk/src/protocols/interaction_model/StatusCode.cpp"
+                 "$sdk/src/access/AccessControl.cpp" "$sdk/src/access/examples/ExampleAccessControlDelegate.cpp"
                  "$repo/tests/ipv6/"{matter-case,matter-attestation}.cpp)
 fi
 

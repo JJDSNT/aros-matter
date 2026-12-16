@@ -1,5 +1,6 @@
 #include "matter-commissioning.h"
 
+#include <access/examples/ExampleAccessControlDelegate.h>
 #include <clusters/GeneralCommissioning/Commands.h>
 #include <app/MessageDef/InvokeRequestMessage.h>
 #include <app/MessageDef/InvokeResponseMessage.h>
@@ -100,12 +101,13 @@ CHIP_ERROR SendResponse(ExchangeContext &exchange, const Response &response)
     });
 }
 
-CHIP_ERROR SendStatus(ExchangeContext &exchange, CommandId id)
+CHIP_ERROR SendStatus(ExchangeContext &exchange, ClusterId cluster, CommandId id,
+                      Protocols::InteractionModel::Status code = Protocols::InteractionModel::Status::Success)
 {
     return SendInvokeReply(exchange, [&](InvokeResponseIB::Builder &entry, TLV::TLVWriter &) -> CHIP_ERROR {
         auto &status = entry.CreateStatus();
-        ReturnErrorOnFailure(status.CreatePath().Encode(ConcreteCommandPath(0, OC::Id, id)));
-        ReturnErrorOnFailure(status.CreateErrorStatus().EncodeStatusIB(StatusIB()).GetError());
+        ReturnErrorOnFailure(status.CreatePath().Encode(ConcreteCommandPath(0, cluster, id)));
+        ReturnErrorOnFailure(status.CreateErrorStatus().EncodeStatusIB(StatusIB(code)).GetError());
         return status.EndOfCommandStatusIB();
     });
 }
@@ -137,10 +139,15 @@ CHIP_ERROR RespondToGeneralCommissioning(ExchangeContext &exchange, Commissionin
     GC::Commands::CommissioningCompleteResponse::Type response;
     if (!install.armed) {
         response.errorCode = GC::CommissioningErrorEnum::kNoFailSafe;
-    } else if (!session->IsCASESession() || session->GetFabricIndex() != install.staged ||
-               session->GetPeer().GetNodeId() != install.admin) {
+    } else if (!session->IsCASESession() || session->GetFabricIndex() != install.staged) {
         response.errorCode = GC::CommissioningErrorEnum::kInvalidAuthentication;
     } else {
+        const Access::RequestPath path{GC::Id, 0, Access::RequestType::kCommandInvokeRequest, id};
+        const CHIP_ERROR access = install.accessControl.Check(session->GetSubjectDescriptor(), path,
+                                                              Access::Privilege::kAdminister);
+        if (access == CHIP_ERROR_ACCESS_DENIED)
+            return SendStatus(exchange, GC::Id, id, Protocols::InteractionModel::Status::UnsupportedAccess);
+        ReturnErrorOnFailure(access);
         ReturnErrorOnFailure(install.Complete());
     }
     return SendResponse(exchange, response);
@@ -172,7 +179,7 @@ CHIP_ERROR RespondToCredentialCommand(ExchangeContext &exchange, CommissioningBe
         Commands::AddTrustedRootCertificate::DecodableType request;
         ReturnErrorOnFailure(request.Decode(fields));
         ReturnErrorOnFailure(install.fabrics.AddNewPendingTrustedRootCert(request.rootCACertificate));
-        return SendStatus(exchange, id);
+        return SendStatus(exchange, OC::Id, id);
     }
     VerifyOrReturnError(id == Commands::AddNOC::Id, CHIP_ERROR_INVALID_MESSAGE_TYPE);
     Commands::AddNOC::DecodableType request;
@@ -192,7 +199,7 @@ CHIP_ERROR RespondToCredentialCommand(ExchangeContext &exchange, CommissioningBe
     Commands::NOCResponse::Type response;
     response.statusCode = OC::NodeOperationalCertStatusEnum::kOk;
     response.fabricIndex.SetValue(install.staged);
-    install.admin = request.caseAdminSubject;
+    ReturnErrorOnFailure(install.GrantAdministrator(request.caseAdminSubject));
     return SendResponse(exchange, response);
 }
 
@@ -426,6 +433,23 @@ CommissioningBench::~CommissioningBench()
 {
     if (armed)
         Revert();
+    accessControl.Finish();
+}
+
+CHIP_ERROR CommissioningBench::InitAccessControl()
+{
+    return accessControl.Init(Access::Examples::GetAccessControlDelegate(), deviceTypes);
+}
+
+CHIP_ERROR CommissioningBench::GrantAdministrator(NodeId subject)
+{
+    Access::AccessControl::Entry entry;
+    ReturnErrorOnFailure(accessControl.PrepareEntry(entry));
+    ReturnErrorOnFailure(entry.SetFabricIndex(staged));
+    ReturnErrorOnFailure(entry.SetPrivilege(Access::Privilege::kAdminister));
+    ReturnErrorOnFailure(entry.SetAuthMode(Access::AuthMode::kCase));
+    ReturnErrorOnFailure(entry.AddSubject(nullptr, subject));
+    return accessControl.CreateEntry(nullptr, staged, nullptr, entry);
 }
 
 CHIP_ERROR CommissioningBench::Arm(uint16_t seconds)
@@ -450,11 +474,13 @@ CHIP_ERROR CommissioningBench::Complete()
 void CommissioningBench::Revert()
 {
     layer.CancelTimer(Expire, this);
-    if (staged != kUndefinedFabricIndex)
-        cleanupError = groups.RemoveFabric(staged);
+    if (staged != kUndefinedFabricIndex) {
+        const CHIP_ERROR access = accessControl.DeleteAllEntriesForFabric(staged);
+        const CHIP_ERROR removeIpk = groups.RemoveFabric(staged);
+        cleanupError = access != CHIP_NO_ERROR ? access : removeIpk;
+    }
     fabrics.RevertPendingFabricData();
     staged = kUndefinedFabricIndex;
-    admin = kUndefinedNodeId;
     armed = false;
 }
 
@@ -572,5 +598,23 @@ bool CompleteCommissioning(CommissioningBench &installation, ExchangeManager &cl
         installation.fabrics.GetPendingNewFabricIndex() != kUndefinedFabricIndex)
         return false;
     std::puts("PASS Matter CommissioningComplete committed the fabric over CASE");
+    return true;
+}
+
+bool CheckCommissioningAccessDenied(CommissioningBench &installation, ExchangeManager &client,
+                                    ExchangeManager &server, const SessionHandle &session)
+{
+    AttestationExchange handler(installation);
+    if (server.RegisterUnsolicitedMessageHandlerForType(MsgType::InvokeCommandRequest, &handler) != CHIP_NO_ERROR)
+        return false;
+    const CHIP_ERROR result = handler.InvokeStatus(installation.layer, client, session,
+        GC::Commands::CommissioningComplete::Type{});
+    static_cast<void>(server.UnregisterUnsolicitedMessageHandlerForType(MsgType::InvokeCommandRequest));
+    client.CloseAllContextsForDelegate(&handler);
+    server.CloseAllContextsForDelegate(&handler);
+    if (result != CHIP_IM_GLOBAL_STATUS(UnsupportedAccess) || !installation.armed ||
+        installation.fabrics.GetPendingNewFabricIndex() != installation.staged)
+        return false;
+    std::puts("PASS Matter ACL denied CommissioningComplete to a different CASE node");
     return true;
 }

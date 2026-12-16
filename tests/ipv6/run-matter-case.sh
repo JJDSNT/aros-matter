@@ -19,7 +19,7 @@ lower=$2
 binary=$3
 mount -t overlay overlay -o "lowerdir=$lower,upperdir=$run/upper,workdir=$run/work" "$run/guest"
 cd "$run/guest"
-mkdir -p -m 700 out/initiator out/responder
+mkdir -p -m 700 out/initiator out/responder out/other
 cp "$binary" C/matter-case
 printf '%s\n' 'FailAt 21' 'Execute SYS:System/Network/AROSTCP/S/startnet' 'Wait 3' \
     'C:matter-case >SYS:out/case.log' 'Shutdown' >S/matter-case
@@ -35,6 +35,7 @@ grep -q '^PASS Matter attestation commands over PASE$' "$log"
 grep -q '^PASS Matter CSR rejects a changed nonce$' "$log"
 grep -q '^PASS Matter CommissioningComplete rejected over PASE$' "$log"
 grep -q '^PASS Matter fail-safe expiry reverted the pending fabric$' "$log"
+grep -q '^PASS Matter ACL denied CommissioningComplete to a different CASE node$' "$log"
 grep -q '^PASS Matter CommissioningComplete committed the fabric over CASE$' "$log"
 grep -q '^PASS CASE Sigma established mutually authenticated sessions$' "$log"
 grep -q '^PASS CASE encrypted echo over IPv6 UDP$' "$log"

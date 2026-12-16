@@ -33,6 +33,7 @@ using Packet = PacketBufferHandle;
 constexpr FabricId kFabricId = 0x12345678;
 constexpr NodeId kInitiator = 0x101;
 constexpr NodeId kResponder = 0x102;
+constexpr NodeId kOtherNode = 0x103;
 constexpr uint8_t kIpk[Crypto::CHIP_CRYPTO_SYMMETRIC_KEY_LENGTH_BYTES] = {0x4d, 0x45, 0x31};
 constexpr uint8_t kPayload[] = {0x53, 0x69, 0x67, 0x6d, 0x61};
 
@@ -249,7 +250,8 @@ bool ExchangeWithPase(LayerImplSelect &layer, Peer &initiator, Peer &responder, 
     return passed;
 }
 
-bool ExchangeWithCase(LayerImplSelect &layer, Peer &initiator, Peer &responder, CommissioningBench &commissioning)
+bool ExchangeWithCase(LayerImplSelect &layer, Peer &initiator, Peer &responder, CommissioningBench &commissioning,
+                      NodeId initiatorNode, bool administrator)
 {
     Established client, server;
     CASESession initiate, accept;
@@ -275,10 +277,13 @@ bool ExchangeWithCase(LayerImplSelect &layer, Peer &initiator, Peer &responder, 
 
         if (!PollUntil(layer, [&] { return (client.holder && server.holder) || client.failure != CHIP_NO_ERROR || server.failure != CHIP_NO_ERROR; }) ||
             !client.holder || !server.holder || client.holder->GetPeer() != ScopedNodeId(kResponder, initiator.index) ||
-            server.holder->GetPeer() != ScopedNodeId(kInitiator, responder.index))
+            server.holder->GetPeer() != ScopedNodeId(initiatorNode, responder.index))
             return false;
-        std::puts("PASS CASE Sigma established mutually authenticated sessions");
 
+        if (!administrator)
+            return CheckCommissioningAccessDenied(commissioning, initiator.exchanges, responder.exchanges,
+                                                  client.holder.Get().Value());
+        std::puts("PASS CASE Sigma established mutually authenticated sessions");
         return CompleteCommissioning(commissioning, initiator.exchanges, responder.exchanges, client.holder.Get().Value()) &&
             CheckEcho(layer, initiator, responder, client.holder.Get().Value());
     }();
@@ -286,7 +291,8 @@ bool ExchangeWithCase(LayerImplSelect &layer, Peer &initiator, Peer &responder, 
     accept.Clear();
     initiate.Clear();
     // If the guard timer expired, let outstanding Sigma work finish while both peers still exist.
-    layer.GetArosWorkQueue().Close();
+    if (!passed || administrator)
+        layer.GetArosWorkQueue().Close();
     // Close any timed-out exchange before its delegate goes out of scope.
     initiator.sessions.ExpireAllSecureSessions();
     responder.sessions.ExpireAllSecureSessions();
@@ -302,9 +308,10 @@ bool Run()
     const bool initialized = Check(endpoints.Init(layer), "endpoint manager");
     const bool passed = initialized && [&] {
         TestOnlyLocalCertificateAuthority ca;
-        Peer initiator("SYS:out/initiator"), responder("SYS:out/responder");
+        Peer initiator("SYS:out/initiator"), responder("SYS:out/responder"), other("SYS:out/other");
         CommissioningBench commissioning(layer, responder.fabrics, responder.groups);
         if (!initiator.Init(layer, endpoints) || !responder.Init(layer, endpoints) ||
+            !other.Init(layer, endpoints) || !Check(commissioning.InitAccessControl(), "access control") ||
             !ExchangeWithPase(layer, initiator, responder, commissioning, ca, 0, true) ||
             !Check(ca.Init().GetStatus(), "test CA") ||
             !ExchangeWithPase(layer, initiator, responder, commissioning, ca, 4, false))
@@ -312,22 +319,26 @@ bool Run()
 
         const FabricIndex expiredIndex = commissioning.staged;
         GroupDataProvider::KeySet ipk;
-        if (!Check(responder.groups.GetIpkKeySet(expiredIndex, ipk), "read pending IPK") ||
+        size_t aclCount = 0;
+        if (!Check(commissioning.accessControl.GetEntryCount(expiredIndex, aclCount), "read pending ACL") || aclCount != 1 ||
+            !Check(responder.groups.GetIpkKeySet(expiredIndex, ipk), "read pending IPK") ||
             !PollUntil(layer, [&] { return commissioning.expired; }))
             return false;
         bool isUpdate = false;
         if (!Check(commissioning.cleanupError, "remove expired IPK") || responder.fabrics.FabricCount() != 0 ||
             responder.fabrics.HasPendingOperationalKey(isUpdate) ||
             responder.fabrics.GetPendingNewFabricIndex() != kUndefinedFabricIndex ||
+            !Check(commissioning.accessControl.GetEntryCount(expiredIndex, aclCount), "read expired ACL") || aclCount != 0 ||
             responder.groups.GetIpkKeySet(expiredIndex, ipk) != CHIP_ERROR_NOT_FOUND)
             return false;
         std::puts("PASS Matter fail-safe expiry reverted the pending fabric");
 
         if (!ExchangeWithPase(layer, initiator, responder, commissioning, ca, 30, false) ||
-            !initiator.Provision(ca, kInitiator))
+            !initiator.Provision(ca, kInitiator) || !other.Provision(ca, kOtherNode))
             return false;
         responder.index = commissioning.staged;
-        return ExchangeWithCase(layer, initiator, responder, commissioning);
+        return ExchangeWithCase(layer, other, responder, commissioning, kOtherNode, false) &&
+            ExchangeWithCase(layer, initiator, responder, commissioning, kInitiator, true);
     }();
     if (initialized)
         endpoints.Shutdown();
