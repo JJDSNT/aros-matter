@@ -40,8 +40,16 @@ The SDK's `PersistentStorageOperationalKeystore` also ran with this delegate and
 
 Build this test with [build-aros.py](../tests/crypto-host/build-aros.py) and `--keystore`. Pass the resulting `test-keystore` binary as the fourth argument to [the three-boot runner](../tests/matter-storage/run.sh).
 
+## Fabric table and operational certificates
+
+The SDK's `FabricTable`, `PersistentStorageOpCertStore` and operational keystore ran together on hosted AROS. A test-only CA issued an RCAC, ICAC and NOC for an SDK-generated CSR. The table committed the fabric and reverted a second pending fabric. After reboot it restored exactly one fabric with the expected fabric ID, node ID and vendor, recovered all three certificates and verified a signature against the public key in the recovered NOC. After deletion and another boot, the fabric, certificates and operational key were absent.
+
+The [last-known-good-time patch](../ports/connectedhomeip/aros/last-known-good-time.patch) lets the SDK initialize and check its persisted time against the AROS firmware build timestamp. The test builder stamps the binary with UTC build time, or with `SOURCE_DATE_EPOCH` when provided, and the port converts it to the Matter epoch. The firmware timestamp is a lower bound for the SDK's last-known-good time.
+
+Build with `build-aros.py --fabric` using the same inputs as the native crypto test. Pass `test-fabric` as the fourth argument to the three-boot runner. The bench uses disposable credentials and no controller session with a physical device.
+
 ## Remaining controller work
 
 - Connect the SDK's general interface iterators to the native snapshot. The UDP bench already uses the snapshot to select its scoped IPv6 interface.
-- Wire the tested storage delegate and operational keystore into the controller, including its fabric and operational certificate storage.
+- Wire the validated fabric table, certificate store and keystore into the controller session manager.
 - Use the [ME0 bench](express-me0.md) for native discovery and authenticated controller checks once the controller runs.
