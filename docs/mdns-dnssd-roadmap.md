@@ -1,6 +1,6 @@
 # AROS mDNS/DNS-SD implementation roadmap
 
-Status: proposed implementation baseline, 2026-12-15. Independent of the Matter roadmap; applies to general-purpose AROS discovery infrastructure. NetMIDI, Matter and Sapience are consumers, not scope boundaries.
+Status: proposed implementation baseline, 2026-12-15; updated 2026-12-17 (M21). Independent of the Matter roadmap; applies to general-purpose AROS discovery infrastructure. NetMIDI, Matter and Sapience are consumers, not scope boundaries.
 
 ## Baseline and evidence
 
@@ -29,6 +29,8 @@ Static inspection is not runtime qualification. Confirm each candidate against t
 | M10 | Continuous updates for overflow instances; #2732 resolves excess links once until a follow slot opens. | Address, port and TXT changes observed above follow budget, bounded concurrency and memory, fair scheduling. Depends on M09. |
 | M11 | Add explicit record reconfirmation API and cache scheduling, RFC 6762 §10.4; no public vector identified. | Failed endpoint can trigger revalidation; valid records retained, stale records removed according to RFC. |
 | M12 | Register/update/remove arbitrary resource records, beyond service-centric publication; additive API enhancement. | Shared and unique records, probing where required, updates, goodbye, ownership and cleanup. Depends on relevant Phase I publication mechanisms. |
+
+| M21 | SRV priority and weighted target selection (AROS issue [#1794](https://github.com/aros-development-team/AROS/issues/1794), RFC 6763 §5 and RFC 2782). `resolve_srv()` in `dnssd_server.c` currently retains one target, priority, weight and port per resolve operation; a later SRV can replace them. Preserve the eligible SRV RRset per instance and link, and make the target selection/order available to consumers without assuming the library owns transport connections. | Prefer reachable lower-numbered priorities; order equal-priority targets by RFC 2782 weights (including zero weights), and allow consumers to try remaining candidates and higher priorities on failure. Correct independent record expiry, updates, removal, target/address association and cancellation; bounded state; existing single-SRV behavior and ABI preserved. Validate multiple targets, arrival-order independence, weighted selection, fallback and independent links. Coordinate with M09 (link identity) and M10 (continuous updates); do not conflate homonymous instances across unrelated links. |
 
 ## Phase III — native integration
 
@@ -66,4 +68,4 @@ dnssd_server.c explicitly restricts service domains to .local and states Wide-Ar
 
 ## Normative references
 
-[RFC 6762](https://www.rfc-editor.org/rfc/rfc6762), [RFC 6763](https://www.rfc-editor.org/rfc/rfc6763), [RFC 2136](https://www.rfc-editor.org/rfc/rfc2136), [RFC 3007](https://www.rfc-editor.org/rfc/rfc3007), [RFC 8945](https://www.rfc-editor.org/rfc/rfc8945), [RFC 8490](https://www.rfc-editor.org/rfc/rfc8490), [RFC 8765](https://www.rfc-editor.org/rfc/rfc8765), [RFC 8766](https://www.rfc-editor.org/rfc/rfc8766), [RFC 9665](https://www.rfc-editor.org/rfc/rfc9665).
+[RFC 6762](https://www.rfc-editor.org/rfc/rfc6762), [RFC 6763](https://www.rfc-editor.org/rfc/rfc6763), [RFC 2782](https://www.rfc-editor.org/rfc/rfc2782), [RFC 2136](https://www.rfc-editor.org/rfc/rfc2136), [RFC 3007](https://www.rfc-editor.org/rfc/rfc3007), [RFC 8945](https://www.rfc-editor.org/rfc/rfc8945), [RFC 8490](https://www.rfc-editor.org/rfc/rfc8490), [RFC 8765](https://www.rfc-editor.org/rfc/rfc8765), [RFC 8766](https://www.rfc-editor.org/rfc/rfc8766), [RFC 9665](https://www.rfc-editor.org/rfc/rfc9665).
