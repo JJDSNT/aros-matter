@@ -1,0 +1,165 @@
+## b90bisect/eb6ffb328a-oldtc/boots.txt
+run 1: DIED
+    B90 signature
+    [DoPkt] task 'Lib & Dev Loader Daemon': BAD handler port 0x0782497c (action 1005) - failing request
+    [DoPkt] task 'Lib & Dev Loader Daemon': BAD handler port 0x0782497c (action 1005) - failing request
+    [DoPkt] task 'Lib & Dev Loader Daemon': BAD handler port 0x0782497c (action 1005) - failing request
+    [DoPkt] task 'Lib & Dev Loader Daemon': BAD handler port 0x0782497c (action 1005) - failing request
+    [DoPkt] task 'Lib & Dev Loader Daemon': BAD handler port 0x0782497c (action 1005) - failing request
+    [DoPkt] task 'Lib & Dev Loader Daemon': BAD handler port 0x0782497c (action 1005) - failing request
+b35loop v4 services=all: 0 finished, 1 died, 0 hung of 5
+
+## b90bisect/eb6ffb328a/boots.txt
+run 1: FINISHED
+run 2: FINISHED
+run 3: FINISHED
+run 4: DIED
+    B90 signature
+    #                               Software Failure!                              #
+    #                       Task : 0x078185E0 - input.device                       #
+    #             Error: 0x80000002 - Hardware bus fault/address error             #
+    PC   : 0x00E36556
+b35loop v4 services=all: 3 finished, 1 died, 0 hung of 5
+
+## b90-confirm.txt
+ctl10-Adisk-orig: BAD - b35loop v4 services=all: 0 finished, 0 died, 1 hung of 10
+      1 run 1: HUNG
+fix-Adisk-2: GOOD - b35loop v4 services=all: 5 finished, 0 died, 0 hung of 5
+
+## b90-fix-Adisk.txt
+fix-Adisk: GOOD - b35loop v4 services=all: 5 finished, 0 died, 0 hung of 5
+
+## b90-g2bis.txt
+exit=2
+
+## b90-master.txt
+M-fix: GOOD - b35loop v4 services=all: 5 finished, 0 died, 0 hung of 5
+M-ctl: BAD - b35loop v4 services=all: 0 finished, 0 died, 1 hung of 5
+      1 run 1: HUNG
+
+## b90-mw-Adisk.txt
+mw-Adisk: BAD - b35loop v4 services=all: 0 finished, 1 died, 0 hung of 3
+      1     B90 signature
+
+## b90-ptrprefs.txt
+M-noptrprefs: GOOD - b35loop v4 services=all: 5 finished, 0 died, 0 hung of 5
+hist-ptrprefs: GOOD - b35loop v4 services=all: 5 finished, 0 died, 0 hung of 5
+
+## b90-step-oldtc.txt
+eb6ffb328a: BAD - b35loop v4 services=all: 0 finished, 1 died, 0 hung of 5
+      1     B90 signature
+exit=1
+
+## b90-step-ref.txt
+eb6ffb328a: BAD - b35loop v4 services=all: 3 finished, 1 died, 0 hung of 5
+      1     B90 signature
+exit=1
+
+## b90-trace-hist.txt
+trace-hist-ptrprefs: GOOD - b35loop v4 services=all: 1 finished, 0 died, 0 hung of 1
+trace-hist: GOOD - b35loop v4 services=all: 1 finished, 0 died, 0 hung of 1
+
+## b90-trace.txt
+M-trace: BAD - b35loop v4 services=all: 1 finished, 1 died, 0 hung of 5
+      1     B90 signature
+
+## b90ov-env13.txt
+ov-env13: GOOD - b35loop v4 services=all: 5 finished, 0 died, 0 hung of 5
+
+## b90ov-g1-invalid.txt
+INVALID: no file overlaid (relative list path), rerun
+
+## b90ov-g1.txt
+ov-g1: GOOD - b35loop v4 services=all: 5 finished, 0 died, 0 hung of 5
+
+## b90ov-g2.txt
+ov-g2: BAD - b35loop v4 services=all: 1 finished, 1 died, 0 hung of 5
+      1     B90 signature
+
+## b90ov-pointer.txt
+ov-pointer: GOOD - b35loop v4 services=all: 5 finished, 0 died, 0 hung of 5
+
+## b90var-noboot3.txt
+noboot3: BAD - b35loop v4 services=all: 2 finished, 1 died, 0 hung of 5
+      1     OTHER failure (not the B90 signature)
+
+## b90var-swap.txt
+v0-histrom-histdisk: GOOD - b35loop v4 services=all: 5 finished, 0 died, 0 hung of 5
+v2-Arom-histdisk: GOOD - b35loop v4 services=all: 5 finished, 0 died, 0 hung of 5
+v1-histrom-Adisk: BAD - b35loop v4 services=all: 0 finished, 1 died, 0 hung of 5
+      1     B90 signature
+
+## b35m/all8-b90fix.txt
+run 1: FINISHED
+run 2: FINISHED
+run 3: FINISHED
+run 4: FINISHED
+run 5: FINISHED
+b35loop v4 services=all: 5 finished, 0 died, 0 hung of 5
+
+## b35m/all8-orig-noptr.txt
+run 1: FINISHED
+run 2: FINISHED
+run 3: FINISHED
+run 4: FINISHED
+run 5: FINISHED
+b35loop v4 services=all: 5 finished, 0 died, 0 hung of 5
+
+## b35m/all8.txt
+run 1: HUNG
+run 2: HUNG
+run 3: HUNG
+run 4: HUNG
+run 5: FINISHED
+b35loop v4 services=all: 1 finished, 0 died, 4 hung of 5
+
+## b35m/none8.txt
+run 1: HUNG
+run 2: DIED
+    #                               Software Failure!                              #
+    #                       Task : 0x07818568 - input.device                       #
+    #             Error: 0x80000002 - Hardware bus fault/address error             #
+    PC   : 0x00E36E56
+run 3: FINISHED
+run 4: FINISHED
+run 5: DIED
+    #                               Software Failure!                              #
+    #                       Task : 0x07818568 - input.device                       #
+    #             Error: 0x80000002 - Hardware bus fault/address error             #
+    PC   : 0x00E36E56
+b35loop v4 services=none: 2 finished, 2 died, 1 hung of 5
+
+## b35m/nonet.txt
+run 1: HUNG
+run 2: DIED
+    #                               Software Failure!                              #
+    #                       Task : 0x07818568 - input.device                       #
+    #             Error: 0x80000002 - Hardware bus fault/address error             #
+    PC   : 0x00E36E56
+run 3: HUNG
+
+## b35h-iso.txt
+run 1: FINISHED
+run 2: FINISHED
+run 3: FINISHED
+run 4: FINISHED
+run 5: FINISHED
+b35loop v4 services=all: 5 finished, 0 died, 0 hung of 5
+
+## b35h8-all.txt
+run 1: FINISHED
+run 2: FINISHED
+run 3: FINISHED
+run 4: FINISHED
+run 5: FINISHED
+b35loop v4 services=all: 5 finished, 0 died, 0 hung of 5
+
+## b77/matrix.txt
+### rbase run 1
+INVALID: out/b77/rbase-1/marks.pcap: the host's clock went back 993 ms (packet 2); its timings cannot be trusted - run again
+b77marks: INVALID (the host's clock went back)
+### rbase run 2
+
+## b77/matrix2.txt
+### rbase-2
+

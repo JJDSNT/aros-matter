@@ -1,0 +1,24 @@
+# B35 on master 83004d5cc9, build ~/aros-build-b35c-m68k, toolchain ~/aros-toolchain-b35 (2026-07-30 + collect-aros from master), 2026-11-28 21:32:23
+# size 17180556 AROS/Libs/egl.library
+# size 17148252 AROS/Libs/mesa3dgl26-2.library
+a771c39b592da44de7d4390e852c173e7929517e3b7144bba1d9680e411bea9d  gen/boot/aros-amiga-m68k-rom.bin
+13f9ffca5c382f5834e0bdfcfa2a48f67caf59007dd673b0f76817366f02db2b  gen/boot/aros-amiga-m68k-ext.bin
+6945396ca9ecc11b13168875efee345cf9125b203c18c802b0a43f460b412564  AROS/System/Network/AROSTCP/C/AROSTCP
+286daceb7851913b58c53d4d3c722a90da1f6f442b8904c5873c3e20e07bb6d4  AROS/System/Network/AROSTCP/Libs/admin.atcp
+30fecc70147452135a1e1a91eb297290b7266990885bc9ca4779d19c328c9a80  AROS/System/Network/AROSTCP/Libs/demo.atcp
+45de6223211fc41f35acc4fad85b50cfc23b80bb6a7a1516e22a996b2ef8666d  AROS/System/Network/AROSTCP/Libs/inet.prot
+e214b1b07ee9ff791d4d700416481c4729c0f00a470c6ddfa2fc2edbadb43a6a  AROS/System/Network/AROSTCP/Libs/inet6.prot
+9936e9bd67dbe0c425fa48af39787133c325891844d92ad8d65e461f416e99b8  AROS/System/Network/AROSTCP/Libs/netconfig.atcp
+b71fd1fed3915e48d62a77ea60649926075db10dff56a4288b0721385b5637aa  AROS/System/Network/AROSTCP/Libs/packet.atcp
+0f9b2ee1f9534125cd182d9408ce02a52165372a5cc0ad27c72a391de066b4ca  AROS/System/Network/AROSTCP/Libs/resolver.atcp
+d07e263423a320541af78f32c50163f06b9c89a2223cdb250754c3f7d61ddcf0  AROS/System/Network/AROSTCP/Libs/transport.prot
+920ed87bc6a94a50df8dc75a53e904f77943f76a2e4d307635916197c61d1a6c  AROS/System/Network/Services/dhcpd
+73f1cd59d653feaa0cb176e8a4c0349680aa33dd38028f1998dbd85678640940  AROS/System/Network/Services/envoyfs
+ca4c1e60d3d6d25ab26e816720dfb5aebe799a65e4b87f464bb2e56a31c0914e  AROS/System/Network/Services/firewalld
+5d1684919d5af86807a2e6ff9f00801ce0faba776652a73f6d60aa8cf86cc34f  AROS/System/Network/Services/mdnsd
+c8c20c604e805da8d5928308ea36be08127a1878dfb027d73f0de983e814ca9e  AROS/System/Network/Services/netmidid
+2691bf24602c5df6dc6f98cce86d56c03c2ecd3623a4b7d72b62608830cc932d  AROS/System/Network/Services/nsexample
+ebb1a005a913f15886209eb7eacc431179322a86cb4f4e9429cdc58b2fe22241  AROS/System/Network/Services/sshd
+36181ba7b268ac96ce055df5b0ff5a3e7a88ab6b865873df540acfc72e01265e  AROS/System/Network/Services/timesyncd
+ce456810403889e46b8f880fa9a834b3fdd41ffca6013fefc67deafa48e98df0  AROS/C/ifconfig
+0e9bc89dc489a5528c0ea3df50e535950aed28d4a21ad80b9c0183d25e88cd62  AROS/Libs/dnssd.library
