@@ -114,6 +114,27 @@ CHIP_ERROR DiscoverBenchPeer(System::LayerImplSelect &layer, MatterService type,
 
 } // namespace
 
+CHIP_ERROR DiscoverExternalCommissionablePeer(const chip::Inet::IPAddress &target,
+                                              const chip::SetupDiscriminator &discriminator,
+                                              chip::Transport::PeerAddress &destination)
+{
+    std::vector<MatterServiceInstance> instances;
+    ReturnErrorOnFailure(BrowseMatterServices(MatterService::Commissionable, 5s, instances));
+    for (const auto &instance : instances) {
+        Dnssd::CommissionNodeData node;
+        if (ResolveMatterService(MatterService::Commissionable, instance, node) != CHIP_NO_ERROR ||
+            !discriminator.MatchesLongDiscriminator(node.longDiscriminator) || node.commissioningMode == 0)
+            continue;
+        for (size_t i = 0; i < node.numIPs; ++i) {
+            if (node.ipAddress[i] == target) {
+                destination = Transport::PeerAddress::UDP(target, node.port, node.interfaceId);
+                return CHIP_NO_ERROR;
+            }
+        }
+    }
+    return CHIP_ERROR_NOT_FOUND;
+}
+
 CHIP_ERROR DiscoverCommissionableBenchPeer(chip::System::LayerImplSelect &layer, uint16_t port,
                                            const chip::SetupDiscriminator &discriminator,
                                            chip::Transport::PeerAddress &destination)

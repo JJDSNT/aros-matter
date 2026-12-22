@@ -30,6 +30,9 @@ CHIP_ERROR DiscoverOperationalBenchPeer(chip::System::LayerImplSelect &layer, ui
                                         chip::Transport::PeerAddress &destination);
 CHIP_ERROR WithCommissionableBenchAdvertisement(chip::System::LayerImplSelect &layer, uint16_t port,
                                                 const std::function<CHIP_ERROR()> &serve);
+CHIP_ERROR DiscoverExternalCommissionablePeer(const chip::Inet::IPAddress &target,
+                                              const chip::SetupDiscriminator &discriminator,
+                                              chip::Transport::PeerAddress &destination);
 
 namespace {
 
@@ -367,7 +370,52 @@ bool ServeExternalPase(LayerImplSelect &layer, Inet::UDPEndPointManagerImpl &end
     return true;
 }
 
-bool Run(bool restored, bool external)
+bool InitiateExternalPase(LayerImplSelect &layer, Inet::UDPEndPointManagerImpl &endpoints, const char *address)
+{
+    Inet::IPAddress target;
+    if (!Inet::IPAddress::FromString(address, target) || !target.IsIPv6LinkLocal()) {
+        std::puts("FAIL expected an IPv6 link-local target");
+        return false;
+    }
+    SetupPayload payload;
+    char code[32]{};
+    auto *input = std::fopen("SYS:out/setup-code", "r");
+    if (input == nullptr) {
+        std::puts("FAIL missing private setup-code file");
+        return false;
+    }
+    const bool read = std::fgets(code, sizeof(code), input) != nullptr && std::fgetc(input) == EOF && !std::ferror(input);
+    std::fclose(input);
+    code[std::strcspn(code, "\r\n")] = '\0';
+    if (!read ||
+        !Check(ManualSetupPayloadParser(code).populatePayload(payload), "parse manual setup code"))
+        return false;
+
+    Peer initiator("SYS:out/initiator");
+    Transport::PeerAddress destination;
+    if (!initiator.Init(layer, endpoints) ||
+        !Check(DiscoverExternalCommissionablePeer(target, payload.discriminator, destination),
+               "discover external commissionable peer"))
+        return false;
+    std::puts("PASS discovered the external commissionable peer");
+    const auto mrp = MakeOptional(GetDefaultMRPConfig());
+    auto session = initiator.sessions.CreateUnauthenticatedSession(destination, mrp.Value());
+    if (!session.HasValue())
+        return false;
+    Established client;
+    PASESession pairing;
+    auto *exchange = initiator.exchanges.NewContext(session.Value(), &pairing);
+    const bool passed = exchange != nullptr &&
+        Check(pairing.Pair(initiator.sessions, payload.setUpPINCode, mrp, exchange, &client), "initiate external PASE") &&
+        PollUntil(layer, [&] { return client.holder || client.failure != CHIP_NO_ERROR; }, Clock::Milliseconds32(30000)) &&
+        client.holder && client.holder->IsSecureSession() && client.holder->AsSecureSession()->IsPASESession();
+    pairing.Clear();
+    initiator.sessions.ExpireAllSecureSessions();
+    std::puts(passed ? "PASS AROS initiated PASE with the external peer" : "FAIL external PASE initiator");
+    return passed;
+}
+
+bool Run(bool restored, bool external, const char *target)
 {
     LayerImplSelect layer;
     if (!Check(layer.Init(), "system layer"))
@@ -377,6 +425,8 @@ bool Run(bool restored, bool external)
     const bool passed = initialized && [&] {
         if (external)
             return ServeExternalPase(layer, endpoints);
+        if (target != nullptr)
+            return InitiateExternalPase(layer, endpoints, target);
         TestOnlyLocalCertificateAuthority ca;
         Peer initiator("SYS:out/initiator"), responder("SYS:out/responder"), other("SYS:out/other");
         CommissioningBench commissioning(layer, responder.fabrics, responder.groups);
@@ -448,13 +498,14 @@ int main(int argc, char **argv)
 {
     const bool restored = argc == 2 && std::strcmp(argv[1], "restore") == 0;
     const bool external = argc == 2 && std::strcmp(argv[1], "external-pase") == 0;
-    if (argc != 1 && !restored && !external)
+    const char *target = argc == 3 && std::strcmp(argv[1], "initiate-pase") == 0 ? argv[2] : nullptr;
+    if (argc != 1 && !restored && !external && target == nullptr)
         return 20;
     if (!Check(chip::Platform::MemoryInit(), "CHIP memory"))
         return 20;
-    const bool passed = Run(restored, external);
+    const bool passed = Run(restored, external, target);
     chip::Platform::MemoryShutdown();
-    if (!external || !passed)
+    if (target == nullptr && (!external || !passed))
         std::puts(passed ? "PASS CASE encrypted echo over IPv6 UDP" : "FAIL Matter session bench");
     return passed ? 0 : 20;
 }

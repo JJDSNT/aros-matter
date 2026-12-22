@@ -57,6 +57,8 @@ The combined bench uses `eth.device` on the private IPvlan. Linux registers the 
 
 Reproduce with [matter-lan.sh](../tests/ipv6/matter-lan.sh) on mirrored WSL. Pass the Linux LAN interface, the S505D link-local IPv6 address without a scope suffix, the qualified hosted pair directory, and an existing private output directory. The script uses the listed pair's reference image as the lower layer and retains the probe logs. Its namespace, IPvlan and veth are removed on exit.
 
+The December 16 retest reproduced the scoped ICMPv6 echo and two operational browse additions from hosted AROS. To test commissioning discovery and PASE, append the `test-case-handshake` binary as a fifth argument and redirect a private file containing the current manual setup code to standard input. Open the commissioning window just before starting the test. The bench matches the selected device's scoped IPv6 address and setup discriminator, records discovery and PASE separately in `pase.log`, and removes the guest's copy of the code on exit. This probe stops when PASE succeeds.
+
 1. Record the Matter device's hardware revision, firmware and supported commissioning transports. Keep setup codes and fabric credentials out of the repository and test logs.
 2. Record the physical LAN, the AROS guest's path to it and the reference controller's version. Confirm bidirectional scoped IPv6 UDP and mDNS on the selected guest interface before diagnosing discovery or commissioning.
 3. Use the reference controller to discover the light and verify the supported commissioning path, then read and change the actual On/Off state. Record the observed behavior and keep the light available for subsequent AROS commissioning.

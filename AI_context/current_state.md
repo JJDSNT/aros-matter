@@ -6,6 +6,8 @@ Atualizado: 2026-11-09
 
 ## Bluetooth: nome local segue o hostname (2026-12-12)
 
+**2026-12-18: terceira review do #2709 atendida localmente.** Commit `b321fcd` em `codex/bluetooth-name-review`, sobre `dd4396e386`. O task do rádio só aplica o nome em eventos de configuração quando ele difere do último nome efetivo da pilha. Hosted x86_64 com `vbthci.device`: 16/16 no teste de nomes, 4/4 no teste de armazenamento e 30 ciclos no teste de concorrência. Precodacy sem achados. [Evidências](evidence/bluetooth-hostname/v4/README.md).
+
 **2026-12-13: #2437 (B90, intuition: o monitor guarda referência ao ponteiro que mostra) atendido.** O Kal pediu liberar o ponteiro no `OM_DISPOSE` só depois do `MonitorListSem` (risco de deadlock com o `int_RethinkDisplay()`). Commit `2869646a0c` (noreply), rebase sobre `ac8f8469ba` por conflito de versão, intuition 50.30; [resposta](https://github.com/aros-development-team/AROS/pull/2437#issuecomment-7677690984) e descrição publicadas. Validação nova só no hosted x86_64; o dispose do monitor não roda no hosted (revisado, não executado). Aguardando revisão.
 
 **2026-12-13: #1848 (exec: alinhamento do MungWall ao liberar) atendido.** O Kal pediu para tirar o `MungWall_Scan()` do caminho sem cabeçalho (o scan segura o `AllocMemListSpinLock`, que não aninha, enquanto o `CheckHeader()` alerta; e um free legítimo de bloco pré-mungwall/estranho varreria tudo e levaria a culpa). Commit refeito `cc40ebad9d` → `0ccc817328` (noreply), sem rebase (merge limpo no master `ac8f8469ba`); descrição e [resposta](https://github.com/aros-development-team/AROS/pull/1848#issuecomment-7677427487) publicadas. Nova validação só no hosted x86_64 (motivação original em m68k/Pi 3 mantida como registro histórico; m68k não será re-testado agora): com `mungwall`, o `AllocAbs` liberado pelo endereço pedido (+4) derruba o master (TLSF recusa o endereço arredondado) e passa com o PR. Evidências: [evidence/2026-12-13-mungwall-1848](evidence/2026-12-13-mungwall-1848/). Aguardando revisão.
@@ -29,6 +31,8 @@ Os bloqueios observados no port do ONNX Runtime vieram da combinação de geraç
 O par para aplicações hosted x86_64 está ativo em `~/aros-sdk/hosted-x86_64/current`, com nova evidência de link pelo collect-aros central, boot em Xvfb e execução nativa de pthread, join, exceções e RAII. A geração isolada de pthread passou com os binários centrais e o Developer da build. O link e o boot de uma imagem íntegra ainda são necessários para migrar as 25 configurações hosted. Os candidatos m68k e AArch64 continuam em qualificação. O port do ONNX Runtime permanece pausado durante a regularização. Política (`~/aros-sdk/POLICY.md`) · [Inventário e evidências](evidence/sdk-maintenance/README.md)
 
 ## Agora (2026-12-01)
+
+**2026-12-18: #1972 e #2101 consolidados em um único PR CAMD 42.0.** Branch `codex/camd-series-unified` (`748913c29b`), 31 commits sobre o master `4bdb4827f9`, com um único bump de 41.2 para 42.0. Publicado no #1972, que fica aberto. O #2101 segue fechado. Build e três testes hosted passaram. [Evidências](evidence/camd-unified/README.md).
 
 **CAMD 43 (#2101) e DNS-SD 2 (#2447): frentes ATIVAS no roadmap.** PRs fechados em 2026-12-01 a pedido do Kal, a reabrir quando #1972 e #2364 entrarem e os bloqueios caírem; não é abandono nem encerramento. **[Preservação e retomada](research/2026-12-01-camd43-dnssd2-preservation.md): hashes, `archive/*` do fork, bundles locais; ler antes de mexer, rebasear ou fechar (#1972, #2101, #2364, #2447).**
 

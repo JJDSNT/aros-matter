@@ -82,6 +82,8 @@ The bench serves a subset of the commissioning commands with a dedicated respond
 
 [run-matter-pase-interop.sh](../tests/ipv6/run-matter-pase-interop.sh) starts an AROS responder and the Linux `chip-tool` reference commissioner on opposite sides of a private TAP. The reference binary is the `v1.5.1.0+snap` build recorded in [ME0](express-me0.md). Pass the handshake binary, the Linux executable, the qualified hosted pair and a registered output directory. The AROS responder advertises the commissioning instance and discriminator subtypes. The Linux commissioner discovers it and completes `pairing code-paseonly` with the disposable manual setup code. Both peers report PASE success.
 
+The same handshake binary supports `initiate-pase <IPv6-link-local-address>` for the reverse direction using the [ME0 physical LAN bench](express-me0.md). The AROS initiator resolves the external peer through native DNS-SD and uses that destination for the SDK's PASE exchange. Physical PASE, subsequent CASE and an authenticated device read remain to be verified.
+
 The interoperability test ends at PASE. Attestation, fabric installation and CASE with an independent commissioning implementation remain to be tested.
 
 ### Operational OnOff control

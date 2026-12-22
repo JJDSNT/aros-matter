@@ -1,14 +1,26 @@
 #!/bin/bash
 # Validate the S505D from hosted AROS on mirrored WSL.
 set -eu
-if [[ $# != 4 || $EUID != 0 ]]; then
-    echo "Usage: sudo bash $0 LAN_IF DIMMER_LINK_LOCAL HOSTED_PAIR OUTPUT_DIR" >&2
+if [[ ( $# != 4 && $# != 5 ) || $EUID != 0 ]]; then
+    echo "Usage: sudo bash $0 LAN_IF DIMMER_LINK_LOCAL HOSTED_PAIR OUTPUT_DIR [HANDSHAKE_BINARY < PRIVATE_CODE_FILE]" >&2
     exit 2
 fi
 parent=$1
 dimmer=$2
 pair=$(realpath "$3")
 root=$(realpath "$4")
+handshake=
+if [[ $# == 5 ]]; then
+    handshake=$(realpath -e "$5")
+    if ! IFS= read -r code && [[ -z $code ]]; then
+        echo "Expected a manual setup code on standard input" >&2
+        exit 2
+    fi
+    if [[ ! $code =~ ^([0-9]{11}|[0-9]{21})$ ]]; then
+        echo "Expected an 11- or 21-digit manual setup code" >&2
+        exit 2
+    fi
+fi
 here=$(cd -- "$(dirname -- "$0")" && pwd)
 sdk_root=$(dirname "$(dirname "$pair")")
 guest_address=$(python3 - "$parent" "$dimmer" <<'PY'
@@ -40,9 +52,15 @@ cleanup() {
  if test -n "$cap"; then kill "$cap" 2>/dev/null || true; wait "$cap" 2>/dev/null || true; fi
  if test -n "$relay"; then kill "$relay" 2>/dev/null || true; wait "$relay" 2>/dev/null || true; fi
  ip netns del "$ns"
+ if [[ -f "$run/upper/out/setup-code" ]]; then rm -- "$run/upper/out/setup-code"; fi
  chown -Rh --reference="$root" "$run"
 }
 trap cleanup EXIT
+if [[ -n $handshake ]]; then
+    mkdir -m 700 "$run/upper/out" "$run/upper/out/initiator"
+    (umask 077; printf '%s\n' "$code" > "$run/upper/out/setup-code")
+    unset code
+fi
 ip link add link "$parent" name me0-lan netns "$ns" type ipvlan mode l2
 ip -n "$ns" link set me0-lan name eth0
 ip -n "$ns" link set lo up
@@ -60,19 +78,29 @@ cap=$!
 ip netns exec "$ns" unshare -m --propagation private bash -eu -c 'run=$1
 lower=$2
 dimmer=$3
+handshake=$4
 mount -t overlay overlay -o "lowerdir=$lower,upperdir=$run/upper,workdir=$run/work" "$run/guest"
 cd "$run/guest"
 mkdir -p out
 cp "$run/echo6-me0" C/
 printf "%s\n" "eth0 DEV=DEVS:Networks/eth.device UNIT=0 UP" >> System/Network/AROSTCP/db/interfaces
 printf "%s\n" "FailAt 21" "Execute SYS:System/Network/AROSTCP/S/startnet" "Wait 6" "C:echo6-me0 eth0 $dimmer >SYS:out/echo6.log" "Run >NIL: C:dnssd -B _matter._tcp >SYS:out/browse.log" "Wait 15" "Shutdown" > S/matter-me0
+if [[ -n $handshake ]]; then
+    cp "$handshake" C/matter-handshake
+    printf "%s\n" "FailAt 21" "Execute SYS:System/Network/AROSTCP/S/startnet" "Wait 6" "C:echo6-me0 eth0 $dimmer >SYS:out/echo6.log" "C:matter-handshake initiate-pase $dimmer >SYS:out/pase.log" "Delete SYS:out/setup-code QUIET" "Shutdown" > S/matter-me0
+fi
 printf "%s\n" "Run >NIL: Execute S:matter-me0" > S/User-Startup
 tcpdump -l -nn -i eth0 '\''icmp6'\'' >"$run/child.log" 2>"$run/child-error.log" &
 cap=$!
 trap '\''kill "$cap" 2>/dev/null || true; wait "$cap" 2>/dev/null || true'\'' EXIT
-timeout 45 xvfb-run -a boot/linux/AROSBootstrap > "$run/boot.log" 2>&1' sh "$run" "$pair/guest" "$dimmer"
+timeout 65 xvfb-run -a boot/linux/AROSBootstrap > "$run/boot.log" 2>&1' sh "$run" "$pair/guest" "$dimmer" "$handshake"
 cat "$run/upper/out/echo6.log"
 grep -q "^PASS " "$run/upper/out/echo6.log"
+if [[ -n $handshake ]]; then
+    cat "$run/upper/out/pase.log"
+    grep -q "^PASS AROS initiated PASE with the external peer$" "$run/upper/out/pase.log"
+    exit
+fi
 grep -q "^Injected " "$run/relay.log"
 awk '$1 == "ADD" && $3 == "_matter._tcp" && $5 == 5540 { n++ }
      END { print "AROS Matter browse additions:", n + 0; exit(n == 0) }' "$run/upper/out/browse.log"

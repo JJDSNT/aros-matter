@@ -1,0 +1,3 @@
+egl.library placeholder: Mesa weak symbol mesa3dgl_render_scale rejected on m68k (master 45169bbd03)
+mesa3dgl26-2.library placeholder: same weak symbol
+WirelessManager wpa_supplicant/.installed touched: linked with host /usr/bin/ld (EM 4 objects)

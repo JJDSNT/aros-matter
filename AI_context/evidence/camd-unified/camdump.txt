@@ -1,0 +1,8 @@
+PASS AddMidiDevice accepts the adjacent native-UMP extension
+PASS the resident driver publishes a native MIDI 2.0 UMP endpoint
+PASS independent native UMP input and output sessions open
+PASS a complete 128-bit UMP is accepted without MIDI 1.0 conversion
+PASS the reference driver returns the same four UMP words
+PASS removal is refused while endpoint sessions pin the driver
+PASS the native UMP driver detaches after its sessions close
+ump-driver-probe: 0 failure(s)

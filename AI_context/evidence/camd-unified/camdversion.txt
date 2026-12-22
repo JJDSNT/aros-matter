@@ -1,0 +1,2 @@
+camd.library 42.0
+camdversion: 0 failure(s)

@@ -1,0 +1,15 @@
+PASS add resident driver
+PASS reject duplicate resident driver
+PASS duplicate does not call Init
+PASS driver joins its cluster
+PASS create client node
+PASS client link opens resident port
+PASS remove resident driver
+PASS remove closes ports before expunge
+PASS waiting client cluster no longer has a driver
+PASS reject second removal
+PASS add resident driver again
+PASS waiting client link reopens returning port
+PASS remove returning resident driver
+PASS second removal closes before expunge
+camdmemorydriver: 0 failure(s)

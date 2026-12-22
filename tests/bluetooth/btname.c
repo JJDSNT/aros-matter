@@ -11,7 +11,8 @@
  *  - a BGCA_LocalName change reaches the running radio (through the event
  *    handler, on BEHMB_CONFIGCHG), and clearing it gives the radio the
  *    default back;
- *  - BHA_LocalName still names one radio, until the next BGCA_LocalName;
+ *  - BHA_LocalName survives unrelated config changes, until the
+ *    effective stack name changes;
  *  - a radio enumerated before a configuration is loaded (the boot case:
  *    the USB radio is added before BTStackLoader) or imported takes the
  *    configuration's name (Kal's review of #2709, 2026-12-13).
@@ -87,6 +88,14 @@ static void set_cfg(const char *name)
     btSetAttrs(BGA_STACKCFG, NULL, BGCA_LocalName, (IPTR) name, TAG_END);
 }
 
+static void toggle_connectable(void)
+{
+    ULONG connectable = 0;
+
+    btGetAttrs(BGA_STACKCFG, NULL, BGCA_Connectable, &connectable, TAG_END);
+    btSetAttrs(BGA_STACKCFG, NULL, BGCA_Connectable, !connectable, TAG_END);
+}
+
 static void set_own(const char *name)
 {
     btSetAttrs(BGA_HARDWARE, radio, BHA_LocalName, (IPTR) name, TAG_END);
@@ -154,6 +163,16 @@ int main(int argc, char **argv)
 
     set_own("Own radio");
     expect("BHA_LocalName names the radio", "Own radio", TRUE);
+    toggle_connectable();
+    Delay(75); /* allow the event handler's configuration pass */
+    expect("unrelated config keeps the application name", "Own radio", FALSE);
+    set_host("beta.arosnet", GVF_GLOBAL_ONLY);
+    toggle_connectable();
+    expect("changed fallback reaches the running radio", "beta.arosnet", TRUE);
+    set_host("alpha.arosnet", GVF_GLOBAL_ONLY);
+    toggle_connectable();
+    expect("restored fallback reaches the running radio", "alpha.arosnet", TRUE);
+
     set_cfg("Custom name");
     expect("then a prefs' name change names it", "Custom name", TRUE);
 
@@ -198,6 +217,7 @@ int main(int argc, char **argv)
     }
     btFreeVec(form);
 
+    toggle_connectable(); /* restore the original setting */
     set_cfg(oldcfg[0] ? oldcfg : NULL);
     if(hostlen >= 0) {
         oldhost[hostlen] = 0;
